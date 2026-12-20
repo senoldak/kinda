@@ -10,7 +10,7 @@ interface TesbihDialProps {
   onResetTesbihat: () => void;
   onIncrementCustomZikir: (id: string) => void;
   onResetCustomZikir: (id: string) => void;
-  onToggleSetting: (key: 'haptics' | 'sound') => void;
+  onToggleSetting: (key: 'haptics' | 'sound' | 'showArabic') => void;
   compact?: boolean;
 }
 
@@ -153,7 +153,9 @@ export function TesbihDial({
         <div class="tesbih-phrase">
           {active.kind === 'standard' && standardItem ? (
             <>
-              <p class="arabic tesbih-arabic">{standardItem.arabic}</p>
+              {Boolean(state.settings.showArabic) && (
+                <p class="arabic tesbih-arabic">{standardItem.arabic}</p>
+              )}
               <p class="tesbih-tr">{standardItem.tr}</p>
               <p class="tesbih-meaning">{standardItem.meaning}</p>
             </>
@@ -197,6 +199,14 @@ export function TesbihDial({
         </button>
 
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+          <button
+            type="button"
+            class={`tesbih-pill ${state.settings.showArabic ? 'active' : ''}`}
+            aria-pressed={Boolean(state.settings.showArabic)}
+            onClick={() => onToggleSetting('showArabic')}
+          >
+            ع Arapça
+          </button>
           <button
             type="button"
             class="btn"

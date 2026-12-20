@@ -152,7 +152,7 @@ export function KindaApp() {
     notify('Özel zikir eklendi');
   };
 
-  const handleToggleSetting = (key: 'haptics' | 'sound') => {
+  const handleToggleSetting = (key: 'haptics' | 'sound' | 'showArabic') => {
     setState((prev) => ({
       ...prev,
       settings: {

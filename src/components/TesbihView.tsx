@@ -13,7 +13,7 @@ interface TesbihViewProps {
   onIncrementCustomZikir: (id: string) => void;
   onResetCustomZikir: (id: string) => void;
   onAddCustomZikir: (title: string, target: number) => void;
-  onToggleSetting: (key: 'haptics' | 'sound') => void;
+  onToggleSetting: (key: 'haptics' | 'sound' | 'showArabic') => void;
 }
 
 type TesbihMode = 'kucuk' | 'buyuk' | 'zikirmatik';
@@ -168,11 +168,22 @@ export function TesbihView({
           )}
 
           <div class="reader-top">
-            <span class="prayer-hint tabular">
-              {finished
-                ? 'Tamamlandı'
-                : `Adım ${stepIndex + 1} / ${steps.length}`}
-            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+              <button
+                type="button"
+                class={`tesbih-pill ${state.settings.showArabic ? 'active' : ''}`}
+                aria-pressed={Boolean(state.settings.showArabic)}
+                onClick={() => onToggleSetting('showArabic')}
+                title="Arapça metni göster veya gizle"
+              >
+                ع Arapça
+              </button>
+              <span class="prayer-hint tabular">
+                {finished
+                  ? 'Tamamlandı'
+                  : `Adım ${stepIndex + 1} / ${steps.length}`}
+              </span>
+            </div>
             <div style={{ display: 'flex', gap: '0.4rem' }}>
               <button
                 type="button"
@@ -239,7 +250,9 @@ export function TesbihView({
                 <h2 class="reader-title">{currentStep.title}</h2>
               </div>
 
-              <p class="arabic reader-arabic">{currentStep.arabic}</p>
+              {Boolean(state.settings.showArabic) && (
+                <p class="arabic reader-arabic">{currentStep.arabic}</p>
+              )}
               <p class="reader-turkish">{currentStep.turkish}</p>
               {currentStep.meaning && <p class="prayer-hint">{currentStep.meaning}</p>}
 

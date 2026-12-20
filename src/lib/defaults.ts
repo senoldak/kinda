@@ -90,6 +90,7 @@ export function createInitialState(): KindaState {
     settings: {
       haptics: true,
       sound: false,
+      showArabic: false,
       displayName: '',
     },
     virdGoals: DEFAULT_VIRD_GOALS.map((g) => ({ ...g })),

@@ -32,7 +32,7 @@ interface TodayViewProps {
   onResetTesbihat: () => void;
   onIncrementCustomZikir: (id: string) => void;
   onResetCustomZikir: (id: string) => void;
-  onToggleSetting: (key: 'haptics' | 'sound') => void;
+  onToggleSetting: (key: 'haptics' | 'sound' | 'showArabic') => void;
 }
 
 const STATUS_OPTIONS: { value: PrayerStatus; label: string }[] = [

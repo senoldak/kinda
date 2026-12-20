@@ -34,6 +34,7 @@ export interface DayRecord {
 export interface KindaSettings {
   haptics: boolean;
   sound: boolean;
+  showArabic?: boolean;
   displayName: string;
 }
 
