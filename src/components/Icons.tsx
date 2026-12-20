@@ -3,9 +3,14 @@ import type { PrayerKey } from '../lib/types';
 export function IconBrand() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <rect x="6.5" y="6.5" width="11" height="11" rx="1.4" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
-      <rect x="6.5" y="6.5" width="11" height="11" rx="1.4" transform="rotate(45 12 12)" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
-      <circle cx="12" cy="12" r="2" fill="var(--sand)" />
+      <path
+        d="M5 7.5C6.8 7.5 8.6 15.2 12 17.8C15.4 15.2 17.2 7.5 19 7.5"
+        stroke="currentColor"
+        stroke-width="3.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <circle cx="12" cy="6.8" r="2.2" fill="var(--sand)" />
     </svg>
   );
 }
