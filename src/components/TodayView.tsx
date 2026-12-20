@@ -7,6 +7,11 @@ import {
 } from '../lib/gamification';
 import { formatHijriDate, getHijriDate } from '../lib/hijri';
 import { STRINGS } from '../lib/i18n';
+import {
+  getDailyNamazQuoteIndex,
+  getNamazQuoteAt,
+  NAMAZ_QUOTES,
+} from '../lib/namazQuotes';
 import { getCityById } from '../lib/norwayCities';
 import {
   countThreeMonthsCompleted,
@@ -55,11 +60,28 @@ export function TodayView({
   const [nowTick, setNowTick] = useState(() => new Date());
   const [liveDiyanet, setLiveDiyanet] = useState<FormattedPrayerTimes | null>(null);
   const [showQada, setShowQada] = useState(false);
+  const [quoteOpen, setQuoteOpen] = useState(false);
+  const [activeQuoteIdx, setActiveQuoteIdx] = useState(() => getDailyNamazQuoteIndex(new Date()));
 
   useEffect(() => {
     const id = window.setInterval(() => setNowTick(new Date()), 30000);
     return () => window.clearInterval(id);
   }, []);
+
+  useEffect(() => {
+    if (!quoteOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setQuoteOpen(false);
+      } else if (e.key === 'ArrowLeft') {
+        setActiveQuoteIdx((i) => (i - 1 + NAMAZ_QUOTES.length) % NAMAZ_QUOTES.length);
+      } else if (e.key === 'ArrowRight') {
+        setActiveQuoteIdx((i) => (i + 1) % NAMAZ_QUOTES.length);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [quoteOpen]);
 
   const lang = state.settings.lang ?? 'tr';
   const t = STRINGS[lang];
@@ -149,6 +171,14 @@ export function TodayView({
     completedPrayers + completedQuestsCount + completedVirds + tesbihatDone + day.habitsDone.length;
   const dailyPct = Math.min(100, Math.round((doneTasks / Math.max(1, totalTasks)) * 100));
   const ramadanQuest = dailyQuests.find((q) => q.id === 'af-duasi');
+  const dailyQuoteIdx = getDailyNamazQuoteIndex(nowTick);
+  const dailyQuote = getNamazQuoteAt(dailyQuoteIdx);
+  const modalQuote = getNamazQuoteAt(activeQuoteIdx);
+
+  const openQuoteModal = () => {
+    setActiveQuoteIdx(dailyQuoteIdx);
+    setQuoteOpen(true);
+  };
 
   return (
     <div class="bento-stack">
@@ -173,6 +203,14 @@ export function TodayView({
         <div class="progress-track" style={{ height: '6px' }}>
           <div class="progress-fill" style={{ width: `${dailyPct}%` }} />
         </div>
+        <button
+          type="button"
+          class="today-quote-strip"
+          onClick={openQuoteModal}
+          aria-label={`Günün namaz sözü: ${dailyQuote.title}. Tamamını okumak için dokun.`}
+        >
+          <span class="today-quote-text">“{dailyQuote.text}”</span>
+        </button>
       </section>
 
       <section class="today-section dq-section" aria-label={t.today.dailyQuestBadge}>
@@ -384,6 +422,72 @@ export function TodayView({
           </div>
         )}
       </section>
+
+      {quoteOpen && (
+        <div
+          class="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="quote-modal-source"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setQuoteOpen(false);
+          }}
+        >
+          <div class="modal-sheet quote-modal-sheet">
+            <div class="quote-modal-head">
+              <span id="quote-modal-source" class="quote-modal-source">
+                {modalQuote.source}
+              </span>
+              <button
+                type="button"
+                class="quote-modal-close"
+                onClick={() => setQuoteOpen(false)}
+                aria-label="Kapat"
+              >
+                ×
+              </button>
+            </div>
+            <blockquote class="quote-modal-body">
+              “{modalQuote.text}”
+            </blockquote>
+            <a
+              class="quote-modal-link"
+              href={modalQuote.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {modalQuote.title} ↗
+            </a>
+            <div class="quote-modal-nav">
+              <button
+                type="button"
+                class="quote-nav-btn"
+                onClick={() =>
+                  setActiveQuoteIdx(
+                    (i) => (i - 1 + NAMAZ_QUOTES.length) % NAMAZ_QUOTES.length,
+                  )
+                }
+                aria-label="Önceki söz"
+              >
+                ‹
+              </button>
+              <span class="quote-nav-counter tabular">
+                {activeQuoteIdx + 1} / {NAMAZ_QUOTES.length}
+              </span>
+              <button
+                type="button"
+                class="quote-nav-btn"
+                onClick={() =>
+                  setActiveQuoteIdx((i) => (i + 1) % NAMAZ_QUOTES.length)
+                }
+                aria-label="Sonraki söz"
+              >
+                ›
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

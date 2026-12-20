@@ -329,6 +329,142 @@ input:focus-visible {
   padding: 0.1rem 0.1rem 0;
 }
 
+.today-quote-strip {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  padding: 0.12rem 0 0;
+  background: transparent;
+  border: none;
+  text-align: left;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  line-height: 1.35;
+  font-style: italic;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.today-quote-strip:hover {
+  color: var(--ink);
+}
+
+.today-quote-strip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.today-quote-text {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quote-modal-sheet {
+  max-width: 440px;
+  padding: 1.35rem 1.4rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.quote-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.quote-modal-source {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.quote-modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--ink-soft);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.14s ease, background-color 0.14s ease;
+}
+
+.quote-modal-close:hover {
+  color: var(--ink);
+  background: var(--paper-tint);
+}
+
+.quote-modal-body {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.72;
+  color: var(--ink);
+  font-weight: 400;
+  max-height: 52vh;
+  overflow-y: auto;
+}
+
+.quote-modal-link {
+  align-self: flex-start;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color 0.14s ease;
+}
+
+.quote-modal-link:hover {
+  color: var(--accent);
+}
+
+.quote-modal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.35rem;
+}
+
+.quote-nav-btn {
+  min-width: 40px;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  font-size: 1.35rem;
+  line-height: 1;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: color 0.14s ease, background-color 0.14s ease;
+}
+
+.quote-nav-btn:hover {
+  color: var(--accent);
+  background: var(--paper-tint);
+}
+
+.quote-nav-counter {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
 .today-hero-meta {
   display: flex;
   align-items: center;
