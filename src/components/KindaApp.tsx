@@ -54,7 +54,7 @@ const THEME_ICON_COLORS: Record<
 
 function applyThemeFaviconAndBar(theme: string) {
   const c = THEME_ICON_COLORS[theme] ?? THEME_ICON_COLORS.light!;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="${c.bg}"/><path d="M32 14L36.5 23.5L47 25L39.5 32.5L41.5 43L32 38L22.5 43L24.5 32.5L17 25L27.5 23.5L32 14Z" stroke="${c.stroke}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="32" cy="30" r="4" fill="${c.dot}"/></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" fill="${c.bg}"/><rect x="19" y="19" width="26" height="26" rx="3" stroke="${c.stroke}" stroke-width="2.8" stroke-linejoin="round"/><rect x="19" y="19" width="26" height="26" rx="3" transform="rotate(45 32 32)" stroke="${c.stroke}" stroke-width="2.8" stroke-linejoin="round"/><circle cx="32" cy="32" r="4.2" fill="${c.dot}"/></svg>`;
   const href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
   let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
   if (!link) {
