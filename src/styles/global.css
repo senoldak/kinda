@@ -566,28 +566,67 @@ input:focus-visible {
   max-width: 62ch;
 }
 
-.reader-cta {
-  margin-top: 0.5rem;
-  width: 100%;
-  min-height: 60px;
-  border-radius: 16px;
-  background: var(--accent);
-  border: 1px solid var(--accent-dark);
+.reader-dial {
+  position: relative;
+  margin-top: 0.4rem;
+  width: 156px;
+  height: 156px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 0 5px 0 var(--rule-strong), 0 12px 24px rgba(28, 31, 34, 0.06);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.reader-dial:active {
+  transform: translateY(3px) scale(0.98);
+  box-shadow: 0 2px 0 var(--rule-strong);
+}
+
+.reader-dial-num {
+  font-family: var(--font-display);
+  font-size: 2.35rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.reader-dial-sub {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-top: 0.15rem;
+}
+
+.reader-next-pill {
+  margin-top: 0.4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.78rem 1.55rem;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
   color: var(--paper-elevated);
   font-family: var(--font-display);
-  font-size: 1.08rem;
+  font-size: 0.95rem;
   font-weight: 700;
-  box-shadow: 0 4px 0 var(--accent-dark);
-  transition: transform 0.08s ease, background-color 0.14s ease;
+  box-shadow: 0 6px 18px rgba(28, 31, 34, 0.14);
+  transition: transform 0.1s ease, background-color 0.15s ease;
 }
 
-.reader-cta:hover {
-  background: var(--accent-mid);
+.reader-next-pill:hover {
+  background: var(--accent-dark);
 }
 
-.reader-cta:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--accent-dark);
+.reader-next-pill:active {
+  transform: translateY(1px) scale(0.985);
 }
 
 .reader-done {

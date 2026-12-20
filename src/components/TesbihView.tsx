@@ -237,28 +237,63 @@ export function TesbihView({
             <div class="reader-body">
               <div class="reader-head">
                 <h2 class="reader-title">{currentStep.title}</h2>
-                {currentStep.repeat > 1 && (
-                  <span class="card-badge saffron tabular">
-                    {stepCount} / {currentStep.repeat}
-                  </span>
-                )}
               </div>
 
               <p class="arabic reader-arabic">{currentStep.arabic}</p>
               <p class="reader-turkish">{currentStep.turkish}</p>
               {currentStep.meaning && <p class="prayer-hint">{currentStep.meaning}</p>}
 
-              <button
-                type="button"
-                class="reader-cta tabular"
-                onClick={handleActionTap}
-              >
-                {currentStep.repeat > 1
-                  ? `Dokun ve Say (${stepCount} / ${currentStep.repeat})`
-                  : stepIndex + 1 === steps.length
-                    ? 'Okudum, Tesbihatı Bitir'
-                    : 'Okudum, Sıradakine Geç'}
-              </button>
+              {currentStep.repeat > 1 ? (
+                <button
+                  type="button"
+                  class="reader-dial"
+                  onClick={handleActionTap}
+                  aria-label={`${currentStep.title} sayacını bir artır`}
+                >
+                  <svg class="tesbih-beads-svg" viewBox="0 0 156 156" aria-hidden="true">
+                    {Array.from({ length: currentStep.repeat }, (_, idx) => {
+                      const angle = (idx / currentStep.repeat) * 2 * Math.PI - Math.PI / 2;
+                      const cx = 78 + Math.cos(angle) * 64;
+                      const cy = 78 + Math.sin(angle) * 64;
+                      const isFilled = idx < stepCount;
+                      const isCurrent = idx === stepCount - 1;
+                      const r = currentStep.repeat <= 10 ? 4.8 : 3.2;
+                      return (
+                        <circle
+                          key={idx}
+                          cx={cx}
+                          cy={cy}
+                          r={isCurrent ? r + 1.2 : r}
+                          fill={isFilled ? '#3B5B6D' : '#DFDDD6'}
+                        />
+                      );
+                    })}
+                  </svg>
+                  <span class="reader-dial-num tabular">{stepCount}</span>
+                  <span class="reader-dial-sub tabular">/ {currentStep.repeat}</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  class="reader-next-pill"
+                  onClick={handleActionTap}
+                >
+                  <span>
+                    {stepIndex + 1 === steps.length
+                      ? 'Tesbihatı Tamamla'
+                      : `Sıradaki: ${steps[stepIndex + 1]?.title}`}
+                  </span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M9 6L15 12L9 18"
+                      stroke="currentColor"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
+              )}
             </div>
           )}
         </section>
