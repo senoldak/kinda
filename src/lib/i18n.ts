@@ -21,6 +21,8 @@ export interface Strings {
     prayerTimes: string;
     city: string;
     method: string;
+    methodNordic: string;
+    methodStandard: string;
     prefs: string;
     arabic: string;
     haptics: string;
@@ -76,6 +78,8 @@ export const STRINGS: Record<LangKey, Strings> = {
       prayerTimes: 'Namaz Vakitleri',
       city: 'Şehir (Avrupa & Türkiye)',
       method: 'Hesaplama Takvimi',
+      methodNordic: 'İskandinav',
+      methodStandard: 'Standart',
       prefs: 'Tercihler',
       arabic: 'ع Arapça',
       haptics: 'Titreşim',
@@ -129,6 +133,8 @@ export const STRINGS: Record<LangKey, Strings> = {
       prayerTimes: 'Bønnetider',
       city: 'By (Europa og Tyrkia)',
       method: 'Beregningsmetode',
+      methodNordic: 'Skandinavisk',
+      methodStandard: 'Standard',
       prefs: 'Preferanser',
       arabic: 'ع Arabisk',
       haptics: 'Vibrasjon',
@@ -182,6 +188,8 @@ export const STRINGS: Record<LangKey, Strings> = {
       prayerTimes: 'مواقيت الصلاة',
       city: 'المدينة (أوروبا وتركيا)',
       method: 'طريقة الحساب',
+      methodNordic: 'إسكندنافي',
+      methodStandard: 'قياسي',
       prefs: 'التفضيلات',
       arabic: 'ع عربي',
       haptics: 'الاهتزاز',

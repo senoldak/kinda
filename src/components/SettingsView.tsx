@@ -221,7 +221,7 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
             aria-pressed={calcMethod === 'mwl_hanafi'}
             onClick={() => onUpdateSettings({ calcMethod: 'mwl_hanafi' })}
           >
-            Norveç / MWL (Hanefi)
+            {t.settings.methodNordic}
           </button>
           <button
             type="button"
@@ -229,7 +229,7 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
             aria-pressed={calcMethod === 'diyanet'}
             onClick={() => onUpdateSettings({ calcMethod: 'diyanet' })}
           >
-            Diyanet
+            {t.settings.methodStandard}
           </button>
         </div>
       </section>
