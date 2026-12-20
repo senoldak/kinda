@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { PRAYERS } from '../lib/defaults';
+import { triggerHaptic } from '../lib/haptics';
 import { STRINGS } from '../lib/i18n';
 import { BUYUK_TESBIHAT, type TesbihatStep } from '../lib/tesbihatData';
 import type { DayRecord, KindaState, PrayerKey, TesbihatKey } from '../lib/types';
@@ -191,8 +192,8 @@ export function TesbihView({
 
   const handleActionTap = () => {
     if (!currentStep) return;
-    if (state.settings.haptics && typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-      navigator.vibrate(12);
+    if (state.settings.haptics) {
+      triggerHaptic(stepCount + 1 >= currentStep.repeat ? 'complete' : 'tap');
     }
 
     if (currentStep.repeat <= 1) {

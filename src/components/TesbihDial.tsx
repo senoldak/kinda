@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { TESBIHAT_SET } from '../lib/defaults';
+import { isHapticsPrompted, markHapticsPrompted, triggerHaptic } from '../lib/haptics';
 import { STRINGS } from '../lib/i18n';
 import type { CustomZikir, DayRecord, KindaState, TesbihatKey } from '../lib/types';
 
@@ -54,6 +55,7 @@ export function TesbihDial({
   onClose,
 }: TesbihDialProps) {
   const [selected, setSelected] = useState<string>('subhanallah');
+  const [hapticsPrompted, setHapticsPrompted] = useState<boolean>(() => isHapticsPrompted());
   const lang = state.settings.lang ?? 'tr';
   const t = STRINGS[lang];
 
@@ -79,8 +81,8 @@ export function TesbihDial({
   );
 
   const handleTap = () => {
-    if (state.settings.haptics && typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-      navigator.vibrate(12);
+    if (state.settings.haptics) {
+      triggerHaptic(count + 1 === target ? 'complete' : 'tap');
     }
     if (state.settings.sound) {
       playSoftClick();
@@ -118,6 +120,19 @@ export function TesbihDial({
       setSelected('subhanallah');
     } else {
       onResetCustomZikir(active.zikir.id);
+    }
+  };
+
+  const handleHapticsChoice = (allow: boolean) => {
+    markHapticsPrompted();
+    setHapticsPrompted(true);
+    if (allow) {
+      if (!state.settings.haptics) {
+        onToggleSetting('haptics');
+      }
+      triggerHaptic('tap');
+    } else if (state.settings.haptics) {
+      onToggleSetting('haptics');
     }
   };
 
@@ -219,6 +234,34 @@ export function TesbihDial({
         </div>
       </div>
 
+      {!hapticsPrompted && (
+        <div class="dial-haptic-prompt" role="region" aria-label="Titreşim izni">
+          <span class="dial-haptic-text">
+            {lang === 'nb'
+              ? 'Aktivere vibrasjon i telleren?'
+              : lang === 'ar'
+                ? 'هل تريد تفعيل الاهتزاز في العداد؟'
+                : 'Sayaçta titreşim kullanılsın mı?'}
+          </span>
+          <div class="dial-haptic-actions">
+            <button
+              type="button"
+              class="dial-haptic-allow"
+              onClick={() => handleHapticsChoice(true)}
+            >
+              {lang === 'nb' ? 'Tillat' : lang === 'ar' ? 'سماح' : 'İzin Ver'}
+            </button>
+            <button
+              type="button"
+              class="dial-haptic-deny"
+              onClick={() => handleHapticsChoice(false)}
+            >
+              {lang === 'nb' ? 'Nei' : lang === 'ar' ? 'لاحقاً' : 'Şimdi Değil'}
+            </button>
+          </div>
+        </div>
+      )}
+
       <div class="dial-footer">
         <button
           type="button"
@@ -232,7 +275,13 @@ export function TesbihDial({
           type="button"
           class={`dial-chip ${state.settings.haptics ? 'active' : ''}`}
           aria-pressed={state.settings.haptics}
-          onClick={() => onToggleSetting('haptics')}
+          onClick={() => {
+            markHapticsPrompted();
+            setHapticsPrompted(true);
+            const nextOn = !state.settings.haptics;
+            onToggleSetting('haptics');
+            if (nextOn) triggerHaptic('tap');
+          }}
         >
           {t.settings.haptics}
         </button>

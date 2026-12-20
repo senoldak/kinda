@@ -34,19 +34,22 @@ const TABS: { key: NavTabKey; label: string }[] = [
   { key: 'journey', label: 'Yolculuk' },
 ];
 
-const THEME_ICON_COLORS: Record<string, { bg: string; stroke: string; dot: string }> = {
-  light: { bg: '#1C1F22', stroke: '#F7F7F5', dot: '#C99A5B' },
-  sepia: { bg: '#2C241B', stroke: '#F2E9D8', dot: '#C99A5B' },
-  dark: { bg: '#131619', stroke: '#ECEEF0', dot: '#7DA5BC' },
-  pop: { bg: '#0D0A0F', stroke: '#FF4D9D', dot: '#FFB703' },
-  block: { bg: '#2F5C1D', stroke: '#F3F6EC', dot: '#8C6239' },
-  arcade: { bg: '#2563EB', stroke: '#FFFFFF', dot: '#EF4444' },
-  space: { bg: '#0B1020', stroke: '#38BDF8', dot: '#A78BFA' },
-  sakura: { bg: '#E05A84', stroke: '#FFF5F7', dot: '#FDE8EF' },
-  ocean: { bg: '#0891B2', stroke: '#F7FCFD', dot: '#F97316' },
-  matcha: { bg: '#455C3B', stroke: '#F1F3EB', dot: '#C28E54' },
-  sunset: { bg: '#EA580C', stroke: '#FFF2E8', dot: '#DB2777' },
-  retro: { bg: '#120B24', stroke: '#2DD4BF', dot: '#E879F9' },
+const THEME_ICON_COLORS: Record<
+  string,
+  { bg: string; stroke: string; dot: string; paper: string; isDark: boolean }
+> = {
+  light: { bg: '#1C1F22', stroke: '#F7F7F5', dot: '#C99A5B', paper: '#f7f7f5', isDark: false },
+  sepia: { bg: '#2C241B', stroke: '#F2E9D8', dot: '#C99A5B', paper: '#f2e9d8', isDark: false },
+  dark: { bg: '#131619', stroke: '#ECEEF0', dot: '#7DA5BC', paper: '#131619', isDark: true },
+  pop: { bg: '#0D0A0F', stroke: '#FF4D9D', dot: '#FFB703', paper: '#0d0a0f', isDark: true },
+  block: { bg: '#2F5C1D', stroke: '#F3F6EC', dot: '#8C6239', paper: '#d9e4c8', isDark: false },
+  arcade: { bg: '#2563EB', stroke: '#FFFFFF', dot: '#EF4444', paper: '#e8eefc', isDark: false },
+  space: { bg: '#0B1020', stroke: '#38BDF8', dot: '#A78BFA', paper: '#0b1020', isDark: true },
+  sakura: { bg: '#E05A84', stroke: '#FFF5F7', dot: '#FDE8EF', paper: '#fff5f7', isDark: false },
+  ocean: { bg: '#0891B2', stroke: '#F7FCFD', dot: '#F97316', paper: '#e6f4f7', isDark: false },
+  matcha: { bg: '#455C3B', stroke: '#F1F3EB', dot: '#C28E54', paper: '#f1f3eb', isDark: false },
+  sunset: { bg: '#EA580C', stroke: '#FFF2E8', dot: '#DB2777', paper: '#fff2e8', isDark: false },
+  retro: { bg: '#120B24', stroke: '#2DD4BF', dot: '#E879F9', paper: '#120b24', isDark: true },
 };
 
 function applyThemeFaviconAndBar(theme: string) {
@@ -62,9 +65,11 @@ function applyThemeFaviconAndBar(theme: string) {
   link.type = 'image/svg+xml';
   link.href = href;
 
+  document.documentElement.style.colorScheme = c.isDark ? 'dark' : 'light';
+
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (meta) {
-    meta.content = c.bg;
+    meta.content = c.paper;
   }
 }
 
@@ -567,9 +572,6 @@ export function KindaApp() {
           role="dialog"
           aria-modal="true"
           aria-label="Hızlı Sayaç"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setSayacOpen(false);
-          }}
         >
           <div class="modal-sheet">
             <TesbihDial
