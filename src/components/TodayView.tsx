@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { PRAYERS } from '../lib/defaults';
 import {
   calculateDayXp,
@@ -7,7 +7,7 @@ import {
 } from '../lib/gamification';
 import { STRINGS } from '../lib/i18n';
 import { getCityById } from '../lib/norwayCities';
-import { getPrayerTimesForCity } from '../lib/prayerTimes';
+import { getNextPrayerInfo, getPrayerTimesForCity } from '../lib/prayerTimes';
 import type {
   DayRecord,
   HabitItem,
@@ -43,14 +43,20 @@ export function TodayView({
   onRemoveHabit,
 }: TodayViewProps) {
   const [newHabit, setNewHabit] = useState('');
+  const [nowTick, setNowTick] = useState(() => new Date());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNowTick(new Date()), 30000);
+    return () => window.clearInterval(id);
+  }, []);
+
   const lang = state.settings.lang ?? 'tr';
   const t = STRINGS[lang];
   const selectedCity = getCityById(state.settings.cityId);
-  const prayerTimes = getPrayerTimesForCity(
-    selectedCity,
-    new Date(),
-    state.settings.calcMethod ?? 'mwl_hanafi',
-  );
+  const calcMethod = state.settings.calcMethod ?? 'mwl_hanafi';
+  const asrSchool = state.settings.asrSchool ?? 'hanafi';
+  const prayerTimes = getPrayerTimesForCity(selectedCity, nowTick, calcMethod, asrSchool);
+  const nextPrayer = getNextPrayerInfo(selectedCity, nowTick, calcMethod, asrSchool);
 
   const completedPrayers = countCompletedPrayers(day);
   const completedVirds = state.virdGoals.filter(
@@ -140,10 +146,7 @@ export function TodayView({
                       </span>
                       <div>
                         <p class="prayer-name">{t.prayers[prayer.key]}</p>
-                        <p class="prayer-hint tabular">
-                          {time}
-                          {prayer.key === 'asr' ? ` · ${t.today.hanafi}` : ''}
-                        </p>
+                        <p class="prayer-hint tabular">{time}</p>
                       </div>
                     </div>
                     <span class="habit-check" aria-hidden="true">
@@ -152,6 +155,21 @@ export function TodayView({
                   </button>
                 );
               })}
+            </div>
+
+            <div class="next-prayer-bar" aria-live="polite">
+              <div class="next-prayer-meta tabular">
+                <span>
+                  {t.prayers[nextPrayer.nextKey]} · {nextPrayer.nextTime}
+                </span>
+                <span class="next-prayer-rem">{nextPrayer.remainingLabel}</span>
+              </div>
+              <div class="progress-track">
+                <div
+                  class="progress-fill saffron"
+                  style={{ width: `${nextPrayer.percent}%` }}
+                />
+              </div>
             </div>
           </section>
 

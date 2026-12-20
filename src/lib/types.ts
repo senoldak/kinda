@@ -36,6 +36,7 @@ export type AccentKey = 'fjord' | 'sage' | 'indigo' | 'amber' | 'rose';
 export type FontKey = 'sans' | 'display' | 'serif';
 export type FontScale = 'sm' | 'md' | 'lg';
 export type CalcMethod = 'mwl_hanafi' | 'diyanet';
+export type AsrSchool = 'hanafi' | 'shafi';
 export type LangKey = 'tr' | 'nb' | 'ar';
 
 export interface KindaSettings {
@@ -44,6 +45,7 @@ export interface KindaSettings {
   showArabic?: boolean;
   cityId?: string;
   calcMethod?: CalcMethod;
+  asrSchool?: AsrSchool;
   lang?: LangKey;
   theme?: ThemeMode;
   accent?: AccentKey;

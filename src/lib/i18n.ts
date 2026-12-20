@@ -23,6 +23,9 @@ export interface Strings {
     method: string;
     methodNordic: string;
     methodStandard: string;
+    asrSchool: string;
+    hanafi: string;
+    shafi: string;
     prefs: string;
     arabic: string;
     haptics: string;
@@ -82,6 +85,9 @@ export const STRINGS: Record<LangKey, Strings> = {
       method: 'Hesaplama Takvimi',
       methodNordic: 'İskandinav',
       methodStandard: 'Standart',
+      asrSchool: 'İkindi Hesabı',
+      hanafi: 'Hanefi',
+      shafi: 'Şafii',
       prefs: 'Tercihler',
       arabic: 'ع Arapça',
       haptics: 'Titreşim',
@@ -139,6 +145,9 @@ export const STRINGS: Record<LangKey, Strings> = {
       method: 'Beregningsmetode',
       methodNordic: 'Skandinavisk',
       methodStandard: 'Standard',
+      asrSchool: 'Asr-metode',
+      hanafi: 'Hanafi',
+      shafi: 'Shafi',
       prefs: 'Preferanser',
       arabic: 'ع Arabisk',
       haptics: 'Vibrasjon',
@@ -196,6 +205,9 @@ export const STRINGS: Record<LangKey, Strings> = {
       method: 'طريقة الحساب',
       methodNordic: 'إسكندنافي',
       methodStandard: 'قياسي',
+      asrSchool: 'حساب العصر',
+      hanafi: 'حنفي',
+      shafi: 'شافعي',
       prefs: 'التفضيلات',
       arabic: 'ع عربي',
       haptics: 'الاهتزاز',

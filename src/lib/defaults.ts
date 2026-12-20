@@ -93,6 +93,7 @@ export function createInitialState(): KindaState {
       showArabic: false,
       cityId: 'NO0301',
       calcMethod: 'mwl_hanafi',
+      asrSchool: 'hanafi',
       theme: 'light',
       accent: 'fjord',
       font: 'sans',

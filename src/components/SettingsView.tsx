@@ -216,7 +216,7 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
         <p class="prayer-hint" style={{ marginBottom: '0.5rem', fontWeight: 700 }}>
           Hesaplama Takvimi
         </p>
-        <div class="settings-pill-grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
+        <div class="settings-pill-grid" style={{ gridTemplateColumns: '1fr 1fr', marginBottom: '0.9rem' }}>
           <button
             type="button"
             class={`tesbih-pill ${calcMethod === 'mwl_hanafi' ? 'active' : ''}`}
@@ -232,6 +232,28 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
             onClick={() => onUpdateSettings({ calcMethod: 'diyanet' })}
           >
             {t.settings.methodStandard}
+          </button>
+        </div>
+
+        <p class="prayer-hint" style={{ marginBottom: '0.5rem', fontWeight: 700 }}>
+          {t.settings.asrSchool}
+        </p>
+        <div class="settings-pill-grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
+          <button
+            type="button"
+            class={`tesbih-pill ${(s.asrSchool ?? 'hanafi') === 'hanafi' ? 'active' : ''}`}
+            aria-pressed={(s.asrSchool ?? 'hanafi') === 'hanafi'}
+            onClick={() => onUpdateSettings({ asrSchool: 'hanafi' })}
+          >
+            {t.settings.hanafi}
+          </button>
+          <button
+            type="button"
+            class={`tesbih-pill ${(s.asrSchool ?? 'hanafi') === 'shafi' ? 'active' : ''}`}
+            aria-pressed={(s.asrSchool ?? 'hanafi') === 'shafi'}
+            onClick={() => onUpdateSettings({ asrSchool: 'shafi' })}
+          >
+            {t.settings.shafi}
           </button>
         </div>
       </section>
