@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { getCityById } from '../norwayCities';
 import { getPrayerTimesForCity } from '../prayerTimes';
 
-describe('prayerTimes (Europe / Hanafi Asr & Diyanet)', () => {
+describe('prayerTimes (IRN bonnetid.no / Hanafi Asr & Standart)', () => {
   it('computes Hanafi Asr strictly later than Shafi Asr in Oslo', () => {
     const oslo = getCityById('NO0301');
     const coords = new Coordinates(oslo.lat, oslo.lon);
@@ -23,7 +23,7 @@ describe('prayerTimes (Europe / Hanafi Asr & Diyanet)', () => {
     expect(hanafi.asr.getTime()).toBeGreaterThan(shafi.asr.getTime());
   });
 
-  it('formats all 5 prayer times in HH:MM for Oslo and Istanbul (Diyanet)', () => {
+  it('formats all 5 prayer times in HH:MM for Oslo and Istanbul', () => {
     const oslo = getCityById('NO0301');
     const ist = getCityById('TR-IST');
     for (const value of Object.values(getPrayerTimesForCity(oslo, new Date(2026, 11, 20), 'mwl_hanafi'))) {
@@ -32,5 +32,11 @@ describe('prayerTimes (Europe / Hanafi Asr & Diyanet)', () => {
     for (const value of Object.values(getPrayerTimesForCity(ist, new Date(2026, 11, 20), 'diyanet'))) {
       expect(value).toMatch(/^\d{2}:\d{2}$/);
     }
+  });
+
+  it('matches bonnetid.no Maghrib (+5m safety) for Moss on Dec 20 (15:21)', () => {
+    const moss = getCityById('NO3103');
+    const times = getPrayerTimesForCity(moss, new Date(2026, 11, 20), 'mwl_hanafi', 'hanafi');
+    expect(times.maghrib).toBe('15:21');
   });
 });

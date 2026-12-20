@@ -1,5 +1,6 @@
 import {
   CalculationMethod,
+  CalculationParameters,
   Coordinates,
   HighLatitudeRule,
   Madhab,
@@ -27,11 +28,32 @@ function formatTimeInZone(date: Date, timeZone: string): string {
   }).format(date);
 }
 
-function buildParams(method: CalcMethod, asrSchool: AsrSchool) {
-  const params =
-    method === 'diyanet'
-      ? CalculationMethod.Turkey()
-      : CalculationMethod.MuslimWorldLeague();
+function isSummerDhuhrOffset(date: Date): boolean {
+  const m = date.getMonth() + 1; // 1..12
+  const d = date.getDate();
+  if (m > 3 && m < 9) return true;
+  if (m === 3 && d >= 21) return true;
+  if (m === 9 && d <= 20) return true;
+  return false;
+}
+
+/**
+ * Builds prayer calculation parameters:
+ * - 'mwl_hanafi' (İskandinav): Official Islamsk Råd Norge (bonnetid.no) parameters
+ *   (Fajr 16°, Isha 15°, Maghrib +5 min, Dhuhr +10 min Mar 21–Sep 20 else +5 min)
+ * - 'diyanet' (Standart): CalculationMethod.Turkey()
+ */
+function buildParams(method: CalcMethod, asrSchool: AsrSchool, date: Date): CalculationParameters {
+  let params: CalculationParameters;
+
+  if (method === 'diyanet') {
+    params = CalculationMethod.Turkey();
+  } else {
+    params = new CalculationParameters('Other', 16, 15);
+    params.adjustments.maghrib = 5;
+    params.adjustments.dhuhr = isSummerDhuhrOffset(date) ? 10 : 5;
+  }
+
   params.madhab = asrSchool === 'shafi' ? Madhab.Shafi : Madhab.Hanafi;
   params.highLatitudeRule = HighLatitudeRule.SeventhOfTheNight;
   return params;
@@ -44,7 +66,7 @@ export function getPrayerTimesForCity(
   asrSchool: AsrSchool = 'hanafi',
 ): FormattedPrayerTimes {
   const coords = new Coordinates(city.lat, city.lon);
-  const times = new PrayerTimes(coords, date, buildParams(method, asrSchool));
+  const times = new PrayerTimes(coords, date, buildParams(method, asrSchool, date));
 
   return {
     fajr: formatTimeInZone(times.fajr, city.timeZone),
@@ -71,8 +93,7 @@ export function getNextPrayerInfo(
   asrSchool: AsrSchool = 'hanafi',
 ): NextPrayerInfo {
   const coords = new Coordinates(city.lat, city.lon);
-  const params = buildParams(method, asrSchool);
-  const today = new PrayerTimes(coords, now, params);
+  const today = new PrayerTimes(coords, now, buildParams(method, asrSchool, now));
 
   const ordered: { key: PrayerKey; time: Date }[] = [
     { key: 'fajr', time: today.fajr },
@@ -83,23 +104,29 @@ export function getNextPrayerInfo(
   ];
 
   const nowMs = now.getTime();
-  let nextIdx = ordered.findIndex((p) => p.time.getTime() > nowMs);
+  const nextIdx = ordered.findIndex((p) => p.time.getTime() > nowMs);
 
   let prevTime: Date;
   let nextKey: PrayerKey;
   let nextTimeDate: Date;
 
   if (nextIdx === -1) {
-    // After Isha: next prayer is tomorrow's Fajr
     const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-    const tomorrowTimes = new PrayerTimes(coords, tomorrow, params);
+    const tomorrowTimes = new PrayerTimes(
+      coords,
+      tomorrow,
+      buildParams(method, asrSchool, tomorrow),
+    );
     prevTime = today.isha;
     nextKey = 'fajr';
     nextTimeDate = tomorrowTimes.fajr;
   } else if (nextIdx === 0) {
-    // Before Fajr: previous prayer was yesterday's Isha
     const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-    const yesterdayTimes = new PrayerTimes(coords, yesterday, params);
+    const yesterdayTimes = new PrayerTimes(
+      coords,
+      yesterday,
+      buildParams(method, asrSchool, yesterday),
+    );
     prevTime = yesterdayTimes.isha;
     nextKey = ordered[0]!.key;
     nextTimeDate = ordered[0]!.time;
