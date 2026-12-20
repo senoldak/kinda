@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import { PRAYERS } from '../lib/defaults';
-import { BUYUK_TESBIHAT, KUCUK_TESBIHAT, type TesbihatStep } from '../lib/tesbihatData';
+import { BUYUK_TESBIHAT, type TesbihatStep } from '../lib/tesbihatData';
 import type { DayRecord, KindaState, PrayerKey, TesbihatKey } from '../lib/types';
 import { IconCheck } from './Icons';
 import { TesbihDial } from './TesbihDial';
@@ -16,7 +16,7 @@ interface TesbihViewProps {
   onToggleSetting: (key: 'haptics' | 'sound' | 'showArabic') => void;
 }
 
-type TesbihMode = 'kucuk' | 'buyuk' | 'zikirmatik';
+type TesbihTab = PrayerKey | 'zikirmatik';
 
 export function TesbihView({
   state,
@@ -28,8 +28,7 @@ export function TesbihView({
   onAddCustomZikir,
   onToggleSetting,
 }: TesbihViewProps) {
-  const [mode, setMode] = useState<TesbihMode>('kucuk');
-  const [selectedPrayer, setSelectedPrayer] = useState<PrayerKey>('fajr');
+  const [activeTab, setActiveTab] = useState<TesbihTab>('fajr');
   const [stepIndex, setStepIndex] = useState(0);
   const [stepCount, setStepCount] = useState(0);
   const [finished, setFinished] = useState(false);
@@ -37,10 +36,9 @@ export function TesbihView({
   const [newTitle, setNewTitle] = useState('');
   const [newTarget, setNewTarget] = useState('33');
 
-  const steps: TesbihatStep[] =
-    mode === 'kucuk' ? KUCUK_TESBIHAT : BUYUK_TESBIHAT[selectedPrayer].steps;
-
-  const currentStep = steps[Math.min(stepIndex, steps.length - 1)] ?? steps[0]!;
+  const isPrayerTab = activeTab !== 'zikirmatik';
+  const steps: TesbihatStep[] = isPrayerTab ? BUYUK_TESBIHAT[activeTab].steps : [];
+  const currentStep = steps[Math.min(stepIndex, Math.max(0, steps.length - 1))];
 
   const resetReader = () => {
     setStepIndex(0);
@@ -48,13 +46,8 @@ export function TesbihView({
     setFinished(false);
   };
 
-  const handleModeChange = (nextMode: TesbihMode) => {
-    setMode(nextMode);
-    resetReader();
-  };
-
-  const handlePrayerChange = (prayer: PrayerKey) => {
-    setSelectedPrayer(prayer);
+  const handleTabChange = (next: TesbihTab) => {
+    setActiveTab(next);
     resetReader();
   };
 
@@ -68,6 +61,7 @@ export function TesbihView({
   };
 
   const handleActionTap = () => {
+    if (!currentStep) return;
     if (state.settings.haptics && typeof navigator !== 'undefined' && 'vibrate' in navigator) {
       navigator.vibrate(12);
     }
@@ -107,68 +101,44 @@ export function TesbihView({
     setNewTarget('33');
   };
 
-  const progressPct = finished
-    ? 100
-    : Math.round(((stepIndex + stepCount / Math.max(1, currentStep.repeat)) / steps.length) * 100);
+  const progressPct = !currentStep
+    ? 0
+    : finished
+      ? 100
+      : Math.round(
+          ((stepIndex + stepCount / Math.max(1, currentStep.repeat)) / steps.length) * 100,
+        );
 
   return (
     <div class="bento-stack">
-      <div class="tesbih-pills" role="tablist" aria-label="Tesbihat modu">
+      <div class="tesbih-pills" role="tablist" aria-label="Tesbihat vakitleri">
+        {PRAYERS.map((p) => (
+          <button
+            key={p.key}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === p.key}
+            class={`tesbih-pill ${activeTab === p.key ? 'active' : ''}`}
+            onClick={() => handleTabChange(p.key)}
+          >
+            {p.label}
+          </button>
+        ))}
         <button
           type="button"
           role="tab"
-          aria-selected={mode === 'kucuk'}
-          class={`tesbih-pill ${mode === 'kucuk' ? 'active' : ''}`}
-          onClick={() => handleModeChange('kucuk')}
+          aria-selected={activeTab === 'zikirmatik'}
+          class={`tesbih-pill ${activeTab === 'zikirmatik' ? 'active' : ''}`}
+          onClick={() => handleTabChange('zikirmatik')}
         >
-          Küçük Tesbihat
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === 'buyuk'}
-          class={`tesbih-pill ${mode === 'buyuk' ? 'active' : ''}`}
-          onClick={() => handleModeChange('buyuk')}
-        >
-          Büyük Tesbihat (5 Vakit)
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === 'zikirmatik'}
-          class={`tesbih-pill ${mode === 'zikirmatik' ? 'active' : ''}`}
-          onClick={() => handleModeChange('zikirmatik')}
-        >
-          Özel Zikirmatik
+          Zikirmatik
         </button>
       </div>
 
-      {(mode === 'kucuk' || mode === 'buyuk') && (
+      {isPrayerTab && currentStep && (
         <section class="card reader-card" aria-live="polite">
-          {mode === 'buyuk' && (
-            <div
-              class="tesbih-pills"
-              style={{ justifyContent: 'flex-start', marginBottom: '1rem' }}
-              role="tablist"
-              aria-label="Vakit seçimi"
-            >
-              {PRAYERS.map((p) => (
-                <button
-                  key={p.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={selectedPrayer === p.key}
-                  class={`tesbih-pill ${selectedPrayer === p.key ? 'active' : ''}`}
-                  onClick={() => handlePrayerChange(p.key)}
-                >
-                  {p.label}
-                </button>
-              ))}
-            </div>
-          )}
-
           <div class="reader-top">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
               <button
                 type="button"
                 class={`tesbih-pill ${state.settings.showArabic ? 'active' : ''}`}
@@ -181,9 +151,10 @@ export function TesbihView({
               <span class="prayer-hint tabular">
                 {finished
                   ? 'Tamamlandı'
-                  : `Adım ${stepIndex + 1} / ${steps.length}`}
+                  : `${stepIndex + 1} / ${steps.length}`}
               </span>
             </div>
+
             <div style={{ display: 'flex', gap: '0.4rem' }}>
               <button
                 type="button"
@@ -194,7 +165,13 @@ export function TesbihView({
                 title="Önceki adım"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M15 6L9 12L15 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                  <path
+                    d="M15 6L9 12L15 18"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
                 </svg>
               </button>
               <button
@@ -206,7 +183,13 @@ export function TesbihView({
                 title="Sonraki adım"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M9 6L15 12L9 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                  <path
+                    d="M9 6L15 12L9 18"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
                 </svg>
               </button>
               <button
@@ -217,14 +200,26 @@ export function TesbihView({
                 title="Baştan başla"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M4 12A8 8 0 1 0 6.3 6.3L4 8.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-                  <path d="M4 4V8.5H8.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                  <path
+                    d="M4 12A8 8 0 1 0 6.3 6.3L4 8.5"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M4 4V8.5H8.5"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
                 </svg>
               </button>
             </div>
           </div>
 
-          <div class="progress-track" style={{ marginBottom: '1.25rem' }}>
+          <div class="progress-track" style={{ marginBottom: '1.1rem' }}>
             <div
               class={`progress-fill ${finished ? 'saffron' : ''}`}
               style={{ width: `${progressPct}%` }}
@@ -314,7 +309,7 @@ export function TesbihView({
         </section>
       )}
 
-      {mode === 'zikirmatik' && (
+      {activeTab === 'zikirmatik' && (
         <>
           <TesbihDial
             state={state}
