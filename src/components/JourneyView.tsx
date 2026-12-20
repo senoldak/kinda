@@ -42,24 +42,11 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
     heatmap.slice(colIdx * 7, colIdx * 7 + 7),
   );
 
-  const rangeLabels: { weeks: 12 | 26 | 52; label: string }[] =
-    lang === 'nb'
-      ? [
-          { weeks: 12, label: '12 uker' },
-          { weeks: 26, label: '6 mnd' },
-          { weeks: 52, label: '1 år' },
-        ]
-      : lang === 'ar'
-        ? [
-            { weeks: 12, label: '١٢ أسبوعاً' },
-            { weeks: 26, label: '٦ أشهر' },
-            { weeks: 52, label: 'سنة' },
-          ]
-        : [
-            { weeks: 12, label: '12 Hafta' },
-            { weeks: 26, label: '6 Ay' },
-            { weeks: 52, label: '1 Yıl' },
-          ];
+  const rangeLabels: { weeks: 12 | 26 | 52; label: string }[] = [
+    { weeks: 12, label: t.ui.range12w },
+    { weeks: 26, label: t.ui.range6m },
+    { weeks: 52, label: t.ui.range1y },
+  ];
 
   const handleExport = () => {
     const json = exportStateJson(state);
@@ -67,10 +54,10 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `virdly-yedek-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `${t.ui.backupFilePrefix}-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    onNotify('JSON');
+    onNotify(t.ui.toastBackup);
   };
 
   const handleFileChange = async (e: Event) => {
@@ -178,7 +165,7 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
               ihlas: `100 ${t.today.dailyQuestIhlas}`,
               'af-duasi': t.today.dailyQuestAf,
             };
-            const dayWord = lang === 'nb' ? 'dager' : lang === 'ar' ? 'يوم' : 'gün';
+            const dayWord = t.ui.dayWord;
             const pct = Math.min(100, Math.round((item.daysDone / item.targetDays) * 100));
             return (
               <div class="tm-summary-row" key={item.id}>
@@ -199,10 +186,9 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
             <div class="tm-summary-top">
               <span class="tm-summary-name">{t.today.qadaTitle}</span>
               <span class="prayer-hint tabular">
-                {tmSummary.qadaPrayed}{' '}
-                {lang === 'nb' ? 'fullført' : lang === 'ar' ? 'مقضية' : 'eda'}
+                {tmSummary.qadaPrayed} {t.ui.qadaDone}
                 {tmSummary.qadaRemaining > 0
-                  ? ` · ${tmSummary.qadaRemaining} ${lang === 'nb' ? 'igjen' : lang === 'ar' ? 'متبقية' : 'kalan'}`
+                  ? ` · ${tmSummary.qadaRemaining} ${t.ui.qadaLeft}`
                   : ''}
               </span>
             </div>

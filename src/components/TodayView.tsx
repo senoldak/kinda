@@ -6,11 +6,12 @@ import {
   isTesbihatComplete,
 } from '../lib/gamification';
 import { formatHijriDate, getHijriDate } from '../lib/hijri';
-import { STRINGS } from '../lib/i18n';
+import { fmt, STRINGS } from '../lib/i18n';
 import { getCityById } from '../lib/norwayCities';
 import {
   countThreeMonthsCompleted,
   getActiveThreeMonthsSlot,
+  getThreeMonthsPeriodPhrase,
 } from '../lib/threeMonthsData';
 import {
   fetchDiyanetPrayerTimes,
@@ -93,6 +94,7 @@ export function TodayView({
     calcMethod,
     asrSchool,
     calcMethod === 'diyanet' ? liveDiyanet : null,
+    lang,
   );
 
   const completedPrayers = countCompletedPrayers(day);
@@ -118,10 +120,7 @@ export function TodayView({
       ? [
           {
             id: activeThreeMonths.period.id,
-            label:
-              lang === 'ar'
-                ? activeThreeMonths.period.arabic
-                : activeThreeMonths.period.transliteration,
+            label: getThreeMonthsPeriodPhrase(activeThreeMonths.period, lang),
             target: activeThreeMonths.period.target,
           },
         ]
@@ -154,7 +153,7 @@ export function TodayView({
 
   return (
     <div class="bento-stack">
-      <section class="today-hero-bare" aria-label="Günün özeti">
+      <section class="today-hero-bare" aria-label={t.ui.daySummary}>
         <p class="strip-date">
           {todayLabel} · {hijriLabel}
         </p>
@@ -307,7 +306,7 @@ export function TodayView({
                       class="qada-step-btn"
                       disabled={count <= 0}
                       onClick={() => onUpdateQada(item.key, -1)}
-                      aria-label={`${item.label} kaza kıldım`}
+                      aria-label={fmt(t.ui.qadaPrayed, item.label)}
                     >
                       −
                     </button>
@@ -318,7 +317,7 @@ export function TodayView({
                       type="button"
                       class="qada-step-btn"
                       onClick={() => onUpdateQada(item.key, 1)}
-                      aria-label={`${item.label} kaza ekle`}
+                      aria-label={fmt(t.ui.qadaAdd, item.label)}
                     >
                       +
                     </button>

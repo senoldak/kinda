@@ -9,6 +9,7 @@ export function detectBrowserLang(): LangKey {
 }
 
 export interface Strings {
+  meta: { title: string; description: string };
   nav: { today: string; tesbih: string; vird: string; journey: string };
   prayers: Record<PrayerKey, string>;
   settings: {
@@ -95,6 +96,59 @@ export interface Strings {
     addCustomSayac: string;
     reset: string;
   };
+  ui: {
+    homeLabel: string;
+    mainMenu: string;
+    bottomMenu: string;
+    dailyStreak: string;
+    levelSp: string;
+    qibla: string;
+    openCounter: string;
+    quickCounter: string;
+    back: string;
+    close: string;
+    tesbihSelect: string;
+    incrementCounter: string;
+    hapticRegion: string;
+    hapticAsk: string;
+    hapticAllow: string;
+    hapticDeny: string;
+    tesbihatTimes: string;
+    toggleArabic: string;
+    prevStep: string;
+    nextStep: string;
+    restart: string;
+    incrementStep: string;
+    zikirPlaceholder: string;
+    targetCount: string;
+    daySummary: string;
+    qadaPrayed: string;
+    qadaAdd: string;
+    virdPlaceholder: string;
+    decrease: string;
+    remove: string;
+    toastHabitAdded: string;
+    toastTesbihReset: string;
+    toastZikirAdded: string;
+    toastVirdAdded: string;
+    toastBackup: string;
+    backupFilePrefix: string;
+    range12w: string;
+    range6m: string;
+    range1y: string;
+    dayWord: string;
+    qadaDone: string;
+    qadaLeft: string;
+    confirmDelete: string;
+    minutesShort: string;
+    hoursShort: string;
+  };
+  content: {
+    goals: Record<string, { title: string; unit: string }>;
+    habits: Record<string, string>;
+    zikirs: Record<string, string>;
+    tesbih: Record<'subhanallah' | 'alhamdulillah' | 'allahuakbar', { name: string; meaning: string }>;
+  };
   themes: {
     light: string;
     sepia: string;
@@ -111,8 +165,48 @@ export interface Strings {
   };
 }
 
+/** Fills `{name}` placeholders in a UI string. */
+export function fmt(template: string, name: string): string {
+  return template.replace('{name}', name);
+}
+
+/**
+ * Shows the localized title for a built-in default item, but keeps the user's own text
+ * if they renamed it (i.e. the stored title no longer matches the Turkish default).
+ */
+export function localizeDefault(
+  lang: LangKey,
+  kind: 'habits' | 'zikirs',
+  id: string,
+  storedTitle: string,
+): string {
+  const trTitle = STRINGS.tr.content[kind][id];
+  if (!trTitle || trTitle !== storedTitle) return storedTitle;
+  return STRINGS[lang].content[kind][id] ?? storedTitle;
+}
+
+export function localizeGoal(
+  lang: LangKey,
+  id: string,
+  storedTitle: string,
+  storedUnit: string,
+): { title: string; unit: string } {
+  const trGoal = STRINGS.tr.content.goals[id];
+  const goal = STRINGS[lang].content.goals[id];
+  if (!trGoal || !goal) return { title: storedTitle, unit: storedUnit };
+  return {
+    title: trGoal.title === storedTitle ? goal.title : storedTitle,
+    unit: trGoal.unit === storedUnit ? goal.unit : storedUnit,
+  };
+}
+
 export const STRINGS: Record<LangKey, Strings> = {
   tr: {
+    meta: {
+      title: 'Virdly — İbadet, Vird & Tesbihat Defteri',
+      description:
+        'Gençler ve çocuklar için girişsiz, dokunsal ve oyunlaştırılmış namaz, tesbihat, vird ve iyilik takip defteri.',
+    },
     nav: { today: 'Bugün', tesbih: 'Tesbih', vird: 'Vird', journey: 'Yolculuk' },
     prayers: {
       fajr: 'Sabah',
@@ -205,6 +299,77 @@ export const STRINGS: Record<LangKey, Strings> = {
       addCustomSayac: 'Özel Sayaç Ekle',
       reset: 'Sıfırla',
     },
+    ui: {
+      homeLabel: 'Virdly ana sayfa',
+      mainMenu: 'Ana menü',
+      bottomMenu: 'Alt menü',
+      dailyStreak: 'Günlük seri',
+      levelSp: 'Seviye ve SP',
+      qibla: 'Kıble',
+      openCounter: 'Hızlı Sayacı aç',
+      quickCounter: 'Hızlı Sayaç',
+      back: 'Geri dön',
+      close: 'Kapat',
+      tesbihSelect: 'Tesbih seçimi',
+      incrementCounter: 'Sayacı bir artır',
+      hapticRegion: 'Titreşim izni',
+      hapticAsk: 'Sayaçta titreşim kullanılsın mı?',
+      hapticAllow: 'İzin Ver',
+      hapticDeny: 'Şimdi Değil',
+      tesbihatTimes: 'Tesbihat vakitleri',
+      toggleArabic: 'Arapça metni göster veya gizle',
+      prevStep: 'Önceki adım',
+      nextStep: 'Sonraki adım',
+      restart: 'Baştan başla',
+      incrementStep: '{name} sayacını bir artır',
+      zikirPlaceholder: 'Örn: La havle vela kuvvete...',
+      targetCount: 'Hedef sayı',
+      daySummary: 'Günün özeti',
+      qadaPrayed: '{name} kaza kıldım',
+      qadaAdd: '{name} kaza ekle',
+      virdPlaceholder: 'Yasin, Cevşen, Salavat...',
+      decrease: '{name} azalt',
+      remove: '{name} sil',
+      toastHabitAdded: 'Yeni alışkanlık eklendi',
+      toastTesbihReset: 'Tesbihat sayacı sıfırlandı',
+      toastZikirAdded: 'Özel sayaç eklendi',
+      toastVirdAdded: 'Yeni vird hedefi eklendi',
+      toastBackup: 'Yedek indirildi',
+      backupFilePrefix: 'virdly-yedek',
+      range12w: '12 Hafta',
+      range6m: '6 Ay',
+      range1y: '1 Yıl',
+      dayWord: 'gün',
+      qadaDone: 'eda',
+      qadaLeft: 'kalan',
+      confirmDelete: 'Sil?',
+      minutesShort: 'dk',
+      hoursShort: 'sa',
+    },
+    content: {
+      goals: {
+        'quran-pages': { title: 'Kur’an-ı Kerim Okuma', unit: 'sayfa' },
+        salawat: { title: 'Günlük Salavat', unit: 'adet' },
+        'morning-evening': { title: 'Sabah-Akşam Duası', unit: 'vakit' },
+      },
+      habits: {
+        parents: 'Anne-babaya yardım ettim',
+        charity: 'Sadaka / paylaşım yaptım',
+        'sleep-dua': 'Uyku duasını okudum',
+        smile: 'Birini gülümsettim',
+      },
+      zikirs: {
+        istighfar: 'Estağfirullah',
+        tevhid: 'Lâ ilâhe illallah',
+        ihlas: 'İhlas Suresi',
+        'af-duasi': 'Af Duası (Ramazan)',
+      },
+      tesbih: {
+        subhanallah: { name: 'Sübhanallah', meaning: 'Allah her türlü eksiklikten uzaktır' },
+        alhamdulillah: { name: 'Elhamdülillah', meaning: 'Tüm hamd ve şükür Allah’adır' },
+        allahuakbar: { name: 'Allahu Ekber', meaning: 'Allah en büyüktür' },
+      },
+    },
     themes: {
       light: 'Açık',
       sepia: 'Sepya',
@@ -221,6 +386,11 @@ export const STRINGS: Record<LangKey, Strings> = {
     },
   },
   nb: {
+    meta: {
+      title: 'Virdly — Bønn, Wird og Tasbih-dagbok',
+      description:
+        'En enkel dagbok uten innlogging for bønn, tasbih, wird og gode gjerninger for ungdom og barn, med taktil og spillifisert oppfølging.',
+    },
     nav: { today: 'I dag', tesbih: 'Tasbih', vird: 'Wird', journey: 'Reise' },
     prayers: {
       fajr: 'Fajr',
@@ -313,6 +483,77 @@ export const STRINGS: Record<LangKey, Strings> = {
       addCustomSayac: 'Ny teller',
       reset: 'Nullstill',
     },
+    ui: {
+      homeLabel: 'Virdly startside',
+      mainMenu: 'Hovedmeny',
+      bottomMenu: 'Bunnmeny',
+      dailyStreak: 'Daglig rekke',
+      levelSp: 'Nivå og SP',
+      qibla: 'Qibla',
+      openCounter: 'Åpne hurtigteller',
+      quickCounter: 'Hurtigteller',
+      back: 'Tilbake',
+      close: 'Lukk',
+      tesbihSelect: 'Velg tasbih',
+      incrementCounter: 'Øk telleren med én',
+      hapticRegion: 'Vibrasjonstillatelse',
+      hapticAsk: 'Aktivere vibrasjon i telleren?',
+      hapticAllow: 'Tillat',
+      hapticDeny: 'Ikke nå',
+      tesbihatTimes: 'Tasbih-tider',
+      toggleArabic: 'Vis eller skjul arabisk tekst',
+      prevStep: 'Forrige steg',
+      nextStep: 'Neste steg',
+      restart: 'Start på nytt',
+      incrementStep: 'Øk telleren for {name}',
+      zikirPlaceholder: 'F.eks. La hawla wa la quwwata...',
+      targetCount: 'Målantall',
+      daySummary: 'Dagens oversikt',
+      qadaPrayed: '{name} qada fullført',
+      qadaAdd: 'Legg til {name} qada',
+      virdPlaceholder: 'Yasin, Jawshan, Salawat...',
+      decrease: 'Reduser {name}',
+      remove: 'Slett {name}',
+      toastHabitAdded: 'Ny vane lagt til',
+      toastTesbihReset: 'Tasbih-telleren er nullstilt',
+      toastZikirAdded: 'Ny teller lagt til',
+      toastVirdAdded: 'Nytt wird-mål lagt til',
+      toastBackup: 'Sikkerhetskopi lastet ned',
+      backupFilePrefix: 'virdly-sikkerhetskopi',
+      range12w: '12 uker',
+      range6m: '6 mnd',
+      range1y: '1 år',
+      dayWord: 'dager',
+      qadaDone: 'fullført',
+      qadaLeft: 'igjen',
+      confirmDelete: 'Slett?',
+      minutesShort: 'min',
+      hoursShort: 't',
+    },
+    content: {
+      goals: {
+        'quran-pages': { title: 'Lese Koranen', unit: 'sider' },
+        salawat: { title: 'Daglig salawat', unit: 'stk' },
+        'morning-evening': { title: 'Morgen- og kveldsdua', unit: 'ganger' },
+      },
+      habits: {
+        parents: 'Hjalp foreldrene mine',
+        charity: 'Ga sadaqa / delte med andre',
+        'sleep-dua': 'Leste søvndua',
+        smile: 'Fikk noen til å smile',
+      },
+      zikirs: {
+        istighfar: 'Astaghfirullah',
+        tevhid: 'La ilaha illallah',
+        ihlas: 'Surat al-Ikhlas',
+        'af-duasi': 'Tilgivelsesdua (Ramadan)',
+      },
+      tesbih: {
+        subhanallah: { name: 'Subhanallah', meaning: 'Allah er fri for enhver mangel' },
+        alhamdulillah: { name: 'Alhamdulillah', meaning: 'All lovprisning og takk tilhører Allah' },
+        allahuakbar: { name: 'Allahu Akbar', meaning: 'Allah er den største' },
+      },
+    },
     themes: {
       light: 'Lys',
       sepia: 'Sepia',
@@ -329,6 +570,11 @@ export const STRINGS: Record<LangKey, Strings> = {
     },
   },
   ar: {
+    meta: {
+      title: 'Virdly — دفتر الصلاة والورد والتسبيح',
+      description:
+        'دفتر بسيط بلا تسجيل دخول لمتابعة الصلاة والتسبيح والورد والأعمال الصالحة للشباب والأطفال، بتجربة تفاعلية ومحفّزة باللعب.',
+    },
     nav: { today: 'اليوم', tesbih: 'التسبيح', vird: 'الورد', journey: 'رحلتي' },
     prayers: {
       fajr: 'الفجر',
@@ -420,6 +666,77 @@ export const STRINGS: Record<LangKey, Strings> = {
       sayac: 'العدّاد',
       addCustomSayac: 'إضافة عدّاد خاص',
       reset: 'إعادة',
+    },
+    ui: {
+      homeLabel: 'الصفحة الرئيسية لـ Virdly',
+      mainMenu: 'القائمة الرئيسية',
+      bottomMenu: 'القائمة السفلية',
+      dailyStreak: 'الأيام المتتالية',
+      levelSp: 'المستوى والنقاط',
+      qibla: 'القبلة',
+      openCounter: 'فتح العدّاد السريع',
+      quickCounter: 'العدّاد السريع',
+      back: 'رجوع',
+      close: 'إغلاق',
+      tesbihSelect: 'اختيار التسبيح',
+      incrementCounter: 'زد العدّاد واحداً',
+      hapticRegion: 'إذن الاهتزاز',
+      hapticAsk: 'هل تريد تفعيل الاهتزاز في العدّاد؟',
+      hapticAllow: 'سماح',
+      hapticDeny: 'ليس الآن',
+      tesbihatTimes: 'أوقات التسبيح',
+      toggleArabic: 'إظهار أو إخفاء النص العربي',
+      prevStep: 'الخطوة السابقة',
+      nextStep: 'الخطوة التالية',
+      restart: 'البدء من جديد',
+      incrementStep: 'زد عدّاد {name} واحداً',
+      zikirPlaceholder: 'مثال: لا حول ولا قوة...',
+      targetCount: 'العدد المستهدف',
+      daySummary: 'ملخص اليوم',
+      qadaPrayed: 'قضيت {name}',
+      qadaAdd: 'إضافة قضاء {name}',
+      virdPlaceholder: 'يس، الجوشن، الصلاة على النبي...',
+      decrease: 'إنقاص {name}',
+      remove: 'حذف {name}',
+      toastHabitAdded: 'تمت إضافة عادة جديدة',
+      toastTesbihReset: 'تمت إعادة ضبط عدّاد التسبيح',
+      toastZikirAdded: 'تمت إضافة عدّاد خاص',
+      toastVirdAdded: 'تمت إضافة هدف ورد جديد',
+      toastBackup: 'تم تنزيل النسخة الاحتياطية',
+      backupFilePrefix: 'virdly-backup',
+      range12w: '١٢ أسبوعاً',
+      range6m: '٦ أشهر',
+      range1y: 'سنة',
+      dayWord: 'يوم',
+      qadaDone: 'مقضية',
+      qadaLeft: 'متبقية',
+      confirmDelete: 'حذف؟',
+      minutesShort: 'د',
+      hoursShort: 'س',
+    },
+    content: {
+      goals: {
+        'quran-pages': { title: 'قراءة القرآن الكريم', unit: 'صفحات' },
+        salawat: { title: 'الصلاة على النبي يومياً', unit: 'مرة' },
+        'morning-evening': { title: 'أذكار الصباح والمساء', unit: 'وقت' },
+      },
+      habits: {
+        parents: 'ساعدت والديّ',
+        charity: 'تصدّقت / شاركت',
+        'sleep-dua': 'قرأت دعاء النوم',
+        smile: 'أدخلت السرور على أحد',
+      },
+      zikirs: {
+        istighfar: 'أستغفر الله',
+        tevhid: 'لا إله إلا الله',
+        ihlas: 'سورة الإخلاص',
+        'af-duasi': 'دعاء العفو (رمضان)',
+      },
+      tesbih: {
+        subhanallah: { name: 'سبحان الله', meaning: 'تنزيه الله عن كل نقص' },
+        alhamdulillah: { name: 'الحمد لله', meaning: 'الحمد والشكر كله لله' },
+        allahuakbar: { name: 'الله أكبر', meaning: 'الله أعظم من كل شيء' },
+      },
     },
     themes: {
       light: 'فاتح',

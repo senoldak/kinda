@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { TESBIHAT_SET } from '../lib/defaults';
 import { isHapticsPrompted, markHapticsPrompted, triggerHaptic } from '../lib/haptics';
-import { STRINGS } from '../lib/i18n';
+import { localizeDefault, STRINGS } from '../lib/i18n';
 import type { CustomZikir, DayRecord, KindaState, TesbihatKey } from '../lib/types';
 
 interface TesbihDialProps {
@@ -139,7 +139,7 @@ export function TesbihDial({
   return (
     <div class={compact ? 'dial-modal-inner' : 'card'}>
       <div class="dial-header">
-        <div class="dial-segment" role="tablist" aria-label="Tesbih seçimi">
+        <div class="dial-segment" role="tablist" aria-label={t.ui.tesbihSelect}>
           {TESBIHAT_SET.map((item) => {
             const isActive = selected === item.key;
             const c = day.tesbihat[item.key];
@@ -152,7 +152,7 @@ export function TesbihDial({
                 class={`dial-seg-btn ${isActive ? 'active' : ''}`}
                 onClick={() => setSelected(item.key)}
               >
-                <span class="dial-seg-name">{item.tr}</span>
+                <span class="dial-seg-name">{t.content.tesbih[item.key].name}</span>
                 <span class="dial-seg-num tabular">{c}/33</span>
               </button>
             );
@@ -163,7 +163,7 @@ export function TesbihDial({
             type="button"
             class="icon-btn dial-close"
             onClick={onClose}
-            aria-label="Kapat"
+            aria-label={t.ui.close}
           >
             ×
           </button>
@@ -172,18 +172,21 @@ export function TesbihDial({
 
       {!compact && state.customZikirs.length > 0 && (
         <div class="tesbih-pills" style={{ marginTop: '0.65rem' }}>
-          {state.customZikirs.map((z) => (
-            <button
-              key={z.id}
-              type="button"
-              role="tab"
-              aria-selected={selected === z.id}
-              class={`tesbih-pill tabular ${selected === z.id ? 'active' : ''}`}
-              onClick={() => setSelected(z.id)}
-            >
-              {z.title} ({day.customZikirCounts[z.id] ?? 0}/{z.target})
-            </button>
-          ))}
+          {state.customZikirs.map((z) => {
+            const title = localizeDefault(lang, 'zikirs', z.id, z.title);
+            return (
+              <button
+                key={z.id}
+                type="button"
+                role="tab"
+                aria-selected={selected === z.id}
+                class={`tesbih-pill tabular ${selected === z.id ? 'active' : ''}`}
+                onClick={() => setSelected(z.id)}
+              >
+                {title} ({day.customZikirCounts[z.id] ?? 0}/{z.target})
+              </button>
+            );
+          })}
         </div>
       )}
 
@@ -192,7 +195,7 @@ export function TesbihDial({
           type="button"
           class={`tesbih-dial ${compact ? 'is-compact' : ''}`}
           onClick={handleTap}
-          aria-label="Sayacı bir artır"
+          aria-label={t.ui.incrementCounter}
         >
           <svg class="tesbih-beads-svg" viewBox="0 0 220 220" aria-hidden="true">
             {Array.from({ length: beadCount }, (_, idx) => {
@@ -227,36 +230,34 @@ export function TesbihDial({
             <p class="arabic dial-arabic">{standardItem.arabic}</p>
           )}
           {active.kind === 'standard' && standardItem ? (
-            <p class="dial-meaning">{standardItem.meaning}</p>
+            <p class="dial-meaning">{t.content.tesbih[active.key].meaning}</p>
           ) : (
-            <p class="dial-meaning">{active.kind === 'custom' ? active.zikir.title : ''}</p>
+            <p class="dial-meaning">
+              {active.kind === 'custom'
+                ? localizeDefault(lang, 'zikirs', active.zikir.id, active.zikir.title)
+                : ''}
+            </p>
           )}
         </div>
       </div>
 
       {!hapticsPrompted && (
-        <div class="dial-haptic-prompt" role="region" aria-label="Titreşim izni">
-          <span class="dial-haptic-text">
-            {lang === 'nb'
-              ? 'Aktivere vibrasjon i telleren?'
-              : lang === 'ar'
-                ? 'هل تريد تفعيل الاهتزاز في العداد؟'
-                : 'Sayaçta titreşim kullanılsın mı?'}
-          </span>
+        <div class="dial-haptic-prompt" role="region" aria-label={t.ui.hapticRegion}>
+          <span class="dial-haptic-text">{t.ui.hapticAsk}</span>
           <div class="dial-haptic-actions">
             <button
               type="button"
               class="dial-haptic-allow"
               onClick={() => handleHapticsChoice(true)}
             >
-              {lang === 'nb' ? 'Tillat' : lang === 'ar' ? 'سماح' : 'İzin Ver'}
+              {t.ui.hapticAllow}
             </button>
             <button
               type="button"
               class="dial-haptic-deny"
               onClick={() => handleHapticsChoice(false)}
             >
-              {lang === 'nb' ? 'Nei' : lang === 'ar' ? 'لاحقاً' : 'Şimdi Değil'}
+              {t.ui.hapticDeny}
             </button>
           </div>
         </div>

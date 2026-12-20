@@ -1,8 +1,9 @@
 import { useState } from 'preact/hooks';
 import { PRAYERS } from '../lib/defaults';
 import { triggerHaptic } from '../lib/haptics';
-import { STRINGS } from '../lib/i18n';
+import { fmt, STRINGS } from '../lib/i18n';
 import { BUYUK_TESBIHAT, type TesbihatStep } from '../lib/tesbihatData';
+import { getTesbihatMeaning, getTesbihatTitle } from '../lib/tesbihatI18n';
 import type { DayRecord, KindaState, PrayerKey, TesbihatKey } from '../lib/types';
 import { IconCheck } from './Icons';
 import { TesbihDial } from './TesbihDial';
@@ -166,6 +167,9 @@ export function TesbihView({
   const isPrayerTab = activeTab !== 'zikirmatik';
   const steps: TesbihatStep[] = isPrayerTab ? BUYUK_TESBIHAT[activeTab].steps : [];
   const currentStep = steps[Math.min(stepIndex, Math.max(0, steps.length - 1))];
+  const showArabicText = Boolean(state.settings.showArabic) || lang === 'ar';
+  const currentMeaning = getTesbihatMeaning(lang, currentStep?.meaning);
+  const currentTitle = currentStep ? getTesbihatTitle(lang, currentStep.title) : '';
 
   const resetReader = () => {
     setStepIndex(0);
@@ -241,7 +245,7 @@ export function TesbihView({
 
   return (
     <div class="bento-stack">
-      <div class="tesbih-tabs-bare" role="tablist" aria-label="Tesbihat vakitleri">
+      <div class="tesbih-tabs-bare" role="tablist" aria-label={t.ui.tesbihatTimes}>
         {PRAYERS.map((p) => (
           <button
             key={p.key}
@@ -274,7 +278,7 @@ export function TesbihView({
                 class={`reader-ghost-text ${state.settings.showArabic ? 'active' : ''}`}
                 aria-pressed={Boolean(state.settings.showArabic)}
                 onClick={() => onToggleSetting('showArabic')}
-                title="Arapça metni göster veya gizle"
+                title={t.ui.toggleArabic}
               >
                 {t.settings.arabic}
               </button>
@@ -291,8 +295,8 @@ export function TesbihView({
                 class="qada-step-btn"
                 disabled={stepIndex === 0 && !finished}
                 onClick={handlePrev}
-                aria-label="Önceki adım"
-                title="Önceki adım"
+                aria-label={t.ui.prevStep}
+                title={t.ui.prevStep}
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path
@@ -309,8 +313,8 @@ export function TesbihView({
                 class="qada-step-btn"
                 disabled={finished}
                 onClick={advanceStep}
-                aria-label="Sonraki adım"
-                title="Sonraki adım"
+                aria-label={t.ui.nextStep}
+                title={t.ui.nextStep}
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path
@@ -326,8 +330,8 @@ export function TesbihView({
                 type="button"
                 class="qada-step-btn"
                 onClick={resetReader}
-                aria-label="Baştan başla"
-                title="Baştan başla"
+                aria-label={t.ui.restart}
+                title={t.ui.restart}
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path
@@ -356,7 +360,7 @@ export function TesbihView({
             />
           </div>
 
-          {!finished && currentStep.meaning && (
+          {!finished && currentMeaning && (
             <p
               class="prayer-hint"
               style={{
@@ -365,7 +369,7 @@ export function TesbihView({
                 fontSize: '0.82rem',
               }}
             >
-              {currentStep.meaning}
+              {currentMeaning}
             </p>
           )}
 
@@ -387,7 +391,7 @@ export function TesbihView({
                   type="button"
                   class="reader-dial"
                   onClick={handleActionTap}
-                  aria-label={`${currentStep.title} sayacını bir artır`}
+                  aria-label={fmt(t.ui.incrementStep, currentTitle)}
                 >
                   <svg class="tesbih-beads-svg" viewBox="0 0 156 156" aria-hidden="true">
                     {Array.from({ length: currentStep.repeat }, (_, idx) => {
@@ -413,10 +417,10 @@ export function TesbihView({
                 </button>
               )}
 
-              {Boolean(state.settings.showArabic) && (
+              {showArabicText && (
                 <p class="arabic reader-arabic">{currentStep.arabic}</p>
               )}
-              {currentStep.lines && currentStep.lines.length > 0 && (
+              {lang !== 'ar' && currentStep.lines && currentStep.lines.length > 0 && (
                 <div class="esma-grid">
                   {currentStep.lines.map((line) => (
                     <span class="esma-pill" key={line}>
@@ -425,7 +429,7 @@ export function TesbihView({
                   ))}
                 </div>
               )}
-              {currentStep.turkish && (() => {
+              {lang !== 'ar' && currentStep.turkish && (() => {
                 const formatted = formatTesbihatText(currentStep.turkish);
                 if (formatted.kind === 'plain') {
                   return (
@@ -523,7 +527,7 @@ export function TesbihView({
                 class="input"
                 value={newTitle}
                 onInput={(e) => setNewTitle((e.target as HTMLInputElement).value)}
-                placeholder="Örn: La havle vela kuvvete..."
+                placeholder={t.ui.zikirPlaceholder}
                 maxLength={50}
               />
               <input
@@ -533,7 +537,7 @@ export function TesbihView({
                 max={1000}
                 value={newTarget}
                 onInput={(e) => setNewTarget((e.target as HTMLInputElement).value)}
-                aria-label="Hedef sayı"
+                aria-label={t.ui.targetCount}
               />
               <button type="submit" class="btn btn-primary">
                 {t.today.add}

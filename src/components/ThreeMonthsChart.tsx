@@ -6,6 +6,7 @@ import {
   countThreeMonthsCompleted,
   getActiveThreeMonthsSlot,
   getPeriodsByMonth,
+  getThreeMonthsPeriodPhrase,
   type ThreeMonthsMonth,
 } from '../lib/threeMonthsData';
 import type { KindaState } from '../lib/types';
@@ -59,6 +60,7 @@ export function ThreeMonthsChart({ state, onToggleDay }: ThreeMonthsChartProps) 
       <div class="tm-period-list">
         {periods.map((period) => {
           const isCurrentPeriod = activeSlot?.period.id === period.id;
+          const periodPhrase = getThreeMonthsPeriodPhrase(period, lang);
           let doneInPeriod = 0;
           for (let d = 1; d <= 10; d++) {
             if (log[buildThreeMonthsLogKey(hijri.year, period.id, d)]) doneInPeriod += 1;
@@ -68,16 +70,14 @@ export function ThreeMonthsChart({ state, onToggleDay }: ThreeMonthsChartProps) 
             <section
               class={`tm-period ${isCurrentPeriod ? 'is-current' : ''}`}
               key={period.id}
-              aria-label={period.transliteration}
+              aria-label={periodPhrase}
             >
               <div class="tm-period-head">
                 <span class="tm-period-range">{period.rangeLabel[lang]}</span>
                 <span class="prayer-hint tabular">{doneInPeriod}/10</span>
               </div>
 
-              <p class="tm-period-phrase">
-                {lang === 'ar' ? period.arabic : period.transliteration}
-              </p>
+              <p class="tm-period-phrase">{periodPhrase}</p>
 
               {showArabic && lang !== 'ar' && (
                 <p class="arabic tm-period-ar">{period.arabic}</p>

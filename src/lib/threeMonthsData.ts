@@ -200,6 +200,27 @@ export const THREE_MONTHS_PERIODS: ThreeMonthsPeriod[] = [
   },
 ];
 
+const PERIOD_PHRASE_NB: Record<ThreeMonthsPeriodId, string> = {
+  'recep-1': "Subhanallahi'l-Hayyi'l-Qayyum",
+  'recep-2': "Subhanallahi'l-Ahadi's-Samad",
+  'recep-3': "Subhanallahi'l-Gafuri'r-Rahim",
+  'saban-1': 'Ya Latif, jalla shanuhu',
+  'saban-2': 'Ya Razzaq, jalla shanuhu',
+  'saban-3': 'Ya Aziz, jalla shanuhu',
+  'ramazan-1': "Ya Arhama'r-Rahimin",
+  'ramazan-2': "Ya Gaffara'z-Zunub",
+  'ramazan-3': "Ya Atiqa'r-Riqab",
+};
+
+export function getThreeMonthsPeriodPhrase(
+  period: ThreeMonthsPeriod,
+  lang: LangKey,
+): string {
+  if (lang === 'ar') return period.arabic;
+  if (lang === 'nb') return PERIOD_PHRASE_NB[period.id] ?? period.transliteration;
+  return period.transliteration;
+}
+
 export function buildThreeMonthsLogKey(
   hijriYear: number,
   periodId: ThreeMonthsPeriodId,

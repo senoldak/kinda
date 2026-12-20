@@ -1,0 +1,19 @@
+{
+  "name": "Virdly — دفتر الصلاة والورد والتسبيح",
+  "short_name": "Virdly",
+  "description": "دفتر بسيط بلا تسجيل دخول لمتابعة الصلاة والتسبيح والورد والأعمال الصالحة للشباب والأطفال.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F7F5",
+  "theme_color": "#F7F7F5",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

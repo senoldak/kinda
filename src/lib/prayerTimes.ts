@@ -6,8 +6,9 @@ import {
   Madhab,
   PrayerTimes,
 } from 'adhan';
+import { STRINGS } from './i18n';
 import type { CityOption } from './norwayCities';
-import type { AsrSchool, CalcMethod, PrayerKey } from './types';
+import type { AsrSchool, CalcMethod, LangKey, PrayerKey } from './types';
 
 export type FormattedPrayerTimes = Record<PrayerKey, string>;
 
@@ -139,13 +140,14 @@ export async function fetchDiyanetPrayerTimes(
   }
 }
 
-export function formatRemaining(totalMinutes: number): string {
+export function formatRemaining(totalMinutes: number, lang: LangKey = 'tr'): string {
   const safe = Math.max(0, Math.round(totalMinutes));
   const h = Math.floor(safe / 60);
   const m = safe % 60;
-  if (h === 0) return `${m} dk`;
-  if (m === 0) return `${h} sa`;
-  return `${h} sa ${m} dk`;
+  const { minutesShort, hoursShort } = STRINGS[lang].ui;
+  if (h === 0) return `${m} ${minutesShort}`;
+  if (m === 0) return `${h} ${hoursShort}`;
+  return `${h} ${hoursShort} ${m} ${minutesShort}`;
 }
 
 export function getNextPrayerInfo(
@@ -154,6 +156,7 @@ export function getNextPrayerInfo(
   method: CalcMethod = 'mwl_hanafi',
   asrSchool: AsrSchool = 'hanafi',
   overrideTimes?: FormattedPrayerTimes | null,
+  lang: LangKey = 'tr',
 ): NextPrayerInfo {
   const coords = new Coordinates(city.lat, city.lon);
   const today = new PrayerTimes(coords, now, buildParams(method, asrSchool, now));
@@ -223,7 +226,7 @@ export function getNextPrayerInfo(
     nextTodayIndex: nextIdx,
     nextTime: formatTimeInZone(nextTimeDate, city.timeZone),
     remainingMinutes,
-    remainingLabel: formatRemaining(remainingMinutes),
+    remainingLabel: formatRemaining(remainingMinutes, lang),
     percent,
   };
 }

@@ -27,11 +27,11 @@ import { VirdView } from './VirdView';
 type NavTabKey = 'today' | 'tesbih' | 'vird' | 'journey';
 type TabKey = NavTabKey | 'settings' | 'qibla';
 
-const TABS: { key: NavTabKey; label: string }[] = [
-  { key: 'today', label: 'Bugün' },
-  { key: 'tesbih', label: 'Tesbih' },
-  { key: 'vird', label: 'Vird' },
-  { key: 'journey', label: 'Yolculuk' },
+const TABS: { key: NavTabKey }[] = [
+  { key: 'today' },
+  { key: 'tesbih' },
+  { key: 'vird' },
+  { key: 'journey' },
 ];
 
 const THEME_ICON_COLORS: Record<
@@ -81,8 +81,10 @@ export function KindaApp() {
   const [sayacOpen, setSayacOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
+  const lang: LangKey = state.settings.lang ?? 'tr';
+  const t = STRINGS[lang];
   const todayKey = formatDateKey();
-  const todayLabel = formatLocalizedDate(new Date(), state.settings.lang ?? 'tr');
+  const todayLabel = formatLocalizedDate(new Date(), lang);
 
   useEffect(() => {
     const loaded = loadState();
@@ -106,6 +108,25 @@ export function KindaApp() {
     root.dataset.scale = state.settings.fontScale ?? 'md';
     root.lang = lang;
     root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    const strings = STRINGS[lang];
+    document.title = strings.meta.title;
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (description) {
+      description.content = strings.meta.description;
+    }
+    const manifestHref =
+      lang === 'nb'
+        ? '/manifest.nb.webmanifest'
+        : lang === 'ar'
+          ? '/manifest.ar.webmanifest'
+          : '/manifest.webmanifest';
+    let manifest = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+    if (!manifest) {
+      manifest = document.createElement('link');
+      manifest.rel = 'manifest';
+      document.head.appendChild(manifest);
+    }
+    manifest.href = manifestHref;
     applyThemeFaviconAndBar(activeTheme);
   }, [state, hydrated]);
 
@@ -157,7 +178,7 @@ export function KindaApp() {
       ...prev,
       habits: [...prev.habits, { id, title }],
     }));
-    notify('Yeni alışkanlık eklendi');
+    notify(t.ui.toastHabitAdded);
   };
 
   const handleRemoveHabit = (habitId: string) => {
@@ -182,7 +203,7 @@ export function KindaApp() {
       ...day,
       tesbihat: { subhanallah: 0, alhamdulillah: 0, allahuakbar: 0 },
     }));
-    notify('Tesbihat sayacı sıfırlandı');
+    notify(t.ui.toastTesbihReset);
   };
 
   const handleIncrementCustomZikir = (id: string, delta: number = 1) => {
@@ -247,7 +268,7 @@ export function KindaApp() {
       ...prev,
       customZikirs: [...prev.customZikirs, { id, title, target }],
     }));
-    notify('Özel sayaç eklendi');
+    notify(t.ui.toastZikirAdded);
   };
 
   const handleUpdateSettings = (patch: Partial<KindaState['settings']>) => {
@@ -286,7 +307,7 @@ export function KindaApp() {
       ...prev,
       virdGoals: [...prev.virdGoals, { id, title, unit, target }],
     }));
-    notify('Yeni vird hedefi eklendi');
+    notify(t.ui.toastVirdAdded);
   };
 
   const handleUpdateQada = (key: QadaKey, delta: number) => {
@@ -356,8 +377,6 @@ export function KindaApp() {
   const totalXp = calculateTotalXp(state);
   const level = getLevelInfo(totalXp);
   const streak = calculateStreak(state);
-  const lang: LangKey = state.settings.lang ?? 'tr';
-  const t = STRINGS[lang];
 
   return (
     <div class="virdly-shell">
@@ -372,7 +391,7 @@ export function KindaApp() {
           type="button"
           class="brand-mark"
           onClick={() => setActiveTab('today')}
-          aria-label="Virdly ana sayfa"
+          aria-label={t.ui.homeLabel}
         >
           <span class="brand-seal">
             <IconBrand />
@@ -380,7 +399,7 @@ export function KindaApp() {
           <h1 class="brand-title">Virdly</h1>
         </button>
 
-        <nav class="desktop-nav" aria-label="Ana menü">
+        <nav class="desktop-nav" aria-label={t.ui.mainMenu}>
           {TABS.map((tab) => (
             <button
               key={tab.key}
@@ -402,7 +421,7 @@ export function KindaApp() {
                 type="button"
                 class="stat-pill saffron tabular"
                 onClick={() => setActiveTab('journey')}
-                title="Günlük seri"
+                title={t.ui.dailyStreak}
               >
                 <IconFlame />
                 <span>{streak}</span>
@@ -411,7 +430,7 @@ export function KindaApp() {
                 type="button"
                 class="stat-pill tabular"
                 onClick={() => setActiveTab('journey')}
-                title="Seviye ve SP"
+                title={t.ui.levelSp}
               >
                 <IconSpark />
                 <span>{totalXp} SP</span>
@@ -423,8 +442,8 @@ export function KindaApp() {
             class={`stat-pill ${activeTab === 'qibla' ? 'is-active' : ''}`}
             style={{ padding: '0.42rem' }}
             onClick={() => setActiveTab(activeTab === 'qibla' ? 'today' : 'qibla')}
-            aria-label="Kıble"
-            title="Kıble"
+            aria-label={t.ui.qibla}
+            title={t.ui.qibla}
           >
             <IconCompass />
           </button>
@@ -433,8 +452,8 @@ export function KindaApp() {
             class={`stat-pill ${activeTab === 'settings' ? 'is-active' : ''}`}
             style={{ padding: '0.42rem' }}
             onClick={() => setActiveTab(activeTab === 'settings' ? 'today' : 'settings')}
-            aria-label="Ayarlar"
-            title="Ayarlar"
+            aria-label={t.settings.title}
+            title={t.settings.title}
           >
             <IconSettings />
           </button>
@@ -515,7 +534,7 @@ export function KindaApp() {
         )}
       </main>
 
-      <nav class="mobile-nav" aria-label="Alt menü">
+      <nav class="mobile-nav" aria-label={t.ui.bottomMenu}>
         {TABS.slice(0, 2).map((tab) => (
           <button
             key={tab.key}
@@ -558,8 +577,8 @@ export function KindaApp() {
           type="button"
           class="fab-sayac"
           onClick={() => setSayacOpen(true)}
-          aria-label="Hızlı Sayacı aç"
-          title="Sayaç"
+          aria-label={t.ui.openCounter}
+          title={t.today.sayac}
         >
           <IconNav tab="tesbih" />
           <span>{t.today.sayac}</span>
@@ -571,7 +590,7 @@ export function KindaApp() {
           class="modal-backdrop"
           role="dialog"
           aria-modal="true"
-          aria-label="Hızlı Sayaç"
+          aria-label={t.ui.quickCounter}
         >
           <div class="modal-sheet">
             <TesbihDial

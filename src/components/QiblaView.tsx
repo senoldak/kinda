@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Coordinates, Qibla } from 'adhan';
-import { getCityById } from '../lib/norwayCities';
+import { STRINGS } from '../lib/i18n';
+import {
+  getCityById,
+  getLocalizedCityName,
+  getLocalizedCountryName,
+} from '../lib/norwayCities';
 import type { KindaState } from '../lib/types';
 
 interface QiblaViewProps {
@@ -47,8 +52,11 @@ type DeviceOrientationWithiOS = typeof DeviceOrientationEvent & {
 
 export function QiblaView({ state, onBack }: QiblaViewProps) {
   const lang = state.settings.lang ?? 'tr';
+  const t = STRINGS[lang];
   const copy = QIBLA_COPY[lang];
   const city = getCityById(state.settings.cityId);
+  const cityName = getLocalizedCityName(city, lang);
+  const cityCountry = getLocalizedCountryName(city.country, lang);
   const qiblaAngle = Math.round(Qibla(new Coordinates(city.lat, city.lon)));
 
   const [liveActive, setLiveActive] = useState(false);
@@ -127,7 +135,7 @@ export function QiblaView({ state, onBack }: QiblaViewProps) {
           type="button"
           class="icon-btn"
           onClick={onBack}
-          aria-label="Geri dön"
+          aria-label={t.ui.back}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
@@ -153,7 +161,7 @@ export function QiblaView({ state, onBack }: QiblaViewProps) {
         }}
       >
         <span class={`card-badge ${isAligned ? 'saffron' : ''}`}>
-          {isAligned ? copy.aligned : `${city.name} · ${city.country}`}
+          {isAligned ? copy.aligned : `${cityName} · ${cityCountry}`}
         </span>
 
         <div

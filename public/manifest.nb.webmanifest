@@ -1,0 +1,19 @@
+{
+  "name": "Virdly — Bønn, Wird og Tasbih",
+  "short_name": "Virdly",
+  "description": "En enkel dagbok uten innlogging for bønn, tasbih, wird og gode gjerninger for ungdom og barn.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F7F5",
+  "theme_color": "#F7F7F5",
+  "lang": "nb",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

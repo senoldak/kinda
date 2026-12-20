@@ -1,4 +1,5 @@
 import { EXTRA_NORWAY_CITIES } from './norwayAllCities';
+import type { LangKey } from './types';
 
 export interface CityOption {
   id: string;
@@ -99,4 +100,117 @@ export function getCityById(id: string | undefined): CityOption {
     CITIES.find((c) => c.id === DEFAULT_CITY_ID) ??
     CITIES[0]!
   );
+}
+
+const COUNTRY_NAMES: Record<string, Record<LangKey, string>> = {
+  Norveç: { tr: 'Norveç', nb: 'Norge', ar: 'النرويج' },
+  İsveç: { tr: 'İsveç', nb: 'Sverige', ar: 'السويد' },
+  Danimarka: { tr: 'Danimarka', nb: 'Danmark', ar: 'الدنمارك' },
+  Finlandiya: { tr: 'Finlandiya', nb: 'Finland', ar: 'فنلندا' },
+  İzlanda: { tr: 'İzlanda', nb: 'Island', ar: 'آيسلندا' },
+  İngiltere: { tr: 'İngiltere', nb: 'England', ar: 'إنجلترا' },
+  İrlanda: { tr: 'İrlanda', nb: 'Irland', ar: 'أيرلندا' },
+  Fransa: { tr: 'Fransa', nb: 'Frankrike', ar: 'فرنسا' },
+  Hollanda: { tr: 'Hollanda', nb: 'Nederland', ar: 'هولندا' },
+  Belçika: { tr: 'Belçika', nb: 'Belgia', ar: 'بلجيكا' },
+  Lüksemburg: { tr: 'Lüksemburg', nb: 'Luxembourg', ar: 'لوكسمبورغ' },
+  Almanya: { tr: 'Almanya', nb: 'Tyskland', ar: 'ألمانيا' },
+  Avusturya: { tr: 'Avusturya', nb: 'Østerrike', ar: 'النمسا' },
+  İsviçre: { tr: 'İsviçre', nb: 'Sveits', ar: 'سويسرا' },
+  Polonya: { tr: 'Polonya', nb: 'Polen', ar: 'بولندا' },
+  Çekya: { tr: 'Çekya', nb: 'Tsjekkia', ar: 'التشيك' },
+  Slovakya: { tr: 'Slovakya', nb: 'Slovakia', ar: 'سلوفاكيا' },
+  Macaristan: { tr: 'Macaristan', nb: 'Ungarn', ar: 'المجر' },
+  İspanya: { tr: 'İspanya', nb: 'Spania', ar: 'إسبانيا' },
+  Portekiz: { tr: 'Portekiz', nb: 'Portugal', ar: 'البرتغال' },
+  İtalya: { tr: 'İtalya', nb: 'Italia', ar: 'إيطاليا' },
+  Yunanistan: { tr: 'Yunanistan', nb: 'Hellas', ar: 'اليونان' },
+  Romanya: { tr: 'Romanya', nb: 'Romania', ar: 'رومانيا' },
+  Bulgaristan: { tr: 'Bulgaristan', nb: 'Bulgaria', ar: 'بلغاريا' },
+  'Bosna Hersek': { tr: 'Bosna Hersek', nb: 'Bosnia-Hercegovina', ar: 'البوسنة والهرسك' },
+  Sırbistan: { tr: 'Sırbistan', nb: 'Serbia', ar: 'صربيا' },
+  Arnavutluk: { tr: 'Arnavutluk', nb: 'Albania', ar: 'ألبانيا' },
+  Türkiye: { tr: 'Türkiye', nb: 'Tyrkia', ar: 'تركيا' },
+};
+
+const CITY_NAMES: Record<string, Record<'nb' | 'ar', string>> = {
+  NO0301: { nb: 'Oslo', ar: 'أوسلو' },
+  NO4601: { nb: 'Bergen', ar: 'بيرغن' },
+  NO5001: { nb: 'Trondheim', ar: 'تروندهايم' },
+  NO1103: { nb: 'Stavanger', ar: 'ستافانغر' },
+  NO3301: { nb: 'Drammen', ar: 'درامن' },
+  NO3107: { nb: 'Fredrikstad', ar: 'فريدريكستاد' },
+  NO4204: { nb: 'Kristiansand', ar: 'كريستيانساند' },
+  NO5501: { nb: 'Tromsø', ar: 'ترومسو' },
+  NO1108: { nb: 'Sandnes', ar: 'ساندنيس' },
+  NO3105: { nb: 'Sarpsborg', ar: 'ساربسبورغ' },
+  NO4003: { nb: 'Skien', ar: 'شين' },
+  NO1508: { nb: 'Ålesund', ar: 'أوليسوند' },
+  NO3907: { nb: 'Sandefjord', ar: 'ساندفيورد' },
+  NO1106: { nb: 'Haugesund', ar: 'هوغيسوند' },
+  NO3905: { nb: 'Tønsberg', ar: 'تونسبيرغ' },
+  NO3103: { nb: 'Moss', ar: 'موس' },
+  NO4001: { nb: 'Porsgrunn', ar: 'بورسغرون' },
+  NO1804: { nb: 'Bodø', ar: 'بودو' },
+  NO4203: { nb: 'Arendal', ar: 'أرندال' },
+  NO3403: { nb: 'Hamar', ar: 'هامار' },
+  NO3101: { nb: 'Halden', ar: 'هالدن' },
+  NO3909: { nb: 'Larvik', ar: 'لارفيك' },
+  NO3303: { nb: 'Kongsberg', ar: 'كونغسبيرغ' },
+  NO1506: { nb: 'Molde', ar: 'مولده' },
+  NO5503: { nb: 'Harstad', ar: 'هارستاد' },
+  NO3407: { nb: 'Gjøvik', ar: 'يوفيك' },
+  NO3405: { nb: 'Lillehammer', ar: 'ليلهامر' },
+  NO5601: { nb: 'Alta', ar: 'ألتا' },
+  NO1806: { nb: 'Narvik', ar: 'نارفيك' },
+  NO3205: { nb: 'Lillestrøm', ar: 'ليلستروم' },
+  'SE-STO': { nb: 'Stockholm', ar: 'ستوكهولم' },
+  'SE-GOT': { nb: 'Göteborg', ar: 'غوتنبرغ' },
+  'SE-MAL': { nb: 'Malmö', ar: 'مالمو' },
+  'DK-CPH': { nb: 'København', ar: 'كوبنهاغن' },
+  'FI-HEL': { nb: 'Helsinki', ar: 'هلسنكي' },
+  'IS-REK': { nb: 'Reykjavik', ar: 'ريكيافيك' },
+  'GB-LON': { nb: 'London', ar: 'لندن' },
+  'IE-DUB': { nb: 'Dublin', ar: 'دبلن' },
+  'FR-PAR': { nb: 'Paris', ar: 'باريس' },
+  'FR-LYO': { nb: 'Lyon', ar: 'ليون' },
+  'NL-AMS': { nb: 'Amsterdam', ar: 'أمستردام' },
+  'BE-BRU': { nb: 'Brussel', ar: 'بروكسل' },
+  'LU-LUX': { nb: 'Luxembourg', ar: 'لوكسمبورغ' },
+  'DE-BER': { nb: 'Berlin', ar: 'برلين' },
+  'DE-HAM': { nb: 'Hamburg', ar: 'هامبورغ' },
+  'DE-CGN': { nb: 'Köln', ar: 'كولونيا' },
+  'DE-MUC': { nb: 'München', ar: 'ميونخ' },
+  'AT-VIE': { nb: 'Wien', ar: 'فيينا' },
+  'CH-BER': { nb: 'Bern', ar: 'برن' },
+  'CH-ZRH': { nb: 'Zürich', ar: 'زيورخ' },
+  'PL-WAW': { nb: 'Warszawa', ar: 'وارسو' },
+  'CZ-PRG': { nb: 'Praha', ar: 'براغ' },
+  'SK-BTS': { nb: 'Bratislava', ar: 'براتيسلافا' },
+  'HU-BUD': { nb: 'Budapest', ar: 'بودابست' },
+  'ES-MAD': { nb: 'Madrid', ar: 'مدريد' },
+  'PT-LIS': { nb: 'Lisboa', ar: 'لشبونة' },
+  'IT-ROM': { nb: 'Roma', ar: 'روما' },
+  'IT-MIL': { nb: 'Milano', ar: 'ميلانو' },
+  'GR-ATH': { nb: 'Athen', ar: 'أثينا' },
+  'RO-BUH': { nb: 'București', ar: 'بوخارست' },
+  'BG-SOF': { nb: 'Sofia', ar: 'صوفيا' },
+  'BA-SJJ': { nb: 'Sarajevo', ar: 'سراييفو' },
+  'RS-BEG': { nb: 'Beograd', ar: 'بلغراد' },
+  'AL-TIA': { nb: 'Tirana', ar: 'تيرانا' },
+  'TR-IST': { nb: 'Istanbul', ar: 'إسطنبول' },
+  'TR-ANK': { nb: 'Ankara', ar: 'أنقرة' },
+  'TR-IZM': { nb: 'Izmir', ar: 'إزمير' },
+};
+
+export function getLocalizedCountryName(country: string, lang: LangKey): string {
+  return COUNTRY_NAMES[country]?.[lang] ?? country;
+}
+
+export function getLocalizedCityName(
+  city: Pick<CityOption, 'id' | 'name'>,
+  lang: LangKey,
+): string {
+  if (lang === 'tr') return city.name;
+  return CITY_NAMES[city.id]?.[lang] ?? city.name;
 }

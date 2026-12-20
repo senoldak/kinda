@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { STRINGS } from '../lib/i18n';
+import { fmt, localizeDefault, localizeGoal, STRINGS } from '../lib/i18n';
 import type { DayRecord, HabitItem, KindaState, VirdGoal } from '../lib/types';
 import { IconCheck } from './Icons';
 import { ThreeMonthsChart } from './ThreeMonthsChart';
@@ -33,7 +33,9 @@ export function VirdView({
 }: VirdViewProps) {
   const [subTab, setSubTab] = useState<'vird' | 'threeMonths'>(initialSubTab);
   const [title, setTitle] = useState('');
-  const [unit, setUnit] = useState('sayfa');
+  const [unit, setUnit] = useState(
+    () => STRINGS[state.settings.lang ?? 'tr'].content.goals['quran-pages']!.unit,
+  );
   const [target, setTarget] = useState('2');
   const [showAdd, setShowAdd] = useState(false);
   const [newHabit, setNewHabit] = useState('');
@@ -62,7 +64,7 @@ export function VirdView({
     const trimmed = title.trim();
     const parsedTarget = Math.max(1, Math.min(500, Number(target) || 1));
     if (!trimmed) return;
-    onAddVirdGoal(trimmed, unit.trim() || 'adet', parsedTarget);
+    onAddVirdGoal(trimmed, unit.trim() || STRINGS[lang].content.goals.salawat!.unit, parsedTarget);
     setTitle('');
     setTarget('1');
     setShowAdd(false);
@@ -128,7 +130,7 @@ export function VirdView({
                 class="input"
                 value={title}
                 onInput={(e) => setTitle((e.target as HTMLInputElement).value)}
-                placeholder="Yasin, Cevşen, Salavat..."
+                placeholder={t.ui.virdPlaceholder}
                 maxLength={60}
                 autoFocus
               />
@@ -160,6 +162,7 @@ export function VirdView({
               const current = day.virdProgress[goal.id] ?? 0;
               const pct = Math.min(100, Math.round((current / Math.max(1, goal.target)) * 100));
               const done = current >= goal.target;
+              const localizedGoal = localizeGoal(lang, goal.id, goal.title, goal.unit);
 
               return (
                 <div class={`dq-tile ${done ? 'done' : ''}`} key={goal.id}>
@@ -168,11 +171,11 @@ export function VirdView({
                     type="button"
                     class="dq-tile-body"
                     onClick={() => onUpdateVirdProgress(goal.id, 1)}
-                    aria-label={`+1 ${goal.title}`}
+                    aria-label={`+1 ${localizedGoal.title}`}
                   >
-                    <span class="dq-tile-name">{goal.title}</span>
+                    <span class="dq-tile-name">{localizedGoal.title}</span>
                     <span class="dq-tile-count tabular">
-                      {done ? '✓' : `${current}/${goal.target} ${goal.unit}`}
+                      {done ? '✓' : `${current}/${goal.target} ${localizedGoal.unit}`}
                     </span>
                   </button>
                   {current > 0 && (
@@ -180,7 +183,7 @@ export function VirdView({
                       type="button"
                       class="qada-step-btn"
                       style={{ position: 'relative', zIndex: 1 }}
-                      aria-label={`${goal.title} azalt`}
+                      aria-label={fmt(t.ui.decrease, localizedGoal.title)}
                       onClick={() => onUpdateVirdProgress(goal.id, -1)}
                     >
                       −
@@ -191,7 +194,7 @@ export function VirdView({
                       type="button"
                       class="dq-tile-plus10 tabular"
                       onClick={() => onUpdateVirdProgress(goal.id, 5)}
-                      aria-label={`+5 ${goal.title}`}
+                      aria-label={`+5 ${localizedGoal.title}`}
                     >
                       +5
                     </button>
@@ -208,7 +211,7 @@ export function VirdView({
                             setConfirmRemoveId(null);
                           }}
                         >
-                          {lang === 'nb' ? 'Slett?' : lang === 'ar' ? 'حذف؟' : 'Sil?'}
+                          {t.ui.confirmDelete}
                         </button>
                         <button
                           type="button"
@@ -224,7 +227,7 @@ export function VirdView({
                         type="button"
                         class="qada-step-btn"
                         style={{ position: 'relative', zIndex: 1, fontSize: '0.95rem' }}
-                        aria-label={`${goal.title} sil`}
+                        aria-label={fmt(t.ui.remove, localizedGoal.title)}
                         onClick={() => setConfirmRemoveId(`vird:${goal.id}`)}
                       >
                         ×
@@ -249,6 +252,7 @@ export function VirdView({
             <div class="prayer-list">
               {state.habits.map((habit: HabitItem) => {
                 const done = day.habitsDone.includes(habit.id);
+                const localizedTitle = localizeDefault(lang, 'habits', habit.id, habit.title);
                 return (
                   <div class={`prayer-item ${done ? 'sealed' : ''}`} style={{ padding: '0.2rem 0.45rem 0.2rem 0' }} key={habit.id}>
                     <button
@@ -257,7 +261,7 @@ export function VirdView({
                       aria-pressed={done}
                       onClick={() => onToggleHabit(habit.id)}
                     >
-                      <span class="dq-tile-name">{habit.title}</span>
+                      <span class="dq-tile-name">{localizedTitle}</span>
                       <span class="habit-check" aria-hidden="true">
                         {done && <IconCheck />}
                       </span>
@@ -274,7 +278,7 @@ export function VirdView({
                               setConfirmRemoveId(null);
                             }}
                           >
-                            {lang === 'nb' ? 'Slett?' : lang === 'ar' ? 'حذف؟' : 'Sil?'}
+                            {t.ui.confirmDelete}
                           </button>
                           <button
                             type="button"
@@ -290,7 +294,7 @@ export function VirdView({
                           type="button"
                           class="qada-step-btn"
                           style={{ fontSize: '0.95rem' }}
-                          aria-label={`${habit.title} sil`}
+                          aria-label={fmt(t.ui.remove, localizedTitle)}
                           onClick={() => setConfirmRemoveId(`habit:${habit.id}`)}
                         >
                           ×

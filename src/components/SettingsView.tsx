@@ -1,6 +1,11 @@
 import { useMemo, useState } from 'preact/hooks';
 import { STRINGS } from '../lib/i18n';
-import { CITIES, getCityById } from '../lib/norwayCities';
+import {
+  CITIES,
+  getCityById,
+  getLocalizedCityName,
+  getLocalizedCountryName,
+} from '../lib/norwayCities';
 import type {
   CalcMethod,
   FontKey,
@@ -89,13 +94,34 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
   const calcMethod: CalcMethod = s.calcMethod ?? 'mwl_hanafi';
   const asrSchool = s.asrSchool ?? 'hanafi';
   const city = getCityById(s.cityId);
+  const cityName = getLocalizedCityName(city, lang);
+  const cityCountry = getLocalizedCountryName(city.country, lang);
 
   const sortedCities = useMemo(() => {
     const q = cityQuery.trim().toLowerCase();
+    const locale = lang === 'ar' ? 'ar' : lang === 'nb' ? 'nb' : 'tr';
     return [...CITIES]
-      .sort((a, b) => a.name.localeCompare(b.name, 'tr'))
-      .filter((c) => !q || c.name.toLowerCase().includes(q) || c.country.toLowerCase().includes(q));
-  }, [cityQuery]);
+      .sort((a, b) => {
+        const byCity = getLocalizedCityName(a, lang).localeCompare(
+          getLocalizedCityName(b, lang),
+          locale,
+        );
+        if (byCity !== 0) return byCity;
+        return getLocalizedCountryName(a.country, lang).localeCompare(
+          getLocalizedCountryName(b.country, lang),
+          locale,
+        );
+      })
+      .filter((c) => {
+        if (!q) return true;
+        return [
+          getLocalizedCityName(c, lang),
+          getLocalizedCountryName(c.country, lang),
+          c.name,
+          c.country,
+        ].some((value) => value.toLowerCase().includes(q));
+      });
+  }, [cityQuery, lang]);
 
   const prefItems = [
     {
@@ -131,8 +157,8 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
           type="button"
           class="qada-step-btn"
           onClick={onBack}
-          aria-label={lang === 'nb' ? 'Tilbake' : lang === 'ar' ? 'رجوع' : 'Geri dön'}
-          title={lang === 'nb' ? 'Tilbake' : lang === 'ar' ? 'رجوع' : 'Geri dön'}
+          aria-label={t.ui.back}
+          title={t.ui.back}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
@@ -249,7 +275,7 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
           >
             <span class="set-row-label">{t.settings.city}</span>
             <span class="set-row-val">
-              {city.name} ({city.country}) {cityOpen ? '▴' : '▾'}
+              {cityName} ({cityCountry}) {cityOpen ? '▴' : '▾'}
             </span>
           </button>
 
@@ -266,6 +292,8 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
               <div class="city-picker-list" role="listbox" aria-label={t.settings.city}>
                 {sortedCities.map((c) => {
                   const active = c.id === city.id;
+                  const localizedCity = getLocalizedCityName(c, lang);
+                  const localizedCountry = getLocalizedCountryName(c.country, lang);
                   return (
                     <button
                       key={c.id}
@@ -279,8 +307,8 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
                         setCityOpen(false);
                       }}
                     >
-                      <span>{c.name}</span>
-                      <span class="city-picker-country">{c.country}</span>
+                      <span>{localizedCity}</span>
+                      <span class="city-picker-country">{localizedCountry}</span>
                     </button>
                   );
                 })}
