@@ -16,7 +16,7 @@ interface TesbihViewProps {
   onToggleSetting: (key: 'haptics' | 'sound') => void;
 }
 
-type TesbihMode = 'zikirmatik' | 'kucuk' | 'buyuk';
+type TesbihMode = 'kucuk' | 'buyuk' | 'zikirmatik';
 
 export function TesbihView({
   state,
@@ -30,12 +30,71 @@ export function TesbihView({
 }: TesbihViewProps) {
   const [mode, setMode] = useState<TesbihMode>('kucuk');
   const [selectedPrayer, setSelectedPrayer] = useState<PrayerKey>('fajr');
-  const [checkedSteps, setCheckedSteps] = useState<Record<string, boolean>>({});
+  const [stepIndex, setStepIndex] = useState(0);
+  const [stepCount, setStepCount] = useState(0);
+  const [finished, setFinished] = useState(false);
+
   const [newTitle, setNewTitle] = useState('');
   const [newTarget, setNewTarget] = useState('33');
 
-  const toggleStep = (stepKey: string) => {
-    setCheckedSteps((prev) => ({ ...prev, [stepKey]: !prev[stepKey] }));
+  const steps: TesbihatStep[] =
+    mode === 'kucuk' ? KUCUK_TESBIHAT : BUYUK_TESBIHAT[selectedPrayer].steps;
+
+  const currentStep = steps[Math.min(stepIndex, steps.length - 1)] ?? steps[0]!;
+
+  const resetReader = () => {
+    setStepIndex(0);
+    setStepCount(0);
+    setFinished(false);
+  };
+
+  const handleModeChange = (nextMode: TesbihMode) => {
+    setMode(nextMode);
+    resetReader();
+  };
+
+  const handlePrayerChange = (prayer: PrayerKey) => {
+    setSelectedPrayer(prayer);
+    resetReader();
+  };
+
+  const advanceStep = () => {
+    if (stepIndex + 1 >= steps.length) {
+      setFinished(true);
+    } else {
+      setStepIndex((i) => i + 1);
+      setStepCount(0);
+    }
+  };
+
+  const handleActionTap = () => {
+    if (state.settings.haptics && typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate(12);
+    }
+
+    if (currentStep.repeat <= 1) {
+      advanceStep();
+      return;
+    }
+
+    const nextCount = stepCount + 1;
+    if (nextCount >= currentStep.repeat) {
+      advanceStep();
+    } else {
+      setStepCount(nextCount);
+    }
+  };
+
+  const handlePrev = () => {
+    if (finished) {
+      setFinished(false);
+      setStepCount(0);
+      return;
+    }
+    if (stepIndex > 0) {
+      setStepIndex((i) => i - 1);
+      setStepCount(0);
+    }
   };
 
   const handleAddZikir = (e: Event) => {
@@ -48,67 +107,9 @@ export function TesbihView({
     setNewTarget('33');
   };
 
-  const renderStepList = (steps: TesbihatStep[], prefix: string) => {
-    const doneCount = steps.filter((s) => checkedSteps[`${prefix}:${s.id}`]).length;
-    const pct = Math.round((doneCount / Math.max(1, steps.length)) * 100);
-
-    return (
-      <div>
-        <div style={{ marginBottom: '1rem' }}>
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              fontSize: '0.82rem',
-              fontWeight: 700,
-              color: 'var(--ink-muted)',
-              marginBottom: '0.35rem',
-            }}
-            class="tabular"
-          >
-            <span>İlerleme</span>
-            <span>
-              {doneCount} / {steps.length} adım
-            </span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" style={{ width: `${pct}%` }} />
-          </div>
-        </div>
-
-        <div class="habit-list">
-          {steps.map((step, idx) => {
-            const key = `${prefix}:${step.id}`;
-            const done = Boolean(checkedSteps[key]);
-            return (
-              <button
-                key={key}
-                type="button"
-                class={`tesbihat-step ${done ? 'done' : ''}`}
-                aria-pressed={done}
-                onClick={() => toggleStep(key)}
-              >
-                <div class="tesbihat-step-top">
-                  <span class="tesbihat-step-title">
-                    {idx + 1}. {step.title}
-                    {step.repeat ? ` (${step.repeat}×)` : ''}
-                  </span>
-                  <span class="habit-check" aria-hidden="true">
-                    {done && <IconCheck />}
-                  </span>
-                </div>
-                {step.arabic && <p class="arabic tesbihat-step-arabic">{step.arabic}</p>}
-                <p class="tesbihat-step-tr">{step.turkish}</p>
-                {step.note && <p class="prayer-hint">{step.note}</p>}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    );
-  };
-
-  const currentBig = BUYUK_TESBIHAT[selectedPrayer];
+  const progressPct = finished
+    ? 100
+    : Math.round(((stepIndex + stepCount / Math.max(1, currentStep.repeat)) / steps.length) * 100);
 
   return (
     <div class="bento-stack">
@@ -118,7 +119,7 @@ export function TesbihView({
           role="tab"
           aria-selected={mode === 'kucuk'}
           class={`tesbih-pill ${mode === 'kucuk' ? 'active' : ''}`}
-          onClick={() => setMode('kucuk')}
+          onClick={() => handleModeChange('kucuk')}
         >
           Küçük Tesbihat
         </button>
@@ -127,7 +128,7 @@ export function TesbihView({
           role="tab"
           aria-selected={mode === 'buyuk'}
           class={`tesbih-pill ${mode === 'buyuk' ? 'active' : ''}`}
-          onClick={() => setMode('buyuk')}
+          onClick={() => handleModeChange('buyuk')}
         >
           Büyük Tesbihat (5 Vakit)
         </button>
@@ -136,72 +137,112 @@ export function TesbihView({
           role="tab"
           aria-selected={mode === 'zikirmatik'}
           class={`tesbih-pill ${mode === 'zikirmatik' ? 'active' : ''}`}
-          onClick={() => setMode('zikirmatik')}
+          onClick={() => handleModeChange('zikirmatik')}
         >
-          Zikirmatik & Özel Zikir
+          Özel Zikirmatik
         </button>
       </div>
 
-      {mode === 'kucuk' && (
-        <section class="card" aria-labelledby="kucuk-heading">
-          <div class="card-head">
-            <div>
-              <h2 id="kucuk-heading" class="card-title">
-                Küçük Tesbihat
-              </h2>
-              <p class="prayer-hint">Namaz sonrası kısa ve öz tesbihat akışı</p>
-            </div>
-            <button
-              type="button"
-              class="btn"
-              onClick={() => setCheckedSteps({})}
+      {(mode === 'kucuk' || mode === 'buyuk') && (
+        <section class="card reader-card" aria-live="polite">
+          {mode === 'buyuk' && (
+            <div
+              class="tesbih-pills"
+              style={{ justifyContent: 'flex-start', marginBottom: '1rem' }}
+              role="tablist"
+              aria-label="Vakit seçimi"
             >
-              Temizle
-            </button>
-          </div>
-          {renderStepList(KUCUK_TESBIHAT, 'kucuk')}
-        </section>
-      )}
-
-      {mode === 'buyuk' && (
-        <section class="card" aria-labelledby="buyuk-heading">
-          <div class="card-head">
-            <div>
-              <h2 id="buyuk-heading" class="card-title">
-                Büyük Tesbihat · {currentBig.label}
-              </h2>
-              <p class="prayer-hint">{currentBig.subtitle}</p>
+              {PRAYERS.map((p) => (
+                <button
+                  key={p.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={selectedPrayer === p.key}
+                  class={`tesbih-pill ${selectedPrayer === p.key ? 'active' : ''}`}
+                  onClick={() => handlePrayerChange(p.key)}
+                >
+                  {p.label}
+                </button>
+              ))}
             </div>
-            <button
-              type="button"
-              class="btn"
-              onClick={() => setCheckedSteps({})}
-            >
-              Temizle
-            </button>
-          </div>
+          )}
 
-          <div
-            class="tesbih-pills"
-            style={{ justifyContent: 'flex-start', marginBottom: '1.1rem' }}
-            role="tablist"
-            aria-label="Vakit seçimi"
-          >
-            {PRAYERS.map((p) => (
+          <div class="reader-top">
+            <span class="prayer-hint tabular">
+              {finished
+                ? 'Tamamlandı'
+                : `Adım ${stepIndex + 1} / ${steps.length}`}
+            </span>
+            <div style={{ display: 'flex', gap: '0.4rem' }}>
               <button
-                key={p.key}
                 type="button"
-                role="tab"
-                aria-selected={selectedPrayer === p.key}
-                class={`tesbih-pill ${selectedPrayer === p.key ? 'active' : ''}`}
-                onClick={() => setSelectedPrayer(p.key)}
+                class="icon-btn"
+                disabled={stepIndex === 0 && !finished}
+                onClick={handlePrev}
+                aria-label="Önceki adım"
               >
-                {p.label}
+                ‹
               </button>
-            ))}
+              <button
+                type="button"
+                class="icon-btn"
+                onClick={resetReader}
+                aria-label="Baştan başla"
+                title="Baştan başla"
+              >
+                ↺
+              </button>
+            </div>
           </div>
 
-          {renderStepList(currentBig.steps, `buyuk-${selectedPrayer}`)}
+          <div class="progress-track" style={{ marginBottom: '1.25rem' }}>
+            <div
+              class={`progress-fill ${finished ? 'saffron' : ''}`}
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+
+          {finished ? (
+            <div class="reader-done">
+              <span class="reader-done-badge">
+                <IconCheck />
+              </span>
+              <h2 class="card-title">Tesbihat Tamamlandı</h2>
+              <p class="prayer-hint">
+                Allah kabul etsin. İstersen baştan başlayabilir veya başka bir vakit seçebilirsin.
+              </p>
+              <button type="button" class="btn btn-primary" onClick={resetReader}>
+                Baştan Başla
+              </button>
+            </div>
+          ) : (
+            <div class="reader-body">
+              <div class="reader-head">
+                <h2 class="reader-title">{currentStep.title}</h2>
+                {currentStep.repeat > 1 && (
+                  <span class="card-badge saffron tabular">
+                    {stepCount} / {currentStep.repeat}
+                  </span>
+                )}
+              </div>
+
+              <p class="arabic reader-arabic">{currentStep.arabic}</p>
+              <p class="reader-turkish">{currentStep.turkish}</p>
+              {currentStep.meaning && <p class="prayer-hint">{currentStep.meaning}</p>}
+
+              <button
+                type="button"
+                class="reader-cta tabular"
+                onClick={handleActionTap}
+              >
+                {currentStep.repeat > 1
+                  ? `Dokun ve Say (${stepCount} / ${currentStep.repeat})`
+                  : stepIndex + 1 === steps.length
+                    ? 'Okudum, Tesbihatı Bitir'
+                    : 'Okudum, Sıradakine Geç'}
+              </button>
+            </div>
+          )}
         </section>
       )}
 
