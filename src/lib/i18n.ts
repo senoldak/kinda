@@ -55,6 +55,8 @@ export interface Strings {
     pop: string;
     block: string;
     arcade: string;
+    space: string;
+    sakura: string;
   };
 }
 
@@ -112,6 +114,8 @@ export const STRINGS: Record<LangKey, Strings> = {
       pop: 'Pembe Pop',
       block: 'Blok',
       arcade: 'Oyun',
+      space: 'Uzay',
+      sakura: 'Sakura',
     },
   },
   nb: {
@@ -167,6 +171,8 @@ export const STRINGS: Record<LangKey, Strings> = {
       pop: 'Rosa Pop',
       block: 'Blokk',
       arcade: 'Spill',
+      space: 'Verdensrom',
+      sakura: 'Sakura',
     },
   },
   ar: {
@@ -222,6 +228,8 @@ export const STRINGS: Record<LangKey, Strings> = {
       pop: 'وردي بوب',
       block: 'مكعبات',
       arcade: 'ألعاب',
+      space: 'فضاء',
+      sakura: 'ساكورا',
     },
   },
 };

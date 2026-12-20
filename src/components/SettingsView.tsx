@@ -26,9 +26,11 @@ const THEMES: { key: ThemeMode; bg: string; fg: string }[] = [
   { key: 'light', bg: '#F7F7F5', fg: '#1C1F22' },
   { key: 'sepia', bg: '#F2E9D8', fg: '#2C241B' },
   { key: 'dark', bg: '#131619', fg: '#ECEEF0' },
-  { key: 'pop', bg: '#18141A', fg: '#F472B6' },
-  { key: 'block', bg: '#EEF2E6', fg: '#36592B' },
-  { key: 'arcade', bg: '#F0F4FF', fg: '#2563EB' },
+  { key: 'pop', bg: '#0D0A0F', fg: '#FF4D9D' },
+  { key: 'block', bg: '#D9E4C8', fg: '#2F5C1D' },
+  { key: 'arcade', bg: '#E8EEFC', fg: '#2563EB' },
+  { key: 'space', bg: '#0B1020', fg: '#38BDF8' },
+  { key: 'sakura', bg: '#FFF5F7', fg: '#E05A84' },
 ];
 
 const ACCENTS: { key: AccentKey; label: string; color: string }[] = [
