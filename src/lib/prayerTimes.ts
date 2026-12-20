@@ -13,6 +13,7 @@ export type FormattedPrayerTimes = Record<PrayerKey, string>;
 
 export interface NextPrayerInfo {
   nextKey: PrayerKey;
+  nextTodayIndex: number; // 0..4 if next prayer is today, -1 if after Isha
   nextTime: string;
   remainingMinutes: number;
   remainingLabel: string;
@@ -219,6 +220,7 @@ export function getNextPrayerInfo(
 
   return {
     nextKey,
+    nextTodayIndex: nextIdx,
     nextTime: formatTimeInZone(nextTimeDate, city.timeZone),
     remainingMinutes,
     remainingLabel: formatRemaining(remainingMinutes),

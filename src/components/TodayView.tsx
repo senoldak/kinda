@@ -138,40 +138,38 @@ export function TodayView({
           </span>
         </div>
 
-        <div class="next-prayer-bar is-top" aria-live="polite">
-          <div class="next-prayer-meta tabular">
-            <span>
-              {t.prayers[nextPrayer.nextKey]} · {nextPrayer.nextTime}
-            </span>
-            <span class="next-prayer-rem">{nextPrayer.remainingLabel}</span>
-          </div>
-          <div class="progress-track">
-            <div
-              class="progress-fill saffron"
-              style={{ width: `${nextPrayer.percent}%` }}
-            />
-          </div>
-        </div>
-
         <div class="prayer-list">
           {PRAYERS.map((prayer, idx) => {
             const isSealed = day.prayers[prayer.key] !== 'none';
             const time = prayerTimes[prayer.key];
-            const nextIdx = PRAYERS.findIndex((p) => p.key === nextPrayer.nextKey);
-            const isPassed = nextIdx > 0 && idx < nextIdx;
-            const isNext = prayer.key === nextPrayer.nextKey;
+            const isNext = nextPrayer.nextTodayIndex === idx;
+            const isFuture =
+              nextPrayer.nextTodayIndex !== -1 && idx >= nextPrayer.nextTodayIndex;
+            const isPassed =
+              nextPrayer.nextTodayIndex === -1
+                ? idx < 4
+                : idx < nextPrayer.nextTodayIndex - 1;
             return (
               <button
                 key={prayer.key}
                 type="button"
-                class={`prayer-item ${isSealed ? 'sealed' : ''} ${isPassed ? 'is-passed' : ''} ${isNext ? 'is-next' : ''}`}
+                disabled={isFuture}
+                class={`prayer-item ${isSealed ? 'sealed' : ''} ${isPassed ? 'is-passed' : ''} ${isNext ? 'is-next' : ''} ${isFuture && !isNext ? 'is-future' : ''}`}
                 style={{ width: '100%', textAlign: 'left' }}
-                aria-pressed={isSealed}
-                onClick={() =>
-                  onSetPrayer(prayer.key, isSealed ? 'none' : 'on_time')
-                }
+                aria-pressed={isFuture ? undefined : isSealed}
+                onClick={() => {
+                  if (isFuture) return;
+                  onSetPrayer(prayer.key, isSealed ? 'none' : 'on_time');
+                }}
               >
-                <div class="prayer-left">
+                {isNext && (
+                  <span
+                    class="prayer-fill"
+                    style={{ width: `${nextPrayer.percent}%` }}
+                    aria-hidden="true"
+                  />
+                )}
+                <div class="prayer-left" style={{ position: 'relative', zIndex: 1 }}>
                   <span class="prayer-icon">
                     <IconPrayer prayer={prayer.key} />
                   </span>
@@ -181,9 +179,13 @@ export function TodayView({
                     <span class="prayer-hint tabular">{time}</span>
                   </div>
                 </div>
-                <span class="habit-check" aria-hidden="true">
-                  {isSealed && <IconCheck />}
-                </span>
+                {isNext ? (
+                  <span class="prayer-rem tabular">{nextPrayer.remainingLabel}</span>
+                ) : !isFuture ? (
+                  <span class="habit-check" aria-hidden="true" style={{ position: 'relative', zIndex: 1 }}>
+                    {isSealed && <IconCheck />}
+                  </span>
+                ) : null}
               </button>
             );
           })}

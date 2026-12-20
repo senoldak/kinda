@@ -369,6 +369,8 @@ input:focus-visible {
 }
 
 .prayer-item {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -442,6 +444,31 @@ input:focus-visible {
 .prayer-item.is-next {
   border-color: var(--accent);
   box-shadow: 0 0 0 1px var(--accent-soft);
+  cursor: default;
+}
+
+.prayer-item.is-future {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.prayer-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: 0;
+  background: var(--sand-soft);
+  pointer-events: none;
+  transition: width 0.35s ease;
+}
+
+.prayer-rem {
+  position: relative;
+  z-index: 1;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--accent-dark);
+  white-space: nowrap;
 }
 
 .next-prayer-meta {
