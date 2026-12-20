@@ -4,8 +4,10 @@ import {
   buildHeatmap,
   calculateDayXp,
   calculateStreak,
+  calculateTotalXp,
   getBadges,
   getLevelInfo,
+  getThreeMonthsSummary,
   getWeeklyQuests,
 } from '../gamification';
 
@@ -70,6 +72,47 @@ describe('gamification engine', () => {
     expect(cells).toHaveLength(84);
 
     const quests = getWeeklyQuests(state, today);
-    expect(quests).toHaveLength(3);
+    expect(quests).toHaveLength(4);
+  });
+
+  it('awards XP and badges for Üç Aylar quests, 90-day chart, Qada prayed, and Büyük Tesbihat', () => {
+    const state = createInitialState();
+    const day = createEmptyDay('2026-12-20');
+    day.customZikirCounts['istighfar'] = 100; // 20 + 5 = 25
+    day.customZikirCounts['recep-2'] = 50; // 10
+    day.tesbihatSessionsDone = ['fajr']; // 30
+    day.qadaPrayed = 5; // 75
+    state.days['2026-12-20'] = day;
+
+    state.threeMonthsLog = {};
+    for (let i = 1; i <= 10; i++) {
+      state.threeMonthsLog[`1448-recep-1-${i}`] = true; // 10 * 15 = 150
+    }
+
+    expect(calculateDayXp(day, state)).toBe(140);
+    expect(calculateTotalXp(state)).toBe(290);
+
+    const badges = getBadges(state, new Date(2026, 11, 20));
+    expect(badges.find((b) => b.id === 'three-months-10')?.unlocked).toBe(true);
+    expect(badges.find((b) => b.id === 'qada-keeper')?.unlocked).toBe(true);
+  });
+
+  it('computes 90-day/30-day Üç Aylar summary and guards getLevelInfo against Infinity', () => {
+    const state = createInitialState();
+    const d1 = createEmptyDay('2026-12-20');
+    d1.customZikirCounts = { istighfar: 100, tevhid: 100, ihlas: 50, 'af-duasi': 100 };
+    d1.qadaPrayed = 3;
+    state.days['2026-12-20'] = d1;
+    state.qada = { fajr: 2, dhuhr: 0, asr: 0, maghrib: 0, isha: 0, witr: 0 };
+
+    const summary = getThreeMonthsSummary(state);
+    expect(summary.items.find((i) => i.id === 'istighfar')?.daysDone).toBe(1);
+    expect(summary.items.find((i) => i.id === 'ihlas')?.daysDone).toBe(0);
+    expect(summary.items.find((i) => i.id === 'af-duasi')?.targetDays).toBe(30);
+    expect(summary.qadaPrayed).toBe(3);
+    expect(summary.qadaRemaining).toBe(2);
+
+    // Security regression: Infinity must never hang getLevelInfo
+    expect(getLevelInfo(Number.POSITIVE_INFINITY).level).toBe(1);
   });
 });

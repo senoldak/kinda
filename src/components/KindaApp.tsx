@@ -10,9 +10,11 @@ import {
   getDayRecord,
   getLevelInfo,
 } from '../lib/gamification';
+import { getHijriDate } from '../lib/hijri';
 import { detectBrowserLang, STRINGS } from '../lib/i18n';
 import { loadState, saveState } from '../lib/storage';
-import type { KindaState, LangKey, PrayerKey, PrayerStatus, TesbihatKey } from '../lib/types';
+import { getActiveThreeMonthsSlot } from '../lib/threeMonthsData';
+import type { KindaState, LangKey, PrayerKey, PrayerStatus, QadaKey, TesbihatKey } from '../lib/types';
 import { IconBrand, IconCompass, IconFlame, IconNav, IconSettings, IconSpark } from './Icons';
 import { JourneyView } from './JourneyView';
 import { QiblaView } from './QiblaView';
@@ -70,6 +72,7 @@ export function KindaApp() {
   const [state, setState] = useState<KindaState>(createInitialState);
   const [hydrated, setHydrated] = useState(false);
   const [activeTab, setActiveTab] = useState<TabKey>('today');
+  const [virdSubTab, setVirdSubTab] = useState<'vird' | 'threeMonths'>('vird');
   const [sayacOpen, setSayacOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -93,7 +96,7 @@ export function KindaApp() {
     const root = document.documentElement;
     const activeTheme = state.settings.theme ?? 'light';
     root.dataset.theme = activeTheme;
-    root.dataset.accent = state.settings.accent ?? 'fjord';
+    delete root.dataset.accent;
     root.dataset.font = state.settings.font ?? 'sans';
     root.dataset.scale = state.settings.fontScale ?? 'md';
     root.lang = lang;
@@ -177,14 +180,50 @@ export function KindaApp() {
     notify('Tesbihat sayacı sıfırlandı');
   };
 
-  const handleIncrementCustomZikir = (id: string) => {
-    updateToday((day) => ({
-      ...day,
-      customZikirCounts: {
-        ...day.customZikirCounts,
-        [id]: (day.customZikirCounts[id] ?? 0) + 1,
-      },
-    }));
+  const handleIncrementCustomZikir = (id: string, delta: number = 1) => {
+    setState((prev) => {
+      const current = getDayRecord(prev, todayKey);
+      const nextCount = Math.max(0, (current.customZikirCounts[id] ?? 0) + delta);
+      const updatedDay = {
+        ...current,
+        customZikirCounts: {
+          ...current.customZikirCounts,
+          [id]: nextCount,
+        },
+      };
+      const slot = getActiveThreeMonthsSlot(getHijriDate());
+      const shouldMarkThreeMonths =
+        slot && slot.period.id === id && nextCount >= slot.period.target;
+      return {
+        ...prev,
+        ...(shouldMarkThreeMonths
+          ? {
+              threeMonthsLog: {
+                ...(prev.threeMonthsLog ?? {}),
+                [slot.logKey]: true,
+              },
+            }
+          : {}),
+        days: {
+          ...prev.days,
+          [todayKey]: updatedDay,
+        },
+      };
+    });
+  };
+
+  const handleToggleThreeMonthsDay = (logKey: string) => {
+    setState((prev) => {
+      const currentLog = prev.threeMonthsLog ?? {};
+      const nextVal = !currentLog[logKey];
+      return {
+        ...prev,
+        threeMonthsLog: {
+          ...currentLog,
+          [logKey]: nextVal,
+        },
+      };
+    });
   };
 
   const handleResetCustomZikir = (id: string) => {
@@ -245,6 +284,62 @@ export function KindaApp() {
     notify('Yeni vird hedefi eklendi');
   };
 
+  const handleUpdateQada = (key: QadaKey, delta: number) => {
+    setState((prev) => {
+      const current = prev.qada ?? { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0, witr: 0 };
+      const prevVal = current[key] ?? 0;
+      const nextVal = Math.max(0, prevVal + delta);
+      const prayedOne = delta < 0 && prevVal > 0;
+      const todayRec = getDayRecord(prev, todayKey);
+      return {
+        ...prev,
+        qada: {
+          ...current,
+          [key]: nextVal,
+        },
+        ...(prayedOne
+          ? {
+              days: {
+                ...prev.days,
+                [todayKey]: {
+                  ...todayRec,
+                  qadaPrayed: (todayRec.qadaPrayed ?? 0) + 1,
+                },
+              },
+            }
+          : {}),
+      };
+    });
+  };
+
+  const handleCompleteTesbihatSession = (prayer: PrayerKey) => {
+    updateToday((day) => {
+      const done = day.tesbihatSessionsDone ?? [];
+      if (done.includes(prayer)) return day;
+      return {
+        ...day,
+        tesbihatSessionsDone: [...done, prayer],
+      };
+    });
+  };
+
+  const handleBulkAddQada = (days: number) => {
+    setState((prev) => {
+      const current = prev.qada ?? { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0, witr: 0 };
+      return {
+        ...prev,
+        qada: {
+          fajr: current.fajr + days,
+          dhuhr: current.dhuhr + days,
+          asr: current.asr + days,
+          maghrib: current.maghrib + days,
+          isha: current.isha + days,
+          witr: current.witr + days,
+        },
+      };
+    });
+  };
+
   const handleRemoveVirdGoal = (goalId: string) => {
     setState((prev) => ({
       ...prev,
@@ -268,12 +363,17 @@ export function KindaApp() {
       )}
 
       <header class="topbar">
-        <div class="brand-mark">
+        <button
+          type="button"
+          class="brand-mark"
+          onClick={() => setActiveTab('today')}
+          aria-label="Virdly ana sayfa"
+        >
           <span class="brand-seal">
             <IconBrand />
           </span>
           <h1 class="brand-title">Virdly</h1>
-        </div>
+        </button>
 
         <nav class="desktop-nav" aria-label="Ana menü">
           {TABS.map((tab) => (
@@ -291,27 +391,31 @@ export function KindaApp() {
         </nav>
 
         <div class="topbar-pills">
+          {state.settings.gamification !== false && (
+            <>
+              <button
+                type="button"
+                class="stat-pill saffron tabular"
+                onClick={() => setActiveTab('journey')}
+                title="Günlük seri"
+              >
+                <IconFlame />
+                <span>{streak}</span>
+              </button>
+              <button
+                type="button"
+                class="stat-pill tabular"
+                onClick={() => setActiveTab('journey')}
+                title="Seviye ve SP"
+              >
+                <IconSpark />
+                <span>{totalXp} SP</span>
+              </button>
+            </>
+          )}
           <button
             type="button"
-            class="stat-pill saffron tabular"
-            onClick={() => setActiveTab('journey')}
-            title="Günlük seri"
-          >
-            <IconFlame />
-            <span>{streak}</span>
-          </button>
-          <button
-            type="button"
-            class="stat-pill tabular"
-            onClick={() => setActiveTab('journey')}
-            title="Seviye ve XP"
-          >
-            <IconSpark />
-            <span>{totalXp} XP</span>
-          </button>
-          <button
-            type="button"
-            class={`stat-pill ${activeTab === 'qibla' ? 'saffron' : ''}`}
+            class={`stat-pill ${activeTab === 'qibla' ? 'is-active' : ''}`}
             style={{ padding: '0.42rem' }}
             onClick={() => setActiveTab(activeTab === 'qibla' ? 'today' : 'qibla')}
             aria-label="Kıble"
@@ -321,7 +425,7 @@ export function KindaApp() {
           </button>
           <button
             type="button"
-            class={`stat-pill ${activeTab === 'settings' ? 'saffron' : ''}`}
+            class={`stat-pill ${activeTab === 'settings' ? 'is-active' : ''}`}
             style={{ padding: '0.42rem' }}
             onClick={() => setActiveTab(activeTab === 'settings' ? 'today' : 'settings')}
             aria-label="Ayarlar"
@@ -342,6 +446,13 @@ export function KindaApp() {
             totalXp={totalXp}
             streak={streak}
             onSetPrayer={handleSetPrayer}
+            onIncrementDailyQuest={(id, delta) => handleIncrementCustomZikir(id, delta)}
+            onUpdateQada={handleUpdateQada}
+            onBulkAddQada={handleBulkAddQada}
+            onOpenThreeMonthsChart={() => {
+              setVirdSubTab('threeMonths');
+              setActiveTab('vird');
+            }}
           />
         )}
 
@@ -355,6 +466,7 @@ export function KindaApp() {
             onResetCustomZikir={handleResetCustomZikir}
             onAddCustomZikir={handleAddCustomZikir}
             onToggleSetting={handleToggleSetting}
+            onCompleteTesbihatSession={handleCompleteTesbihatSession}
           />
         )}
 
@@ -362,12 +474,15 @@ export function KindaApp() {
           <VirdView
             state={state}
             day={day}
+            initialSubTab={virdSubTab}
+            onSubTabChange={setVirdSubTab}
             onUpdateVirdProgress={handleUpdateVirdProgress}
             onAddVirdGoal={handleAddVirdGoal}
             onRemoveVirdGoal={handleRemoveVirdGoal}
             onToggleHabit={handleToggleHabit}
             onAddHabit={handleAddHabit}
             onRemoveHabit={handleRemoveHabit}
+            onToggleThreeMonthsDay={handleToggleThreeMonthsDay}
           />
         )}
 
@@ -396,7 +511,30 @@ export function KindaApp() {
       </main>
 
       <nav class="mobile-nav" aria-label="Alt menü">
-        {TABS.map((tab) => (
+        {TABS.slice(0, 2).map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            class="mobile-nav-btn"
+            aria-current={activeTab === tab.key ? 'page' : undefined}
+            onClick={() => setActiveTab(tab.key)}
+          >
+            <IconNav tab={tab.key} />
+            <span>{t.nav[tab.key]}</span>
+          </button>
+        ))}
+
+        <button
+          type="button"
+          class="mobile-sayac-btn"
+          onClick={() => setSayacOpen(true)}
+          aria-label={t.today.sayac}
+          title={t.today.sayac}
+        >
+          <IconNav tab="tesbih" />
+        </button>
+
+        {TABS.slice(2).map((tab) => (
           <button
             key={tab.key}
             type="button"

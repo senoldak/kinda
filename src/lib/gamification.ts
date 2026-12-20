@@ -4,22 +4,54 @@ import type {
   DayRecord,
   HeatmapCell,
   KindaState,
+  LangKey,
   LevelInfo,
   WeeklyQuest,
 } from './types';
 
-const LEVEL_TITLES = [
-  'İlk Adım',
-  'Yolcu',
-  'Gayretli',
-  'Muvazıp',
-  'Müdavim',
-  'Sabır Ehli',
-  'Tesbih Dostu',
-  'Vakit Bekçisi',
-  'Nur Taşıyıcı',
-  'İstikamet Ustası',
-];
+const LEVEL_TITLES_BY_LANG: Record<LangKey, string[]> = {
+  tr: [
+    'İlk Adım',
+    'Yolcu',
+    'Gayretli',
+    'Muvazıp',
+    'Müdavim',
+    'Sabır Ehli',
+    'Tesbih Dostu',
+    'Vakit Bekçisi',
+    'Nur Taşıyıcı',
+    'İstikamet Ustası',
+  ],
+  nb: [
+    'Første Steg',
+    'Vandrer',
+    'Ivrig',
+    'Trofast',
+    'Standhaftig',
+    'Tålmodig',
+    'Tasbih-venn',
+    'Tidsvokter',
+    'Lysbærer',
+    'Mester i Kurs',
+  ],
+  ar: [
+    'الخطوة الأولى',
+    'السالك',
+    'المجتهد',
+    'المواظب',
+    'المداوم',
+    'أهل الصبر',
+    'رفيق التسبيح',
+    'حافظ الأوقات',
+    'حامل النور',
+    'أهل الاستقامة',
+  ],
+};
+
+export function getLevelTitle(level: number, lang: LangKey = 'tr'): string {
+  const list = LEVEL_TITLES_BY_LANG[lang] ?? LEVEL_TITLES_BY_LANG.tr;
+  return list[Math.min(Math.max(0, level - 1), list.length - 1)] ?? list[list.length - 1]!;
+}
 
 export function getDayRecord(state: KindaState, dateKey: string): DayRecord {
   return state.days[dateKey] ?? createEmptyDay(dateKey);
@@ -27,9 +59,10 @@ export function getDayRecord(state: KindaState, dateKey: string): DayRecord {
 
 export function isTesbihatComplete(day: DayRecord): boolean {
   return (
-    day.tesbihat.subhanallah >= 33 &&
-    day.tesbihat.alhamdulillah >= 33 &&
-    day.tesbihat.allahuakbar >= 33
+    (day.tesbihat.subhanallah >= 33 &&
+      day.tesbihat.alhamdulillah >= 33 &&
+      day.tesbihat.allahuakbar >= 33) ||
+    (day.tesbihatSessionsDone?.length ?? 0) > 0
   );
 }
 
@@ -47,7 +80,11 @@ export function calculateDayXp(day: DayRecord, state: KindaState): number {
     else if (status === 'qada') xp += 12;
   }
 
-  if (isTesbihatComplete(day)) {
+  if (
+    day.tesbihat.subhanallah >= 33 &&
+    day.tesbihat.alhamdulillah >= 33 &&
+    day.tesbihat.allahuakbar >= 33
+  ) {
     xp += 20;
   } else {
     const zikirSum =
@@ -55,6 +92,21 @@ export function calculateDayXp(day: DayRecord, state: KindaState): number {
       Math.min(day.tesbihat.alhamdulillah, 33) +
       Math.min(day.tesbihat.allahuakbar, 33);
     xp += Math.floor(zikirSum / 11);
+  }
+
+  // Büyük Tesbihat sessions completed today (Sabah/Öğle/İkindi/Akşam/Yatsı)
+  xp += (day.tesbihatSessionsDone?.length ?? 0) * 30;
+
+  // Daily Üç Aylar quests + custom counters
+  for (const [id, rawCount] of Object.entries(day.customZikirCounts)) {
+    if (!rawCount || rawCount <= 0) continue;
+    const customDef = state.customZikirs.find((z) => z.id === id);
+    const target = customDef?.target ?? 100;
+    const capped = Math.min(rawCount, target);
+    xp += Math.floor(capped / 10) * 2;
+    if (rawCount >= target) {
+      xp += 5;
+    }
   }
 
   for (const goal of state.virdGoals) {
@@ -68,7 +120,14 @@ export function calculateDayXp(day: DayRecord, state: KindaState): number {
 
   xp += day.habitsDone.length * 10;
 
-  return xp;
+  // Qada prayers prayed today (clamped to finite non-negative integer)
+  const safeQada =
+    typeof day.qadaPrayed === 'number' && Number.isFinite(day.qadaPrayed)
+      ? Math.max(0, Math.min(1000, Math.floor(day.qadaPrayed)))
+      : 0;
+  xp += safeQada * 15;
+
+  return Number.isFinite(xp) ? Math.max(0, Math.min(100000, xp)) : 0;
 }
 
 export function calculateTotalXp(state: KindaState): number {
@@ -80,22 +139,24 @@ export function calculateTotalXp(state: KindaState): number {
     (sum, q) => sum + (q.completed ? q.xp : 0),
     0,
   );
-  return daysXp + questsXp;
+  const threeMonthsXp = Object.values(state.threeMonthsLog ?? {}).filter(Boolean).length * 15;
+  const total = daysXp + questsXp + threeMonthsXp;
+  return Number.isFinite(total) ? Math.max(0, Math.min(10_000_000, total)) : 0;
 }
 
 export function getLevelInfo(totalXp: number): LevelInfo {
   // Progressive curve: level L requires 150 * L XP for the next step
   let level = 1;
-  let remaining = totalXp;
+  let remaining = Number.isFinite(totalXp) ? Math.max(0, Math.min(10_000_000, totalXp)) : 0;
   let threshold = 150;
 
-  while (remaining >= threshold) {
+  while (remaining >= threshold && level < 500) {
     remaining -= threshold;
     level += 1;
     threshold = 150 * level;
   }
 
-  const title = LEVEL_TITLES[Math.min(level - 1, LEVEL_TITLES.length - 1)] ?? 'İstikamet Ustası';
+  const title = getLevelTitle(level, 'tr');
   const progressPercent = Math.min(100, Math.round((remaining / threshold) * 100));
 
   return {
@@ -153,43 +214,91 @@ export function getBadges(state: KindaState, today: Date = new Date()): BadgeInf
   const completedVirdDays = days.filter((d) =>
     state.virdGoals.some((g) => (d.virdProgress[g.id] ?? 0) >= g.target),
   ).length;
+  const threeMonthsEntries = Object.entries(state.threeMonthsLog ?? {}).filter(([, v]) => v);
+  const threeMonthsDays = threeMonthsEntries.length;
+  const recepDays = threeMonthsEntries.filter(([k]) => k.includes('-recep-')).length;
+  const sabanDays = threeMonthsEntries.filter(([k]) => k.includes('-saban-')).length;
+  const ramazanDays = threeMonthsEntries.filter(([k]) => k.includes('-ramazan-')).length;
+  const fullThreeMonthsDay = days.some(
+    (d) =>
+      (d.customZikirCounts['istighfar'] ?? 0) >= 100 &&
+      (d.customZikirCounts['tevhid'] ?? 0) >= 100 &&
+      (d.customZikirCounts['ihlas'] ?? 0) >= 100,
+  );
+  const totalQadaPrayed = days.reduce((sum, d) => sum + (d.qadaPrayed ?? 0), 0);
 
   return [
     {
       id: 'first-full-day',
-      title: 'İlk 5/5 Gün',
-      description: 'Bir günde 5 vakit namazın tamamını işaretle',
+      title: 'Beş Vakit İstikamet',
+      description: 'Bir günde 5 vakit namazın tamamını eda et',
       unlocked: fullPrayerDays >= 1,
     },
     {
       id: 'streak-7',
-      title: '7 Günlük İstikamet',
+      title: 'Yedi Gün Sebat',
       description: 'Üst üste 7 gün defterini canlı tut',
       unlocked: streak >= 7,
     },
     {
       id: 'tesbih-master',
-      title: 'Tesbih Dostu',
+      title: 'Tesbih Sâdıkı',
       description: 'Toplamda 500 tesbih sayısına ulaş',
       unlocked: totalZikir >= 500,
     },
     {
       id: 'fajr-hero',
-      title: 'Sabah Yolcusu',
-      description: '5 farklı günde sabah namazını işaretle',
+      title: 'Seher Vakti',
+      description: '5 farklı günde sabah namazını eda et',
       unlocked: fajrCount >= 5,
     },
     {
       id: 'kind-heart',
-      title: 'Cömert Kalp',
+      title: 'İhsan & İnfak',
       description: 'Toplam 10 iyilik veya sünnet alışkanlığı tamamla',
       unlocked: totalHabits >= 10,
     },
     {
       id: 'vird-keeper',
-      title: 'Vird Takipçisi',
-      description: '3 farklı günde en az bir vird hedefini bitir',
+      title: 'Vird Müdavimi',
+      description: '3 farklı günde en az bir vird hedefini tamamla',
       unlocked: completedVirdDays >= 3,
+    },
+    {
+      id: 'three-months-daily',
+      title: 'Üç Aylar Muvazebeti',
+      description: 'Bir günde 100 Estağfirullah, Tevhid ve İhlası tamamla',
+      unlocked: fullThreeMonthsDay,
+    },
+    {
+      id: 'three-months-10',
+      title: 'Üç Aylar Sâliki',
+      description: 'Üç Aylar çizelgesinde 10 günü tamamla',
+      unlocked: threeMonthsDays >= 10,
+    },
+    {
+      id: 'recep-done',
+      title: 'Receb-i Şerîf',
+      description: 'Recep ayı çizelgesini eksiksiz tamamla',
+      unlocked: recepDays >= 29,
+    },
+    {
+      id: 'saban-done',
+      title: 'Şabân-ı Şerîf',
+      description: 'Şaban ayı çizelgesini eksiksiz tamamla',
+      unlocked: sabanDays >= 29,
+    },
+    {
+      id: 'ramazan-done',
+      title: 'Ramazân-ı Şerîf',
+      description: 'Ramazan ayı çizelgesini eksiksiz tamamla',
+      unlocked: ramazanDays >= 29,
+    },
+    {
+      id: 'qada-keeper',
+      title: 'Kaza Hassasiyeti',
+      description: 'En az 5 kaza namazı kılıp çeteleden düş',
+      unlocked: totalQadaPrayed >= 5,
     },
   ];
 }
@@ -217,6 +326,12 @@ export function getWeeklyQuests(state: KindaState, today: Date = new Date()): We
   const prayersThisWeek = weekDays.reduce((sum, d) => sum + countCompletedPrayers(d), 0);
   const tesbihatDays = weekDays.filter(isTesbihatComplete).length;
   const habitsThisWeek = weekDays.reduce((sum, d) => sum + d.habitsDone.length, 0);
+  const threeMonthsThisWeek = weekDays.filter(
+    (d) =>
+      (d.customZikirCounts['istighfar'] ?? 0) >= 100 ||
+      (d.customZikirCounts['tevhid'] ?? 0) >= 100 ||
+      (d.customZikirCounts['ihlas'] ?? 0) >= 100,
+  ).length;
 
   return [
     {
@@ -228,8 +343,16 @@ export function getWeeklyQuests(state: KindaState, today: Date = new Date()): We
       completed: prayersThisWeek >= 20,
     },
     {
+      id: 'weekly-three-months',
+      title: 'Bu hafta 5 gün Üç Aylar tesbihi (100×) tamamla',
+      xp: 90,
+      current: Math.min(threeMonthsThisWeek, 5),
+      target: 5,
+      completed: threeMonthsThisWeek >= 5,
+    },
+    {
       id: 'weekly-tesbihat',
-      title: '3 gün boyunca 33×3 tesbihatı tamamla',
+      title: '3 gün boyunca tesbihatı tamamla',
       xp: 75,
       current: Math.min(tesbihatDays, 3),
       target: 3,
@@ -246,9 +369,13 @@ export function getWeeklyQuests(state: KindaState, today: Date = new Date()): We
   ];
 }
 
-export function buildHeatmap(state: KindaState, today: Date = new Date()): HeatmapCell[] {
+export function buildHeatmap(
+  state: KindaState,
+  today: Date = new Date(),
+  weeksCount: number = 12,
+): HeatmapCell[] {
   const cells: HeatmapCell[] = [];
-  const totalDays = 12 * 7; // 12 weeks
+  const totalDays = weeksCount * 7;
 
   for (let offset = totalDays - 1; offset >= 0; offset -= 1) {
     const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset);
@@ -265,4 +392,56 @@ export function buildHeatmap(state: KindaState, today: Date = new Date()): Heatm
   }
 
   return cells;
+}
+
+export interface ThreeMonthsSummaryItem {
+  id: 'istighfar' | 'tevhid' | 'ihlas' | 'af-duasi';
+  daysDone: number;
+  targetDays: number;
+  totalCount: number;
+}
+
+export interface ThreeMonthsSummary {
+  items: ThreeMonthsSummaryItem[];
+  qadaPrayed: number;
+  qadaRemaining: number;
+}
+
+export function getThreeMonthsSummary(state: KindaState): ThreeMonthsSummary {
+  const days = Object.values(state.days);
+  const defs: { id: ThreeMonthsSummaryItem['id']; targetDays: number }[] = [
+    { id: 'istighfar', targetDays: 90 },
+    { id: 'tevhid', targetDays: 90 },
+    { id: 'ihlas', targetDays: 90 },
+    { id: 'af-duasi', targetDays: 30 },
+  ];
+
+  const items: ThreeMonthsSummaryItem[] = defs.map((def) => {
+    let daysDone = 0;
+    let totalCount = 0;
+    for (const d of days) {
+      const c = d.customZikirCounts?.[def.id] ?? 0;
+      if (typeof c === 'number' && Number.isFinite(c) && c > 0) {
+        totalCount += Math.floor(c);
+        if (c >= 100) daysDone += 1;
+      }
+    }
+    return {
+      id: def.id,
+      daysDone: Math.min(def.targetDays, daysDone),
+      targetDays: def.targetDays,
+      totalCount,
+    };
+  });
+
+  const qadaPrayed = days.reduce((sum, d) => {
+    const q = d.qadaPrayed ?? 0;
+    return sum + (typeof q === 'number' && Number.isFinite(q) && q > 0 ? Math.floor(q) : 0);
+  }, 0);
+
+  const qadaRemaining = Object.values(state.qada ?? {}).reduce((sum, v) => {
+    return sum + (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
+  }, 0);
+
+  return { items, qadaPrayed, qadaRemaining };
 }

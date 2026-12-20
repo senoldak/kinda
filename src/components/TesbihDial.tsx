@@ -195,9 +195,9 @@ export function TesbihDial({
                   fill={
                     isFilled
                       ? count >= target
-                        ? '#C99A5B'
-                        : '#3B5B6D'
-                      : '#DFDDD6'
+                        ? 'var(--sand)'
+                        : 'var(--accent)'
+                      : 'var(--rule-strong)'
                   }
                 />
               );

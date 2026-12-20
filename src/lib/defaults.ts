@@ -60,7 +60,10 @@ export const DEFAULT_HABITS: HabitItem[] = [
 ];
 
 export const DEFAULT_CUSTOM_ZIKIRS: CustomZikir[] = [
-  { id: 'istighfar', title: 'Estağfirullah', target: 33 },
+  { id: 'istighfar', title: 'Estağfirullah', target: 100 },
+  { id: 'tevhid', title: 'Lâ ilâhe illallah', target: 100 },
+  { id: 'ihlas', title: 'İhlas Suresi', target: 100 },
+  { id: 'af-duasi', title: 'Af Duası (Ramazan)', target: 100 },
 ];
 
 export function createEmptyDay(date: string): DayRecord {
@@ -91,7 +94,8 @@ export function createInitialState(): KindaState {
       haptics: true,
       sound: false,
       showArabic: false,
-      cityId: 'NO0301',
+      gamification: true,
+      cityId: 'NO3103',
       calcMethod: 'mwl_hanafi',
       asrSchool: 'hanafi',
       theme: 'light',
@@ -103,6 +107,7 @@ export function createInitialState(): KindaState {
     virdGoals: DEFAULT_VIRD_GOALS.map((g) => ({ ...g })),
     habits: DEFAULT_HABITS.map((h) => ({ ...h })),
     customZikirs: DEFAULT_CUSTOM_ZIKIRS.map((z) => ({ ...z })),
+    qada: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0, witr: 0 },
     days: {},
   };
 }

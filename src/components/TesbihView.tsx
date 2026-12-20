@@ -15,9 +15,131 @@ interface TesbihViewProps {
   onResetCustomZikir: (id: string) => void;
   onAddCustomZikir: (title: string, target: number) => void;
   onToggleSetting: (key: 'haptics' | 'sound' | 'showArabic') => void;
+  onCompleteTesbihatSession?: (prayer: PrayerKey) => void;
 }
 
 type TesbihTab = PrayerKey | 'zikirmatik';
+
+type FormattedTesbihat =
+  | { kind: 'couplets'; bismillah?: string; items: { lead: string; refrain?: string }[] }
+  | { kind: 'esma'; bismillah?: string; items: string[] }
+  | { kind: 'plain'; text: string };
+
+function formatTesbihatText(text: string): FormattedTesbihat {
+  const raw = text.trim();
+  let rest = raw;
+  let bismillah: string | undefined;
+  if (/^Bismillâhirrahmânirrahîm\.?\s+/i.test(rest)) {
+    bismillah = 'Bismillâhirrahmânirrahîm';
+    rest = rest.replace(/^Bismillâhirrahmânirrahîm\.?\s+/i, '').trim();
+  }
+
+  // 1. Tercüman-ı İsm-i A'zam (Subhâneke Yâ ... ecirnâ ...)
+  if ((rest.match(/Subhâneke Yâ/g)?.length ?? 0) >= 2) {
+    const parts = rest.split(/(?=Subhâneke Yâ)/).map((s) => s.trim()).filter(Boolean);
+    return {
+      kind: 'couplets',
+      bismillah,
+      items: parts.map((part) => {
+        const idx = part.indexOf('ecirnâ');
+        return idx > 0
+          ? { lead: part.slice(0, idx).trim(), refrain: part.slice(idx).trim() }
+          : { lead: part };
+      }),
+    };
+  }
+
+  // 2. İsm-i A'zam (Yâ Cemîlu Yâ Allah, Yâ Karîbu Yâ Allah ...)
+  const esmaMatches = rest.match(/Yâ [^,]+? Yâ All[âa]h\.?/g);
+  if (esmaMatches && esmaMatches.length >= 3) {
+    return {
+      kind: 'esma',
+      bismillah,
+      items: esmaMatches.map((m) => m.replace(/\.$/, '').trim()),
+    };
+  }
+
+  // 3. Ecirnâ lists (Allâhumme ecirnâ ...)
+  if ((rest.match(/Allâhumme ecirnâ/gi)?.length ?? 0) >= 2) {
+    const parts = rest.split(/(?=Allâhumme ecirnâ)/i).map((s) => s.trim()).filter(Boolean);
+    return {
+      kind: 'couplets',
+      bismillah,
+      items: parts.map((lead) => ({ lead })),
+    };
+  }
+
+  // 4. Elfu elfi salâtin pairs
+  if ((rest.match(/Elfu elfi salâtin/gi)?.length ?? 0) >= 2) {
+    const parts = rest.split(/(?=Elfu elfi salâtin)/i).map((s) => s.trim()).filter(Boolean);
+    return {
+      kind: 'couplets',
+      bismillah,
+      items: parts.map((lead) => ({ lead })),
+    };
+  }
+
+  // 5. Long duas & Quranic verses: split cleanly by sentences, commas, or " ve " breathing phrases
+  if (rest.length >= 110) {
+    const sentences = rest
+      .split(/(?<=\.)\s+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (sentences.length >= 2) {
+      return {
+        kind: 'couplets',
+        bismillah,
+        items: sentences.map((lead) => ({ lead })),
+      };
+    }
+
+    const commaParts = rest
+      .split(/,\s+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (commaParts.length >= 2) {
+      const grouped: string[] = [];
+      for (const part of commaParts) {
+        const last = grouped[grouped.length - 1];
+        if (last && last.length + part.length < 78) {
+          grouped[grouped.length - 1] = `${last}, ${part}`;
+        } else {
+          grouped.push(part);
+        }
+      }
+      if (grouped.length >= 2) {
+        return {
+          kind: 'couplets',
+          bismillah,
+          items: grouped.map((lead) => ({ lead })),
+        };
+      }
+    }
+
+    // Long comma-less litanies (e.g., "Allahumme ecirnâ ve ecir Üstâzenâ ve ...")
+    if (rest.length >= 160) {
+      const veParts = rest.split(/(?=\s+ve\s+)/).map((s) => s.trim()).filter(Boolean);
+      const grouped: string[] = [];
+      for (const part of veParts) {
+        const last = grouped[grouped.length - 1];
+        if (last && last.length + part.length < 95) {
+          grouped[grouped.length - 1] = `${last} ${part}`;
+        } else {
+          grouped.push(part);
+        }
+      }
+      if (grouped.length >= 2) {
+        return {
+          kind: 'couplets',
+          bismillah,
+          items: grouped.map((lead) => ({ lead })),
+        };
+      }
+    }
+  }
+
+  return { kind: 'plain', text: raw };
+}
 
 export function TesbihView({
   state,
@@ -28,6 +150,7 @@ export function TesbihView({
   onResetCustomZikir,
   onAddCustomZikir,
   onToggleSetting,
+  onCompleteTesbihatSession,
 }: TesbihViewProps) {
   const [activeTab, setActiveTab] = useState<TesbihTab>('fajr');
   const lang = state.settings.lang ?? 'tr';
@@ -57,6 +180,9 @@ export function TesbihView({
   const advanceStep = () => {
     if (stepIndex + 1 >= steps.length) {
       setFinished(true);
+      if (activeTab !== 'zikirmatik') {
+        onCompleteTesbihatSession?.(activeTab);
+      }
     } else {
       setStepIndex((i) => i + 1);
       setStepCount(0);
@@ -114,14 +240,14 @@ export function TesbihView({
 
   return (
     <div class="bento-stack">
-      <div class="tesbih-pills" role="tablist" aria-label="Tesbihat vakitleri">
+      <div class="tesbih-tabs-bare" role="tablist" aria-label="Tesbihat vakitleri">
         {PRAYERS.map((p) => (
           <button
             key={p.key}
             type="button"
             role="tab"
             aria-selected={activeTab === p.key}
-            class={`tesbih-pill ${activeTab === p.key ? 'active' : ''}`}
+            class={`card-tab-link tesbih-tab-link ${activeTab === p.key ? 'active' : ''}`}
             onClick={() => handleTabChange(p.key)}
           >
             {t.prayers[p.key]}
@@ -131,7 +257,7 @@ export function TesbihView({
           type="button"
           role="tab"
           aria-selected={activeTab === 'zikirmatik'}
-          class={`tesbih-pill ${activeTab === 'zikirmatik' ? 'active' : ''}`}
+          class={`card-tab-link tesbih-tab-link ${activeTab === 'zikirmatik' ? 'active' : ''}`}
           onClick={() => handleTabChange('zikirmatik')}
         >
           {t.tesbih.sayac}
@@ -139,29 +265,29 @@ export function TesbihView({
       </div>
 
       {isPrayerTab && currentStep && (
-        <section class="card reader-card" aria-live="polite">
+        <section class="reader-bare" aria-live="polite">
           <div class="reader-top">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
               <button
                 type="button"
-                class={`tesbih-pill ${state.settings.showArabic ? 'active' : ''}`}
+                class={`reader-ghost-text ${state.settings.showArabic ? 'active' : ''}`}
                 aria-pressed={Boolean(state.settings.showArabic)}
                 onClick={() => onToggleSetting('showArabic')}
                 title="Arapça metni göster veya gizle"
               >
-                ع Arapça
+                {t.settings.arabic}
               </button>
               <span class="prayer-hint tabular">
                 {finished
-                  ? 'Tamamlandı'
+                  ? '✓'
                   : `${stepIndex + 1} / ${steps.length}`}
               </span>
             </div>
 
-            <div style={{ display: 'flex', gap: '0.4rem' }}>
+            <div style={{ display: 'flex', gap: '0.15rem' }}>
               <button
                 type="button"
-                class="icon-btn"
+                class="qada-step-btn"
                 disabled={stepIndex === 0 && !finished}
                 onClick={handlePrev}
                 aria-label="Önceki adım"
@@ -179,7 +305,7 @@ export function TesbihView({
               </button>
               <button
                 type="button"
-                class="icon-btn"
+                class="qada-step-btn"
                 disabled={finished}
                 onClick={advanceStep}
                 aria-label="Sonraki adım"
@@ -197,7 +323,7 @@ export function TesbihView({
               </button>
               <button
                 type="button"
-                class="icon-btn"
+                class="qada-step-btn"
                 onClick={resetReader}
                 aria-label="Baştan başla"
                 title="Baştan başla"
@@ -222,7 +348,7 @@ export function TesbihView({
             </div>
           </div>
 
-          <div class="progress-track" style={{ marginBottom: '0.85rem' }}>
+          <div class="progress-track" style={{ height: '5px', marginBottom: '0.8rem' }}>
             <div
               class={`progress-fill ${finished ? 'saffron' : ''}`}
               style={{ width: `${progressPct}%` }}
@@ -276,7 +402,7 @@ export function TesbihView({
                           cx={cx}
                           cy={cy}
                           r={isCurrent ? r + 1.2 : r}
-                          fill={isFilled ? '#3B5B6D' : '#DFDDD6'}
+                          fill={isFilled ? 'var(--accent)' : 'var(--rule-strong)'}
                         />
                       );
                     })}
@@ -298,7 +424,49 @@ export function TesbihView({
                   ))}
                 </div>
               )}
-              {currentStep.turkish && <p class="reader-turkish">{currentStep.turkish}</p>}
+              {currentStep.turkish && (() => {
+                const formatted = formatTesbihatText(currentStep.turkish);
+                if (formatted.kind === 'plain') {
+                  return (
+                    <div class="subhaneke-list">
+                      <div class="subhaneke-card">
+                        <span class="subhaneke-lead">{formatted.text}</span>
+                      </div>
+                    </div>
+                  );
+                }
+                if (formatted.kind === 'esma') {
+                  return (
+                    <div class="subhaneke-list">
+                      {formatted.bismillah && (
+                        <p class="subhaneke-bismillah">{formatted.bismillah}</p>
+                      )}
+                      <div class="esma-grid">
+                        {formatted.items.map((line, i) => (
+                          <span class="esma-pill" key={i}>
+                            {line}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                }
+                return (
+                  <div class="subhaneke-list">
+                    {formatted.bismillah && (
+                      <p class="subhaneke-bismillah">{formatted.bismillah}</p>
+                    )}
+                    {formatted.items.map((item, i) => (
+                      <div class="subhaneke-card" key={i}>
+                        <span class="subhaneke-lead">{item.lead}</span>
+                        {item.refrain && (
+                          <span class="subhaneke-refrain">{item.refrain}</span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
 
               {currentStep.repeat <= 1 && (
                 <button
@@ -339,15 +507,15 @@ export function TesbihView({
             onToggleSetting={onToggleSetting}
           />
 
-          <section class="card" aria-labelledby="custom-sayac-heading">
-            <div class="card-head">
-              <h2 id="custom-sayac-heading" class="card-title">
+          <section class="today-section" aria-labelledby="custom-sayac-heading">
+            <div class="dq-card-head">
+              <h2 id="custom-sayac-heading" class="dq-card-title">
                 {t.tesbih.addCustomSayac}
               </h2>
             </div>
             <form
               onSubmit={handleAddZikir}
-              style={{ display: 'grid', gridTemplateColumns: '1fr 90px auto', gap: '0.5rem' }}
+              style={{ display: 'grid', gridTemplateColumns: '1fr 82px auto', gap: '0.45rem' }}
             >
               <input
                 type="text"
@@ -367,7 +535,7 @@ export function TesbihView({
                 aria-label="Hedef sayı"
               />
               <button type="submit" class="btn btn-primary">
-                Ekle
+                {t.today.add}
               </button>
             </form>
           </section>

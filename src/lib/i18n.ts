@@ -30,6 +30,7 @@ export interface Strings {
     arabic: string;
     haptics: string;
     sound: string;
+    gamification: string;
     searchCity: string;
     dangerTitle: string;
     dangerDesc: string;
@@ -51,6 +52,22 @@ export interface Strings {
     completedAll: string;
     sayac: string;
     hanafi: string;
+    dailyQuestBadge: string;
+    dailyQuestRamadanBadge: string;
+    dailyQuestIstighfar: string;
+    dailyQuestTevhid: string;
+    dailyQuestIhlas: string;
+    dailyQuestAf: string;
+    dailyQuestAfText: string;
+    qadaBtn: string;
+    qadaTitle: string;
+    witr: string;
+    qadaAddDays: string;
+    chartLink: string;
+    meaningToggle: string;
+    monthsThree: { recep: string; saban: string; ramazan: string };
+    threeMonthsTab: string;
+    daySuffix: string;
   };
   journey: {
     eyebrow: string;
@@ -123,9 +140,10 @@ export const STRINGS: Record<LangKey, Strings> = {
       arabic: 'ع Arapça',
       haptics: 'Titreşim',
       sound: 'Ses',
+      gamification: 'Seviye & SP',
       searchCity: 'Şehir veya ülke ara...',
       dangerTitle: 'Verileri ve Önbelleği Temizle',
-      dangerDesc: 'Tüm namaz kayıtların, XP, rozetler, tercihler ve cihaz önbelleği kalıcı olarak silinir.',
+      dangerDesc: 'Tüm namaz kayıtların, SP, rozetler, tercihler ve cihaz önbelleği kalıcı olarak silinir.',
       dangerBtn: 'Her Şeyi Sil',
       dangerWarn: 'Bu işlem geri alınamaz. Devam etmek için işlemin sonucunu yaz:',
       dangerConfirm: 'Kalıcı Olarak Sil',
@@ -144,10 +162,26 @@ export const STRINGS: Record<LangKey, Strings> = {
       completedAll: 'Bugünün 5 vakti tamamlandı',
       sayac: 'Sayaç',
       hanafi: 'Hanefi',
+      dailyQuestBadge: 'Üç Aylar',
+      dailyQuestRamadanBadge: 'Ramazan',
+      dailyQuestIstighfar: 'Estağfirullah',
+      dailyQuestTevhid: 'Lâ ilâhe illallah',
+      dailyQuestIhlas: 'İhlas',
+      dailyQuestAf: 'Af Duası',
+      dailyQuestAfText: 'Allâhümme inneke afüvvün kerîmün tuhibbul-afve fa’fu annî.',
+      qadaBtn: 'Kaza',
+      qadaTitle: 'Kaza Çetelesi',
+      witr: 'Vitir',
+      qadaAddDays: 'Toplu ekle:',
+      chartLink: 'Çizelge',
+      meaningToggle: 'Anlamı',
+      monthsThree: { recep: 'Recep', saban: 'Şaban', ramazan: 'Ramazan' },
+      threeMonthsTab: 'Üç Aylar',
+      daySuffix: '. Gün',
     },
     journey: {
-      eyebrow: 'Yolculuk & Rütbe',
-      xpLeft: 'XP kaldı',
+      eyebrow: 'Yolculuk',
+      xpLeft: 'SP kaldı',
       streak: 'günlük seri',
       totalTesbih: 'toplam tesbih',
       badgesOpen: 'rozet açık',
@@ -214,9 +248,10 @@ export const STRINGS: Record<LangKey, Strings> = {
       arabic: 'ع Arabisk',
       haptics: 'Vibrasjon',
       sound: 'Lyd',
+      gamification: 'Nivå & SP',
       searchCity: 'Søk etter by eller land...',
       dangerTitle: 'Slett alle data og hurtigbuffer',
-      dangerDesc: 'Alle bønner, XP, merker, innstillinger og lokal hurtigbuffer slettes permanent.',
+      dangerDesc: 'Alle bønner, SP, merker, innstillinger og lokal hurtigbuffer slettes permanent.',
       dangerBtn: 'Slett alt',
       dangerWarn: 'Denne handlingen kan ikke angres. Skriv svaret for å bekrefte:',
       dangerConfirm: 'Slett permanent',
@@ -235,10 +270,26 @@ export const STRINGS: Record<LangKey, Strings> = {
       completedAll: 'Alle 5 bønner er fullført',
       sayac: 'Teller',
       hanafi: 'Hanafi',
+      dailyQuestBadge: 'Tre måneder',
+      dailyQuestRamadanBadge: 'Ramadan',
+      dailyQuestIstighfar: 'Astaghfirullah',
+      dailyQuestTevhid: 'La ilaha illallah',
+      dailyQuestIhlas: 'Ikhlas',
+      dailyQuestAf: 'Tilgivelse',
+      dailyQuestAfText: 'Allahumme inneke afuvvun kerimun tuhibbul-afve fa’fu anni.',
+      qadaBtn: 'Qada',
+      qadaTitle: 'Qada-oversikt',
+      witr: 'Witr',
+      qadaAddDays: 'Legg til:',
+      chartLink: 'Oversikt',
+      meaningToggle: 'Betydning',
+      monthsThree: { recep: 'Rajab', saban: 'Shaban', ramazan: 'Ramadan' },
+      threeMonthsTab: 'Tre måneder',
+      daySuffix: '. dag',
     },
     journey: {
-      eyebrow: 'Reise & Nivå',
-      xpLeft: 'XP igjen',
+      eyebrow: 'Reise',
+      xpLeft: 'SP igjen',
       streak: 'dagers rekke',
       totalTesbih: 'totalt tasbih',
       badgesOpen: 'merker låst opp',
@@ -305,6 +356,7 @@ export const STRINGS: Record<LangKey, Strings> = {
       arabic: 'ع عربي',
       haptics: 'الاهتزاز',
       sound: 'الصوت',
+      gamification: 'المستوى والنقاط',
       searchCity: 'ابحث عن مدينة أو دولة...',
       dangerTitle: 'مسح جميع البيانات والذاكرة المؤقتة',
       dangerDesc: 'سيتم حذف جميع الصلوات والنقاط والأوسمة والإعدادات والذاكرة المؤقتة نهائياً.',
@@ -326,10 +378,26 @@ export const STRINGS: Record<LangKey, Strings> = {
       completedAll: 'تمت الصلوات الخمس اليوم',
       sayac: 'العدّاد',
       hanafi: 'حنفي',
+      dailyQuestBadge: 'الأشهر الثلاثة',
+      dailyQuestRamadanBadge: 'رمضان',
+      dailyQuestIstighfar: 'استغفار',
+      dailyQuestTevhid: 'لا إله إلا الله',
+      dailyQuestIhlas: 'الإخلاص',
+      dailyQuestAf: 'دعاء العفو',
+      dailyQuestAfText: 'اللَّهُمَّ إِنَّكَ عَفُوٌّ كَرِيمٌ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي',
+      qadaBtn: 'القضاء',
+      qadaTitle: 'سجل القضاء',
+      witr: 'الوتر',
+      qadaAddDays: 'إضافة أيام:',
+      chartLink: 'الجدول',
+      meaningToggle: 'المعنى',
+      monthsThree: { recep: 'رجب', saban: 'شعبان', ramazan: 'رمضان' },
+      threeMonthsTab: 'الأشهر الثلاثة',
+      daySuffix: ' يوم',
     },
     journey: {
-      eyebrow: 'رحلتي والرتبة',
-      xpLeft: 'XP متبقية',
+      eyebrow: 'رحلتي',
+      xpLeft: 'SP متبقية',
       streak: 'أيام متتالية',
       totalTesbih: 'إجمالي التسبيح',
       badgesOpen: 'أوسمة مفتوحة',

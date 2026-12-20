@@ -1,4 +1,5 @@
 export type PrayerKey = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
+export type QadaKey = PrayerKey | 'witr';
 
 export type PrayerStatus = 'none' | 'on_time' | 'congregation' | 'qada';
 
@@ -26,9 +27,11 @@ export interface DayRecord {
   date: string; // YYYY-MM-DD
   prayers: Record<PrayerKey, PrayerStatus>;
   tesbihat: Record<TesbihatKey, number>;
+  tesbihatSessionsDone?: PrayerKey[];
   customZikirCounts: Record<string, number>;
   virdProgress: Record<string, number>;
   habitsDone: string[];
+  qadaPrayed?: number;
 }
 
 export type ThemeMode =
@@ -55,6 +58,7 @@ export interface KindaSettings {
   haptics: boolean;
   sound: boolean;
   showArabic?: boolean;
+  gamification?: boolean;
   cityId?: string;
   calcMethod?: CalcMethod;
   asrSchool?: AsrSchool;
@@ -72,6 +76,8 @@ export interface KindaState {
   virdGoals: VirdGoal[];
   habits: HabitItem[];
   customZikirs: CustomZikir[];
+  qada?: Record<QadaKey, number>;
+  threeMonthsLog?: Record<string, boolean>;
   days: Record<string, DayRecord>;
 }
 

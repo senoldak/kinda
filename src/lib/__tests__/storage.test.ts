@@ -17,5 +17,51 @@ describe('storage serialization', () => {
   it('rejects malformed or incompatible JSON payloads', () => {
     expect(parseImportedState('not-json')).toBeNull();
     expect(parseImportedState(JSON.stringify({ version: 2 }))).toBeNull();
+    expect(
+      parseImportedState(
+        JSON.stringify({
+          version: 1,
+          settings: { lang: 'tr' },
+          virdGoals: [null],
+          habits: [],
+          customZikirs: [],
+          days: {},
+        }),
+      ),
+    ).toBeNull();
+    expect(
+      parseImportedState(
+        JSON.stringify({
+          version: 1,
+          settings: { lang: 'constructor' },
+          virdGoals: [],
+          habits: [],
+          customZikirs: [],
+          days: {},
+        }),
+      ),
+    ).toBeNull();
+    expect(
+      parseImportedState(
+        JSON.stringify({
+          version: 1,
+          settings: { lang: 'tr' },
+          virdGoals: [],
+          habits: [],
+          customZikirs: [],
+          days: {
+            '2026-12-20': {
+              date: '2026-12-20',
+              prayers: {},
+              tesbihat: {},
+              customZikirCounts: {},
+              virdProgress: {},
+              habitsDone: [],
+              qadaPrayed: 1e308,
+            },
+          },
+        }),
+      ),
+    ).toBeNull();
   });
 });

@@ -1,34 +1,52 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { STRINGS } from '../lib/i18n';
 import type { DayRecord, HabitItem, KindaState, VirdGoal } from '../lib/types';
 import { IconCheck } from './Icons';
+import { ThreeMonthsChart } from './ThreeMonthsChart';
 
 interface VirdViewProps {
   state: KindaState;
   day: DayRecord;
+  initialSubTab?: 'vird' | 'threeMonths';
+  onSubTabChange?: (tab: 'vird' | 'threeMonths') => void;
   onUpdateVirdProgress: (goalId: string, delta: number) => void;
   onAddVirdGoal: (title: string, unit: string, target: number) => void;
   onRemoveVirdGoal: (goalId: string) => void;
   onToggleHabit: (habitId: string) => void;
   onAddHabit: (title: string) => void;
   onRemoveHabit: (habitId: string) => void;
+  onToggleThreeMonthsDay: (logKey: string) => void;
 }
 
 export function VirdView({
   state,
   day,
+  initialSubTab = 'vird',
+  onSubTabChange,
   onUpdateVirdProgress,
   onAddVirdGoal,
   onRemoveVirdGoal,
   onToggleHabit,
   onAddHabit,
   onRemoveHabit,
+  onToggleThreeMonthsDay,
 }: VirdViewProps) {
+  const [subTab, setSubTab] = useState<'vird' | 'threeMonths'>(initialSubTab);
   const [title, setTitle] = useState('');
   const [unit, setUnit] = useState('sayfa');
   const [target, setTarget] = useState('2');
   const [showAdd, setShowAdd] = useState(false);
   const [newHabit, setNewHabit] = useState('');
+  const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSubTab(initialSubTab);
+  }, [initialSubTab]);
+
+  const switchSubTab = (next: 'vird' | 'threeMonths') => {
+    setSubTab(next);
+    onSubTabChange?.(next);
+  };
 
   const lang = state.settings.lang ?? 'tr';
   const t = STRINGS[lang];
@@ -60,196 +78,249 @@ export function VirdView({
 
   return (
     <div class="bento-stack">
-      <section class="nordic-strip" aria-label={t.nav.vird}>
-        <div>
-          <p class="strip-date">{t.nav.vird}</p>
-          <h2 class="strip-title tabular">
-            {completedCount} / {state.virdGoals.length}
-          </h2>
-        </div>
-
-        <div class="strip-progress">
-          <div style={{ flex: 1 }}>
-            <div class="progress-track">
-              <div class="progress-fill saffron" style={{ width: `${pctTotal}%` }} />
-            </div>
-          </div>
+      <div class="vird-subtabs">
+        <div class="card-tabs-text" role="tablist" aria-label={t.nav.vird}>
           <button
             type="button"
-            class="btn btn-primary"
-            style={{ minHeight: '38px', padding: '0.4rem 0.9rem' }}
+            role="tab"
+            aria-selected={subTab === 'vird'}
+            class={`card-tab-link ${subTab === 'vird' ? 'active' : ''}`}
+            onClick={() => switchSubTab('vird')}
+          >
+            {t.nav.vird}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subTab === 'threeMonths'}
+            class={`card-tab-link ${subTab === 'threeMonths' ? 'active' : ''}`}
+            onClick={() => switchSubTab('threeMonths')}
+          >
+            {t.today.threeMonthsTab}
+          </button>
+        </div>
+        {subTab === 'vird' && (
+          <button
+            type="button"
+            class="dq-chart-link"
             onClick={() => setShowAdd((v) => !v)}
           >
             {showAdd ? '×' : `+ ${t.today.add}`}
           </button>
-        </div>
-      </section>
+        )}
+      </div>
 
-      {showAdd && (
-        <section class="card">
-          <form
-            onSubmit={handleAdd}
-            style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}
-          >
-            <input
-              type="text"
-              class="input"
-              value={title}
-              onInput={(e) => setTitle((e.target as HTMLInputElement).value)}
-              placeholder="Yasin, Cevşen, Salavat..."
-              maxLength={60}
-              autoFocus
-            />
-            <div style={{ display: 'grid', gridTemplateColumns: '90px 1fr auto', gap: '0.5rem' }}>
-              <input
-                type="number"
-                class="input tabular"
-                min={1}
-                max={500}
-                value={target}
-                onInput={(e) => setTarget((e.target as HTMLInputElement).value)}
-              />
+      {subTab === 'threeMonths' ? (
+        <ThreeMonthsChart state={state} onToggleDay={onToggleThreeMonthsDay} />
+      ) : (
+        <>
+          <div class="progress-track" style={{ height: '5px' }}>
+            <div class="progress-fill" style={{ width: `${pctTotal}%` }} />
+          </div>
+
+          {showAdd && (
+            <form
+              onSubmit={handleAdd}
+              class="vird-add-form"
+            >
               <input
                 type="text"
                 class="input"
-                value={unit}
-                onInput={(e) => setUnit((e.target as HTMLInputElement).value)}
-                maxLength={20}
+                value={title}
+                onInput={(e) => setTitle((e.target as HTMLInputElement).value)}
+                placeholder="Yasin, Cevşen, Salavat..."
+                maxLength={60}
+                autoFocus
               />
-              <button type="submit" class="btn btn-primary">
+              <div style={{ display: 'grid', gridTemplateColumns: '84px 1fr auto', gap: '0.45rem' }}>
+                <input
+                  type="number"
+                  class="input tabular"
+                  min={1}
+                  max={500}
+                  value={target}
+                  onInput={(e) => setTarget((e.target as HTMLInputElement).value)}
+                />
+                <input
+                  type="text"
+                  class="input"
+                  value={unit}
+                  onInput={(e) => setUnit((e.target as HTMLInputElement).value)}
+                  maxLength={20}
+                />
+                <button type="submit" class="btn btn-primary" style={{ minHeight: '38px' }}>
+                  {t.today.add}
+                </button>
+              </div>
+            </form>
+          )}
+
+          <div class="dq-list">
+            {state.virdGoals.map((goal: VirdGoal) => {
+              const current = day.virdProgress[goal.id] ?? 0;
+              const pct = Math.min(100, Math.round((current / Math.max(1, goal.target)) * 100));
+              const done = current >= goal.target;
+
+              return (
+                <div class={`dq-tile ${done ? 'done' : ''}`} key={goal.id}>
+                  <span class="prayer-fill" style={{ width: `${pct}%` }} aria-hidden="true" />
+                  <button
+                    type="button"
+                    class="dq-tile-body"
+                    onClick={() => onUpdateVirdProgress(goal.id, 1)}
+                    aria-label={`+1 ${goal.title}`}
+                  >
+                    <span class="dq-tile-name">{goal.title}</span>
+                    <span class="dq-tile-count tabular">
+                      {done ? '✓' : `${current}/${goal.target} ${goal.unit}`}
+                    </span>
+                  </button>
+                  {current > 0 && (
+                    <button
+                      type="button"
+                      class="qada-step-btn"
+                      style={{ position: 'relative', zIndex: 1 }}
+                      aria-label={`${goal.title} azalt`}
+                      onClick={() => onUpdateVirdProgress(goal.id, -1)}
+                    >
+                      −
+                    </button>
+                  )}
+                  {goal.target >= 5 && !done && (
+                    <button
+                      type="button"
+                      class="dq-tile-plus10 tabular"
+                      onClick={() => onUpdateVirdProgress(goal.id, 5)}
+                      aria-label={`+5 ${goal.title}`}
+                    >
+                      +5
+                    </button>
+                  )}
+                  {state.virdGoals.length > 1 && (
+                    confirmRemoveId === `vird:${goal.id}` ? (
+                      <span style={{ position: 'relative', zIndex: 1, display: 'inline-flex', alignItems: 'center', gap: '0.25rem', paddingInlineEnd: '0.35rem' }}>
+                        <button
+                          type="button"
+                          class="dq-chart-link"
+                          style={{ color: 'var(--danger)' }}
+                          onClick={() => {
+                            onRemoveVirdGoal(goal.id);
+                            setConfirmRemoveId(null);
+                          }}
+                        >
+                          {lang === 'nb' ? 'Slett?' : lang === 'ar' ? 'حذف؟' : 'Sil?'}
+                        </button>
+                        <button
+                          type="button"
+                          class="dq-chart-link"
+                          style={{ color: 'var(--ink-muted)' }}
+                          onClick={() => setConfirmRemoveId(null)}
+                        >
+                          {t.settings.dangerCancel}
+                        </button>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        class="qada-step-btn"
+                        style={{ position: 'relative', zIndex: 1, fontSize: '0.95rem' }}
+                        aria-label={`${goal.title} sil`}
+                        onClick={() => setConfirmRemoveId(`vird:${goal.id}`)}
+                      >
+                        ×
+                      </button>
+                    )
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <section class="today-section" aria-labelledby="habits-heading">
+            <div class="dq-card-head">
+              <h2 id="habits-heading" class="dq-card-title">
+                {t.today.habitsTitle}
+              </h2>
+              <span class="prayer-hint tabular">
+                {day.habitsDone.length}/{state.habits.length}
+              </span>
+            </div>
+
+            <div class="prayer-list">
+              {state.habits.map((habit: HabitItem) => {
+                const done = day.habitsDone.includes(habit.id);
+                return (
+                  <div class={`prayer-item ${done ? 'sealed' : ''}`} style={{ padding: '0.2rem 0.45rem 0.2rem 0' }} key={habit.id}>
+                    <button
+                      type="button"
+                      class="dq-tile-body"
+                      aria-pressed={done}
+                      onClick={() => onToggleHabit(habit.id)}
+                    >
+                      <span class="dq-tile-name">{habit.title}</span>
+                      <span class="habit-check" aria-hidden="true">
+                        {done && <IconCheck />}
+                      </span>
+                    </button>
+                    {state.habits.length > 1 && (
+                      confirmRemoveId === `habit:${habit.id}` ? (
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                          <button
+                            type="button"
+                            class="dq-chart-link"
+                            style={{ color: 'var(--danger)' }}
+                            onClick={() => {
+                              onRemoveHabit(habit.id);
+                              setConfirmRemoveId(null);
+                            }}
+                          >
+                            {lang === 'nb' ? 'Slett?' : lang === 'ar' ? 'حذف؟' : 'Sil?'}
+                          </button>
+                          <button
+                            type="button"
+                            class="dq-chart-link"
+                            style={{ color: 'var(--ink-muted)' }}
+                            onClick={() => setConfirmRemoveId(null)}
+                          >
+                            {t.settings.dangerCancel}
+                          </button>
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          class="qada-step-btn"
+                          style={{ fontSize: '0.95rem' }}
+                          aria-label={`${habit.title} sil`}
+                          onClick={() => setConfirmRemoveId(`habit:${habit.id}`)}
+                        >
+                          ×
+                        </button>
+                      )
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <form
+              onSubmit={handleAddHabit}
+              style={{ display: 'flex', gap: '0.45rem', marginTop: '0.35rem' }}
+            >
+              <input
+                type="text"
+                class="input"
+                value={newHabit}
+                onInput={(e) => setNewHabit((e.target as HTMLInputElement).value)}
+                placeholder={t.today.addHabitPlaceholder}
+                maxLength={60}
+              />
+              <button type="submit" class="btn btn-primary" style={{ minHeight: '38px' }}>
                 {t.today.add}
               </button>
-            </div>
-          </form>
-        </section>
+            </form>
+          </section>
+        </>
       )}
-
-      <div class="vird-grid">
-        {state.virdGoals.map((goal: VirdGoal) => {
-          const current = day.virdProgress[goal.id] ?? 0;
-          const pct = Math.min(100, Math.round((current / Math.max(1, goal.target)) * 100));
-          const done = current >= goal.target;
-
-          return (
-            <div class={`vird-card ${done ? 'done' : ''}`} key={goal.id}>
-              <div class="vird-top">
-                <div>
-                  <p class="prayer-name">{goal.title}</p>
-                  <p class="prayer-hint tabular">
-                    {current} / {goal.target} {goal.unit}
-                  </p>
-                </div>
-                {state.virdGoals.length > 1 && (
-                  <button
-                    type="button"
-                    class="icon-btn"
-                    style={{ minWidth: '30px', minHeight: '30px' }}
-                    aria-label={`${goal.title} sil`}
-                    onClick={() => onRemoveVirdGoal(goal.id)}
-                  >
-                    ×
-                  </button>
-                )}
-              </div>
-
-              <div class="progress-track">
-                <div
-                  class={`progress-fill ${done ? 'saffron' : ''}`}
-                  style={{ width: `${pct}%` }}
-                />
-              </div>
-
-              <div class="vird-actions">
-                <button
-                  type="button"
-                  class="icon-btn"
-                  aria-label={`${goal.title} azalt`}
-                  onClick={() => onUpdateVirdProgress(goal.id, -1)}
-                >
-                  −
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-primary"
-                  style={{ flex: 1, minHeight: '36px' }}
-                  onClick={() => onUpdateVirdProgress(goal.id, 1)}
-                >
-                  +1 {goal.unit}
-                </button>
-                {goal.target >= 5 && (
-                  <button
-                    type="button"
-                    class="btn"
-                    style={{ minHeight: '36px', padding: '0.35rem 0.7rem' }}
-                    onClick={() => onUpdateVirdProgress(goal.id, 5)}
-                  >
-                    +5
-                  </button>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      <section class="card" aria-labelledby="habits-heading">
-        <div class="card-head">
-          <h2 id="habits-heading" class="card-title">
-            {t.today.habitsTitle}
-          </h2>
-          <span class="card-badge tabular">
-            {day.habitsDone.length}/{state.habits.length}
-          </span>
-        </div>
-
-        <div class="habit-list">
-          {state.habits.map((habit: HabitItem) => {
-            const done = day.habitsDone.includes(habit.id);
-            return (
-              <div class="habit-row" key={habit.id}>
-                <button
-                  type="button"
-                  class={`habit-btn ${done ? 'done' : ''}`}
-                  aria-pressed={done}
-                  onClick={() => onToggleHabit(habit.id)}
-                >
-                  <span>{habit.title}</span>
-                  <span class="habit-check" aria-hidden="true">
-                    {done && <IconCheck />}
-                  </span>
-                </button>
-                {state.habits.length > 1 && (
-                  <button
-                    type="button"
-                    class="icon-btn"
-                    aria-label={`${habit.title} sil`}
-                    onClick={() => onRemoveHabit(habit.id)}
-                  >
-                    ×
-                  </button>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        <form
-          onSubmit={handleAddHabit}
-          style={{ display: 'flex', gap: '0.5rem', marginTop: '0.9rem' }}
-        >
-          <input
-            type="text"
-            class="input"
-            value={newHabit}
-            onInput={(e) => setNewHabit((e.target as HTMLInputElement).value)}
-            placeholder={t.today.addHabitPlaceholder}
-            maxLength={60}
-          />
-          <button type="submit" class="btn btn-primary">
-            {t.today.add}
-          </button>
-        </form>
-      </section>
     </div>
   );
 }

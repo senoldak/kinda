@@ -9,7 +9,7 @@ export interface CityOption {
   timeZone: string;
 }
 
-export const DEFAULT_CITY_ID = 'NO0301';
+export const DEFAULT_CITY_ID = 'NO3103';
 
 export const CITIES: CityOption[] = [
   // Norveç
@@ -94,5 +94,9 @@ export const CITIES: CityOption[] = [
 ];
 
 export function getCityById(id: string | undefined): CityOption {
-  return CITIES.find((c) => c.id === id) ?? CITIES[0]!;
+  return (
+    CITIES.find((c) => c.id === id) ??
+    CITIES.find((c) => c.id === DEFAULT_CITY_ID) ??
+    CITIES[0]!
+  );
 }
