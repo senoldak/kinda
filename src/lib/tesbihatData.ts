@@ -6,445 +6,1248 @@ export interface TesbihatStep {
   repeat: number; // 1 = tek okuma, >1 = dairesel sayaçla sayma
   arabic: string;
   turkish: string;
-  lines?: string[]; // İsm-i Azam gibi ritmik listeler için ferah 2 sütunlu görünüm
+  lines?: string[];
   meaning?: string;
 }
-
-const ISTIGHFAR_3: TesbihatStep = {
-  id: 'istighfar-3',
-  title: 'İstiğfar',
-  repeat: 3,
-  arabic: 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ',
-  turkish: 'Estağfirullâhel-azîm.',
-  meaning: 'Farz namazdan selam verince 3 defa okunur.',
-};
-
-const ENTESSELAM: TesbihatStep = {
-  id: 'entesselam',
-  title: 'Allâhümme Entes-Selâm',
-  repeat: 1,
-  arabic: 'اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ',
-  turkish: 'Allâhümme entes-selâmü ve minkes-selâm, tebârekte yâ zel-celâli vel-ikrâm.',
-  meaning: 'Allah’ım! Selâm sensin, esenlik sendendir. Ey celâl ve ikram sahibi, sen yücesin.',
-};
-
-const SALAVAT: TesbihatStep = {
-  id: 'salavat',
-  title: 'Salavat-ı Şerife',
-  repeat: 1,
-  arabic: 'اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ',
-  turkish: 'Allâhümme salli alâ seyyidinâ Muhammedin ve alâ âli seyyidinâ Muhammed.',
-  meaning: 'Allah’ım, Efendimiz Muhammed’e ve ailesine salât eyle.',
-};
-
-const SALATEN_TUNCINA_PARTS: TesbihatStep[] = [
-  {
-    id: 'tuncina-1',
-    title: 'Salâten Tüncînâ (1/2)',
-    repeat: 1,
-    arabic:
-      'اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ، صَلَاةً تُنْجِينَا بِهَا مِنْ جَمِيعِ الْأَهْوَالِ وَالْآفَاتِ، وَتَقْضِي لَنَا بِهَا جَمِيعَ الْحَاجَاتِ، وَتُطَهِّرُنَا بِهَا مِنْ جَمِيعِ السَّيِّئَاتِ',
-    turkish:
-      'Allâhümme salli alâ seyyidinâ Muhammedin ve alâ âli seyyidinâ Muhammed. Salâten tüncînâ bihâ min cemîil-ehvâli vel-âfât. Ve takdî lenâ bihâ cemîal-hâcât. Ve tütahhirunâ bihâ min cemîis-seyyiât.',
-  },
-  {
-    id: 'tuncina-2',
-    title: 'Salâten Tüncînâ (2/2)',
-    repeat: 1,
-    arabic:
-      'وَتَرْفَعُنَا بِهَا عِنْدَكَ أَعْلَى الدَّرَجَاتِ، وَتُبَلِّغُنَا بِهَا أَقْصَى الْغَايَاتِ مِنْ جَمِيعِ الْخَيْرَاتِ فِي الْحَيَاةِ وَبَعْدَ الْمَمَاتِ، آمِينَ يَا مُجِيبَ الدَّعَوَاتِ وَالْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ',
-    turkish:
-      'Ve terfeunâ bihâ indeke a’led-derecât. Ve tübelliğunâ bihâ aksal-ğâyâti min cemîil-hayrâti fil-hayâti ve ba’del-memât. Âmîn yâ mücîbed-deavât, vel-hamdü lillâhi rabbil-âlemîn.',
-  },
-];
-
-const TENZIH: TesbihatStep = {
-  id: 'tenzih',
-  title: 'Sübhânallâhi vel-Hamdü Lillâh',
-  repeat: 1,
-  arabic:
-    'سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلَا إِلَٰهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ',
-  turkish:
-    'Sübhânallâhi vel-hamdü lillâhi ve lâ ilâhe illallâhü vallâhü ekber, ve lâ havle ve lâ kuvvete illâ billâhil-aliyyil-azîm.',
-};
-
-const AYETEL_KURSI_PARTS: TesbihatStep[] = [
-  {
-    id: 'ayetel-kursi-1',
-    title: 'Ayetel Kürsi (1/3)',
-    repeat: 1,
-    arabic:
-      'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ',
-    turkish:
-      'Allâhü lâ ilâhe illâ hüvel hayyül kayyûm. Lâ te’huzühû sinetün ve lâ nevm. Lehû mâ fis-semâvâti ve mâ fil-ard.',
-    meaning: 'Bakara Suresi, 255. ayet.',
-  },
-  {
-    id: 'ayetel-kursi-2',
-    title: 'Ayetel Kürsi (2/3)',
-    repeat: 1,
-    arabic:
-      'مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ',
-    turkish:
-      'Men zellezî yeşfeu indehû illâ bi-iznih. Ya’lemü mâ beyne eydîhim ve mâ halfehüm ve lâ yühîtûne bi-şey’in min ilmihî illâ bi-mâ şâe.',
-  },
-  {
-    id: 'ayetel-kursi-3',
-    title: 'Ayetel Kürsi (3/3)',
-    repeat: 1,
-    arabic:
-      'وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ',
-    turkish:
-      'Vesia kürsiyyühüs-semâvâti vel-ard. Ve lâ yeûdühû hıfzuhümâ ve hüvel aliyyül azîm.',
-  },
-];
-
-const SUBHANALLAH_33: TesbihatStep = {
-  id: 'subhanallah-33',
-  title: 'Sübhanallah',
-  repeat: 33,
-  arabic: 'سُبْحَانَ اللَّهِ',
-  turkish: 'Sübhânallâh',
-  meaning: 'Allah her türlü eksiklikten uzaktır.',
-};
-
-const ELHAMDULILLAH_33: TesbihatStep = {
-  id: 'elhamdulillah-33',
-  title: 'Elhamdülillah',
-  repeat: 33,
-  arabic: 'الْحَمْدُ لِلَّهِ',
-  turkish: 'Elhamdülillâh',
-  meaning: 'Tüm hamd ve şükür Allah’adır.',
-};
-
-const ALLAHUEKBER_33: TesbihatStep = {
-  id: 'allahuekber-33',
-  title: 'Allahu Ekber',
-  repeat: 33,
-  arabic: 'اللَّهُ أَكْبَرُ',
-  turkish: 'Allâhü Ekber',
-  meaning: 'Allah en büyüktür.',
-};
-
-const TEHLIL_ONCE: TesbihatStep = {
-  id: 'tehlil-once',
-  title: 'Kelime-i Tevhid',
-  repeat: 1,
-  arabic:
-    'لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
-  turkish:
-    'Lâ ilâhe illallâhü vahdehû lâ şerîke leh, lehül-mülkü ve lehül-hamdü ve hüve alâ külli şey’in kadîr.',
-};
-
-const TEHLIL_10: TesbihatStep = {
-  id: 'tehlil-10',
-  title: 'Sabah / Akşam Tehlili',
-  repeat: 10,
-  arabic:
-    'لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِي وَيُمِيتُ وَهُوَ حَيٌّ لَا يَمُوتُ بِيَدِهِ الْخَيْرُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
-  turkish:
-    'Lâ ilâhe illallâhü vahdehû lâ şerîke leh, lehül-mülkü ve lehül-hamdü yuhyî ve yümît ve hüve hayyün lâ yemût bi-yedihil-hayr ve hüve alâ külli şey’in kadîr.',
-  meaning: 'Sabah ve akşam farzından sonra 10 defa okunur.',
-};
-
-const ECIRNA_7: TesbihatStep = {
-  id: 'ecirna-7',
-  title: 'Ecirnâ Duası (1/2)',
-  repeat: 7,
-  arabic: 'اللَّهُمَّ أَجِرْنَا مِنَ النَّارِ',
-  turkish: 'Allâhümme ecirnâ minen-nâr.',
-  meaning: 'Allah’ım, bizi ateşten koru (7 defa).',
-};
-
-const ECIRNA_DEVAM: TesbihatStep = {
-  id: 'ecirna-devam',
-  title: 'Ecirnâ Duası (2/2)',
-  repeat: 1,
-  arabic:
-    'اللَّهُمَّ أَجِرْنَا مِنْ كُلِّ نَارٍ، اللَّهُمَّ أَجِرْنَا مِنْ فِتْنَةِ الدِّينِيَّةِ وَالدُّنْيَوِيَّةِ، اللَّهُمَّ أَدْخِلْنَا الْجَنَّةَ مَعَ الْأَبْرَارِ، بِشَفَاعَةِ نَبِيِّكَ الْمُخْتَارِ',
-  turkish:
-    'Allâhümme ecirnâ min külli nâr. Allâhümme ecirnâ min fitnetid-dîniyyeti ved-dünyeviyyeh. Allâhümme edhılnel-cennete meal-ebrâr, bi-şefâati nebiyyikel-muhtâr.',
-  meaning: 'Akşam ve sabah namazında Ecirnâ’nın devamı.',
-};
-
-const DUA_STEP: TesbihatStep = {
-  id: 'dua',
-  title: 'Namaz Duası',
-  repeat: 1,
-  arabic: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
-  turkish:
-    'Rabbenâ âtinâ fid-dünyâ haseneten ve fil-âhireti haseneten ve kınâ azâben-nâr. Birahmetike yâ erhamer-râhimîn. Vel-hamdü lillâhi rabbil-âlemîn.',
-  meaning: 'Ellerini açıp içinden geçen güzel duaları da ekle.',
-};
-
-const FALEM_ENNEHU: TesbihatStep = {
-  id: 'falem-ennehu',
-  title: 'Fa’lem Ennehû',
-  repeat: 1,
-  arabic: 'فَاعْلَمْ أَنَّهُ',
-  turkish: 'Fa’lem ennehû (Bil ki)...',
-  meaning: 'Ardından 33 defa Lâ ilâhe illallâh okunur.',
-};
-
-const LA_ILAHE_ILLALLAH_33: TesbihatStep = {
-  id: 'tevhid-33',
-  title: 'Lâ İlâhe İllallâh',
-  repeat: 33,
-  arabic: 'لَا إِلَٰهَ إِلَّا اللَّهُ',
-  turkish: 'Lâ ilâhe illallâh',
-  meaning: '33. seferde "Muhammedür-rasûlullâhi sallallâhü teâlâ aleyhi ve sellem" diye tamamlanır.',
-};
-
-const ISM_I_AZAM_PARTS: TesbihatStep[] = [
-  {
-    id: 'ism-i-azam-1',
-    title: 'İsm-i Azam (1/3)',
-    repeat: 1,
-    arabic:
-      'يَا جَمِيلُ يَا اللَّهُ · يَا قَرِيبُ يَا اللَّهُ · يَا مُجِيبُ يَا اللَّهُ · يَا حَبِيبُ يَا اللَّهُ · يَا رَؤُوفُ يَا اللَّهُ · يَا عَطُوفُ يَا اللَّهُ · يَا مَعْرُوفُ يَا اللَّهُ · يَا لَطِيفُ يَا اللَّهُ · يَا عَظِيمُ يَا اللَّهُ · يَا حَنَّانُ يَا اللَّهُ · يَا مَنَّانُ يَا اللَّهُ',
-    turkish: '',
-    lines: [
-      'Yâ Cemîlü yâ Allâh',
-      'Yâ Karîbü yâ Allâh',
-      'Yâ Mücîbü yâ Allâh',
-      'Yâ Habîbü yâ Allâh',
-      'Yâ Raûfü yâ Allâh',
-      'Yâ Atûfü yâ Allâh',
-      'Yâ Ma’rûfü yâ Allâh',
-      'Yâ Latîfü yâ Allâh',
-      'Yâ Azîmü yâ Allâh',
-      'Yâ Hannânü yâ Allâh',
-      'Yâ Mennânü yâ Allâh',
-    ],
-  },
-  {
-    id: 'ism-i-azam-2',
-    title: 'İsm-i Azam (2/3)',
-    repeat: 1,
-    arabic:
-      'يَا دَيَّانُ يَا اللَّهُ · يَا سُبْحَانُ يَا اللَّهُ · يَا أَمَانُ يَا اللَّهُ · يَا بُرْهَانُ يَا اللَّهُ · يَا سُلْطَانُ يَا اللَّهُ · يَا مُسْتَعَانُ يَا اللَّهُ · يَا مُحْسِنُ يَا اللَّهُ · يَا مُتَعَالُ يَا اللَّهُ · يَا رَحْمَٰنُ يَا اللَّهُ · يَا رَحِيمُ يَا اللَّهُ · يَا كَرِيمُ يَا اللَّهُ',
-    turkish: '',
-    lines: [
-      'Yâ Deyyânü yâ Allâh',
-      'Yâ Sübhânü yâ Allâh',
-      'Yâ Emânü yâ Allâh',
-      'Yâ Bürhânü yâ Allâh',
-      'Yâ Sultânü yâ Allâh',
-      'Yâ Müsteânü yâ Allâh',
-      'Yâ Muhsinü yâ Allâh',
-      'Yâ Müteâlü yâ Allâh',
-      'Yâ Rahmânü yâ Allâh',
-      'Yâ Rahîmü yâ Allâh',
-      'Yâ Kerîmü yâ Allâh',
-    ],
-  },
-  {
-    id: 'ism-i-azam-3',
-    title: 'İsm-i Azam (3/3)',
-    repeat: 1,
-    arabic:
-      'يَا مَجِيدُ يَا اللَّهُ · يَا فَرْدُ يَا اللَّهُ · يَا وِتْرُ يَا اللَّهُ · يَا أَحَدُ يَا اللَّهُ · يَا صَمَدُ يَا اللَّهُ · يَا مَحْمُودُ يَا اللَّهُ · يَا صَادِقَ الْوَعْدِ يَا اللَّهُ · يَا عَلِيُّ يَا اللَّهُ · يَا غَنِيُّ يَا اللَّهُ · يَا شَافِي يَا اللَّهُ · يَا كَافِي يَا اللَّهُ',
-    turkish: 'Celle celâlühû ve amme nevâlühû ve lâ ilâhe ğayruhû.',
-    lines: [
-      'Yâ Mecîdü yâ Allâh',
-      'Yâ Ferdü yâ Allâh',
-      'Yâ Vitru yâ Allâh',
-      'Yâ Ehadü yâ Allâh',
-      'Yâ Samedü yâ Allâh',
-      'Yâ Mahmûdü yâ Allâh',
-      'Yâ Sâdıkal-va’di yâ Allâh',
-      'Yâ Aliyyü yâ Allâh',
-      'Yâ Ğaniyyü yâ Allâh',
-      'Yâ Şâfî yâ Allâh',
-      'Yâ Kâfî yâ Allâh',
-    ],
-  },
-];
-
-const HUVALLAHULLEZI_PARTS: TesbihatStep[] = [
-  {
-    id: 'hasr-22',
-    title: 'Hüvallahüllezi (1/3)',
-    repeat: 1,
-    arabic:
-      'هُوَ اللَّهُ الَّذِي لَا إِلَٰهَ إِلَّا هُوَ ۖ عَالِمُ الْغَيْبِ وَالشَّهَادَةِ ۖ هُوَ الرَّحْمَٰنُ الرَّحِيمُ',
-    turkish:
-      'Hüvallâhüllezî lâ ilâhe illâ hû. Âlimül-ğaybi veş-şehâdeti hüver-rahmânür-rahîm.',
-    meaning: 'Haşr Suresi, 22. ayet.',
-  },
-  {
-    id: 'hasr-23',
-    title: 'Hüvallahüllezi (2/3)',
-    repeat: 1,
-    arabic:
-      'هُوَ اللَّهُ الَّذِي لَا إِلَٰهَ إِلَّا هُوَ الْمَلِكُ الْقُدُّوسُ السَّلَامُ الْمُؤْمِنُ الْمُهَيْمِنُ الْعَزِيزُ الْجَبَّارُ الْمُتَكَبِّرُ ۚ سُبْحَانَ اللَّهِ عَمَّا يُشْرِكُونَ',
-    turkish:
-      'Hüvallâhüllezî lâ ilâhe illâ hüvel-melikül-kuddûsüs-selâmül-mü’minül-müheyminül-azîzül-cebbârül-mütekebbir. Sübhânallâhi ammâ yüşrikûn.',
-    meaning: 'Haşr Suresi, 23. ayet.',
-  },
-  {
-    id: 'hasr-24',
-    title: 'Hüvallahüllezi (3/3)',
-    repeat: 1,
-    arabic:
-      'هُوَ اللَّهُ الْخَالِقُ الْبَارِئُ الْمُصَوِّرُ ۖ لَهُ الْأَسْمَاءُ الْحُسْنَىٰ ۚ يُسَبِّحُ لَهُ مَا فِي السَّمَاوَاتِ وَالْأَرْضِ ۖ وَهُوَ الْعَزِيزُ الْحَكِيمُ',
-    turkish:
-      'Hüvallâhül-hâlikul-bâriül-musavviru lehül-esmâül-hüsnâ. Yüsebbihu lehû mâ fis-semâvâti vel-ard, ve hüvel-azîzül-hakîm.',
-    meaning: 'Haşr Suresi, 24. ayet.',
-  },
-];
-
-const FETIH_29_PARTS: TesbihatStep[] = [
-  {
-    id: 'fetih-29-1',
-    title: 'Fetih Suresi 29. Ayet (1/3)',
-    repeat: 1,
-    arabic:
-      'مُحَمَّدٌ رَسُولُ اللَّهِ ۚ وَالَّذِينَ مَعَهُ أَشِدَّاءُ عَلَى الْكُفَّارِ رُحَمَاءُ بَيْنَهُمْ ۖ تَرَاهُمْ رُكَّعًا سُجَّدًا يَبْتَغُونَ فَضْلًا مِنَ اللَّهِ وَرِضْوَانًا ۖ سِيمَاهُمْ فِي وُجُوهِهِمْ مِنْ أَثَرِ السُّجُودِ',
-    turkish:
-      'Muhammedün rasûlullâh. Vellezîne meahû eşiddâü alel-küffâri ruhamâü beynehüm terâhüm rukkean sücceden yebteğûne fadlen minallâhi ve rıdvânâ. Sîmâhüm fî vucûhihim min eseris-sücûd.',
-  },
-  {
-    id: 'fetih-29-2',
-    title: 'Fetih Suresi 29. Ayet (2/3)',
-    repeat: 1,
-    arabic:
-      'ذَٰلِكَ مَثَلُهُمْ فِي التَّوْرَاةِ ۚ وَمَثَلُهُمْ فِي الْإِنْجِيلِ كَزَرْعٍ أَخْرَجَ شَطْأَهُ فَآزَرَهُ فَاسْتَغْلَظَ فَاسْتَوَىٰ عَلَىٰ سُوقِهِ يُعْجِبُ الزُّرَّاعَ لِيَغِيظَ بِهِمُ الْكُفَّارَ',
-    turkish:
-      'Zâlike meselühüm fit-tevrâti ve meselühüm fil-incîl ke-zer’in ahrace şat’ehû fe-âzerahû festağleza festevâ alâ sûkihî yu’cibüz-zürrâa li-yeğîza bihimül-küffâr.',
-  },
-  {
-    id: 'fetih-29-3',
-    title: 'Fetih Suresi 29. Ayet (3/3)',
-    repeat: 1,
-    arabic:
-      'وَعَدَ اللَّهُ الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ مِنْهُمْ مَغْفِرَةً وَأَجْرًا عَظِيمًا',
-    turkish:
-      'Veadallâhüllezîne âmenû ve amilus-sâlihâti minhüm mağfiraten ve ecran azîmâ.',
-  },
-];
-
-const NEBE_PARTS: TesbihatStep[] = [
-  {
-    id: 'nebe-1',
-    title: 'Nebe Suresi (31–36. Ayetler)',
-    repeat: 1,
-    arabic:
-      'إِنَّ لِلْمُتَّقِينَ مَفَازًا ۝ حَدَائِقَ وَأَعْنَابًا ۝ وَكَوَاعِبَ أَتْرَابًا ۝ وَكَأْسًا دِهَاقًا ۝ لَا يَسْمَعُونَ فِيهَا لَغْوًا وَلَا كِذَّابًا ۝ جَزَاءً مِنْ رَبِّكَ عَطَاءً حِسَابًا',
-    turkish:
-      'İnne lil-müttekîne mefâzâ. Hadâika ve a’nâbâ. Ve kevâibe etrâbâ. Ve ke’sen dihâkâ. Lâ yesmeûne fîhâ lağven ve lâ kizzâbâ. Cezâen min rabbike atâen hisâbâ.',
-  },
-  {
-    id: 'nebe-2',
-    title: 'Nebe Suresi (37–40. Ayetler)',
-    repeat: 1,
-    arabic:
-      'رَبِّ السَّمَاوَاتِ وَالْأَرْضِ وَمَا بَيْنَهُمَا الرَّحْمَٰنِ ۖ لَا يَمْلِكُونَ مِنْهُ خِطَابًا ۝ يَوْمَ يَقُومُ الرُّوحُ وَالْمَلَائِكَةُ صَفًّا ۖ لَا يَتَكَلَّمُونَ إِلَّا مَنْ أَذِنَ لَهُ الرَّحْمَٰنُ وَقَالَ صَوَابًا ۝ ذَٰلِكَ الْيَوْمُ الْحَقُّ ۖ فَمَنْ شَاءَ اتَّخَذَ إِلَىٰ رَبِّهِ مَآبًا ۝ إِنَّا أَنْذَرْنَاكُمْ عَذَابًا قَرِيبًا يَوْمَ يَنْظُرُ الْمَرْءُ مَا قَدَّمَتْ يَدَاهُ وَيَقُولُ الْكَافِرُ يَا لَيْتَنِي كُنْتُ تُرَابًا',
-    turkish:
-      'Rabbis-semâvâti vel-ardi ve mâ beynehümer-rahmâni lâ yemlikûne minhü hıtâbâ. Yevme yekûmür-rûhu vel-melâiketü saffen lâ yetekellemûne illâ men ezine lehür-rahmânü ve kâle savâbâ. Zâlikel-yevmül-hakku fe-men şâettehaze ilâ rabbihî meâbâ. İnnâ enzernâküm azâben karîben yevme yenzurul-mer’ü mâ kaddemet yedâhü ve yekûlül-kâfiru yâ leytenî küntü türâbâ.',
-  },
-];
-
-const AMENERRASULU_PARTS: TesbihatStep[] = [
-  {
-    id: 'amenerrasulu-1',
-    title: 'Amenerrasulü (1/3)',
-    repeat: 1,
-    arabic:
-      'آمَنَ الرَّسُولُ بِمَا أُنْزِلَ إِلَيْهِ مِنْ رَبِّهِ وَالْمُؤْمِنُونَ ۚ كُلٌّ آمَنَ بِاللَّهِ وَمَلَائِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ لَا نُفَرِّقُ بَيْنَ أَحَدٍ مِنْ رُسُلِهِ ۚ وَقَالُوا سَمِعْنَا وَأَطَعْنَا ۖ غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ الْمَصِيرُ',
-    turkish:
-      'Âmener-rasûlü bimâ ünzile ileyhi min rabbihî vel-mü’minûn. Küllün âmene billâhi ve melâiketihî ve kütübihî ve rusülih. Lâ nüferriku beyne ehadin min rusülih. Ve kâlû semi’nâ ve eta’nâ ğufrâneke rabbenâ ve ileykel-masîr.',
-    meaning: 'Bakara Suresi, 285. ayet.',
-  },
-  {
-    id: 'amenerrasulu-2',
-    title: 'Amenerrasulü (2/3)',
-    repeat: 1,
-    arabic:
-      'لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ ۗ رَبَّنَا لَا تُؤَاخِذْنَا إِنْ نَسِينَا أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَا إِصْرًا كَمَا حَمَلْتَهُ عَلَى الَّذِينَ مِنْ قَبْلِنَا',
-    turkish:
-      'Lâ yükellifullâhü nefsen illâ vüs’ahâ. Lehâ mâ kesebet ve aleyhâ mektesebet. Rabbenâ lâ tüâhıznâ in nesînâ ev ahta’nâ. Rabbenâ ve lâ tahmil aleynâ ısran kemâ hameltehû alellezîne min kablinâ.',
-    meaning: 'Bakara Suresi, 286. ayet (ilk kısım).',
-  },
-  {
-    id: 'amenerrasulu-3',
-    title: 'Amenerrasulü (3/3)',
-    repeat: 1,
-    arabic:
-      'رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِ ۖ وَاعْفُ عَنَّا وَاغْفِرْ لَنَا وَارْحَمْنَا ۚ أَنْتَ مَوْلَانَا فَانْصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ',
-    turkish:
-      'Rabbenâ ve lâ tühammilnâ mâ lâ tâkate lenâ bih. Va’fü annâ vağfir lenâ verhamnâ. Ente mevlânâ fensurnâ alel-kavmil-kâfirîn.',
-    meaning: 'Bakara Suresi, 286. ayet (son kısım).',
-  },
-];
-
-export const KUCUK_TESBIHAT: TesbihatStep[] = [
-  SALAVAT,
-  ...AYETEL_KURSI_PARTS,
-  SUBHANALLAH_33,
-  ELHAMDULILLAH_33,
-  ALLAHUEKBER_33,
-  TEHLIL_ONCE,
-  DUA_STEP,
-];
-
-const CORE_AFTER_SUNNAH: TesbihatStep[] = [
-  ...SALATEN_TUNCINA_PARTS,
-  TENZIH,
-  ...AYETEL_KURSI_PARTS,
-  SUBHANALLAH_33,
-  ELHAMDULILLAH_33,
-  ALLAHUEKBER_33,
-  TEHLIL_ONCE,
-  DUA_STEP,
-  FALEM_ENNEHU,
-  LA_ILAHE_ILLALLAH_33,
-  ...ISM_I_AZAM_PARTS,
-];
 
 export const BUYUK_TESBIHAT: Record<
   PrayerKey,
   { label: string; subtitle: string; steps: TesbihatStep[] }
 > = {
-  fajr: {
-    label: 'Sabah',
-    subtitle: 'Sabah namazı büyük tesbihatı',
-    steps: [
-      ISTIGHFAR_3,
-      ENTESSELAM,
-      TEHLIL_10,
-      ECIRNA_7,
-      ECIRNA_DEVAM,
-      ...CORE_AFTER_SUNNAH,
-      ...HUVALLAHULLEZI_PARTS,
-    ],
+  "fajr": {
+    "label": "Sabah",
+    "subtitle": "Sabah namazı tesbihatı",
+    "steps": [
+      {
+        "id": "fajr-1",
+        "title": "Estağfirullâh",
+        "repeat": 3,
+        "arabic": "أَسْتَغْفِرُ اللّٰهَ",
+        "turkish": "Estağfirullâh",
+        "meaning": "Sabah namazının farzı kılınıp selâm verildikten sonra:"
+      },
+      {
+        "id": "fajr-2",
+        "title": "Allâhumme ente’s-selâmu ve minke’s-selâm…",
+        "repeat": 1,
+        "arabic": "اَللّٰهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ❁",
+        "turkish": "Allâhumme ente’s-selâmu ve minke’s-selâm, tebârakte Yâ Ze’l-Celâli ve’l İkrâm."
+      },
+      {
+        "id": "fajr-3",
+        "title": "denir ve eller kaldırılarak Salâten Tüncînâ (Salat-ı",
+        "repeat": 1,
+        "arabic": "اَللّٰهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلىَ آلِ سَيِّدِنَا مُحَمَّدٍ، صَلَاةً تُنْجِينَا بِهَا مِنْ جَمِيعِ الْأَهْوَالِ وَالْأَفَاتِ، وَتَقْضِى لَنَا بِهَا جَمِيعَ الْحَاجَاتِ، وَتُطَهِّرُنَا بِهَا مِنْ جَمِيعِ السَّيِّئَاتِ، وَتَرْفَعُنَا بِهَا عِنْدَكَ أَعْلَى الدَّرَجَاتِ، وَتُبَلِّغُنَا بِهَا أَقْصَى الْغَايَاتِ، مِنْ جَمِيعِ الْخَيْرَاتِ فِي الْحَيَاةِ وَبَعْدَ الْمَمَاتِ، آمِينَ يَا مُجِيبَ الدَّعَوَاتِ، وَالْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِينَ❁\nاَللّٰهُمَّ إِنَّا نُقَدِّمُ إِلَيْكَ بَيْنَ يَدَىْ كُلِّ نَفَسٍ وَلَمْحَةٍ وَلَحْظَةٍ وَطَرْفَةٍ يَطْرِفُ بِهَا أَهْلُ السَّمَاوَاتِ وَأَهْلُ الْأَرَضِينَ شَهَادَةً: أَشْهَدُ أَنْ...❁\n[لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ ولَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ]\n\"لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، يُحْيِي وَيُمِيتُ، وَهُوَ حَيٌّ لَا يَمُوتُ، بِيَدِهِ الْخَيْرُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ وَإِلَيْهِ الْمَصِيرُ\"",
+        "turkish": "Allâhumme salli ‘alâ seyyidinâ Muhammedin ve ‘alâ âl-i seyyidinâ Muhammed. Salâten tuncînâ bihâ min cemî’i’l-ehvâli ve’l-‘âfât. Ve takdî lenâ bihâ cemî’a’l-hâcât. Ve tutahhirunâ bihâ min cemî’i’s-seyyiât.",
+        "meaning": "denir ve eller kaldırılarak Salâten Tüncînâ (Salat-ı Münciye) okunur:"
+      },
+      {
+        "id": "fajr-4",
+        "title": "Ve terfe’unâ bihâ ‘indeke a’le’d-derecât…",
+        "repeat": 1,
+        "arabic": "[اَللّٰهُمَّ أَجِرْنَا مِنَ النَّارِ]❁\nاَللّٰهُمَّ أَجِرْنَا مِنْ كُلِّ نَارٍ❁\nاَللّٰهُمَّ أَجِرْنَا مِنَ الْفِتْنَةِ الدِّينِيَّةِ وَالدُّنْيَوِيَّةِ❁",
+        "turkish": "Ve terfe’unâ bihâ ‘indeke a’le’d-derecât. Ve tubelliğunâ bihâ aksa’l-ğâyât, min cemî’i’l-hayrâti fi’l-hayâti ve be’de’l-memât. Âmîn Yâ Mucîbe’d-de’avât, ve’l-hamdu lillâhi Rabbi’l ‘âlemîn."
+      },
+      {
+        "id": "fajr-5",
+        "title": "Bu duâ okunduktan sonra 1 defa",
+        "repeat": 1,
+        "arabic": "اَللّٰهُمَّ أَجِرْنَا مِنْ فِتْنَةِ آخِرِ الزَّمَانِ❁",
+        "turkish": "Allâhumme innâ nukaddimu ‘ileyke beyne yedey kulli nefesin ve lemhatin ve lahzatin ve tarfetin yetrifû bihâ ehlu’s-semâvâti ve ehlu’l-eradîne şehadeten, eşhedu en...",
+        "meaning": "Bu duâ okunduktan sonra 1 defa:"
+      },
+      {
+        "id": "fajr-6",
+        "title": "Zikir (9×)",
+        "repeat": 9,
+        "arabic": "اَللّٰهُمَّ أَجِرْنَا مِنْ فِتْنَةِ الْمَسِيحِ الدَّجَّالِ وَالسُّفْيَانِ❁",
+        "turkish": "Lâ ilâhe illallâhu vahdehû lâ şerîke leh, lehu’l-mulku ve lehu’l-hamdu ve huve ‘alâ kulli şey’in Kadîr.",
+        "meaning": "Akabinde 9 defa şu cümle-i tevhid söylenir:"
+      },
+      {
+        "id": "fajr-7",
+        "title": "Onuncusunda ise;",
+        "repeat": 1,
+        "arabic": "اَللّٰهُمَّ أَجِرْنَا مِنَ الضَّلَالَاتِ وَالْبِدْعِيَّاتِ وَالْبَلِيَّاتِ❁",
+        "turkish": "Lâ ilâhe illallâhu vahdehû lâ şerîke leh, lehu’l-mulku ve lehu’l-hamdu yuhyî ve yumît, ve huve hayyun lâ yemût, biyedihi’l-hayr, ve huve ‘alâ kulli şey’in Kadîrun ve ileyhi’l masîr.",
+        "meaning": "Onuncusunda ise;"
+      },
+      {
+        "id": "fajr-8",
+        "title": "Allâhumme ecirnâ mine’n-nâr",
+        "repeat": 7,
+        "arabic": "اَللّٰهُمَّ أَجِرْنَا مِنْ شَرِّ النَّفْسِ الْأَمَّارَةِ❁",
+        "turkish": "Allâhumme ecirnâ mine’n-nâr",
+        "meaning": "denildikten sonra, eller duâ için kaldırılır (avuç içleri yere bakar şekilde) ve aşağıdaki \"Ecirnâ\" istiâzeleri okunur:"
+      },
+      {
+        "id": "fajr-9",
+        "title": "Allâhumme ecirnâ min kulli nâr",
+        "repeat": 1,
+        "arabic": "اَللّٰهُمَّ أَجِرْنَا مِنْ شُرُورِ النُّفُوسِ الْأَمَّارَاتِ الْفِرْعَوْنِيَّةِ❁\nاَللّٰهُمَّ أَجِرْنَا مِنْ شَرِّ النِّسَاءِ❁\nاَللّٰهُمَّ أَجِرْنَا مِنْ بَلَاءِ النِّسَاءِ❁\nاَللّٰهُمَّ أَجِرْنَا مِنْ فِتْنَةِ النِّسَاءِ❁",
+        "turkish": "Allâhumme ecirnâ min kulli nâr Allâhumme ecirnâ mine’l-fitneti’d-dînîyyeti ve’d-dünyeviyyeh Allâhumme ecirnâ min fitneti âhiri’z-zamân Allâhumme ecirnâ min fitneti’l-mesîhi’deccâli ve’s-sufyân"
+      },
+      {
+        "id": "fajr-10",
+        "title": "Allâhumme ecirnâ mine’d-dalâlâti ve’l-bi…",
+        "repeat": 1,
+        "arabic": "اَللّٰهُمَّ أَجِرْنَا مِنْ عَذَابِ الْقَبْرِ❁\nاَللّٰهُمَّ أَجِرْنَا مِنْ عَذَابِ يَوْمِ الْقِيَامَةِ❁\nاَللّٰهُمَّ أَجِرْنَا مِنْ عَذَابِ جَهَنَّمَ❁\nاَللّٰهُمَّ أَجِرْنَا مِنْ عَذَابِ قَهْرِكَ❁",
+        "turkish": "Allâhumme ecirnâ mine’d-dalâlâti ve’l-bid’iyyâti ve’l-beliyyât Allâhumme ecirnâ min şerri’n-nefsi’l emmârah Allâhumme ecirnâ min şurûri’n-nufûsi’l-emmârati’l-fir’avniyyeh Allâhumme ecirnâ min şerri’n-nisâ’"
+      },
+      {
+        "id": "fajr-11",
+        "title": "Allâhumme ecirnâ min belâi’n-nisâ’",
+        "repeat": 1,
+        "arabic": "اَللّٰهُمَّ أَجِرْنَا مِنْ نَارِ قَهْرِكَ❁\nاَللّٰهُمَّ أَجِرْنَا مِنْ عَذَابِ الْقَبْرِ وَالنِّيرَانِ❁\nاَللّٰهُمَّ أَجِرْنَا مِنَ الرِّيَاءِ وَالسُّمْعَةِ وَالْعُجُبِ وَالْفَخْرِ❁\nاَللّٰهُمَّ أَجِرْنَا مِنْ تَجَاوُزِ الْمُلْحِدِينَ❁",
+        "turkish": "Allâhumme ecirnâ min belâi’n-nisâ’ Allâhumme ecirnâ min fitneti’n-nisâ’ Allâhumme ecirnâ min azâbi’l-kabr Allâhumme ecirnâ min azâbi yevmi'l-kıyâmeh"
+      },
+      {
+        "id": "fajr-12",
+        "title": "Allâhumme ecirnâ min azâbi cehennem",
+        "repeat": 1,
+        "arabic": "اَللّٰهُمَّ أَجِرْنَا مِنْ شَرِّ الْمُنَافِقِينَ❁\nاَللّٰهُمَّ أَجِرْنَا مِنْ فِتْنَةِ الْفَاسِقِينَ❁\nاَللّٰهُمَّ أَجِرْنَا وَأَجِرْ أُسْتَاذَنَا وَخُوجَا أَفَنْدِي وَوَالِدِينَا وَرُفَقَائَنَا وَأَجْدَادَنَا وَجَدَّاتِنَا وَأَعْمَامَنَا وَعَمَّاتِنَا وَأَخْوَالَنَا وَخَالَاتِنَا وَإِخْوَانَنَا وَأَخَوَاتِنَا وَأَقْرِبَائَنَا وَأَصْدِقَائَنَا وَصَدَائِقَنَا وَأَحْبَابَنَا وَأَحِبَّائَنَا الْمُؤْمِنِينَ وَالْمُؤْمِنَاتِ وَالْمُسْلِمِينَ وَالْمُسْلِمَاتِ فِي خِدْمَتِنَا فِي كُلِّ أَنْحَاءِ الْعَالَمِ وَفِي كُلِّ نَوَاحِي الْحَيَاةِ وَجَمِيعَ طُلَّابِ النُّورِ مِنَ النَّارِ، وَمِنْ كُلِّ نَارٍ؛\nبِعَفْوِكَ يَا مُجِيرُ، بِفَضْلِكَ يَا غَفَّارُ، بِرَحْمَتِكَ يَا أَرْحَمَ الرَّاحِمِينَ❁[اَللّٰهُمَّ أَدْخِلْنَا الْجَنَّةَ مَعَ الْأَبْرَارِ]، بِشَفَاعَةِ نَبِيِّكَ الْمُخْتَارِ، وَآلِهِ الْأَطْهَارِ، وَأَصْحَابِهِ الْأَخْيَارِ، وَسَلِّمْ مَا دَامَ اللَّيْلُ وَالنَّهَارُ، آمِينَ، وَالْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِينَ❁",
+        "turkish": "Allâhumme ecirnâ min azâbi cehennem Allâhumme ecirnâ min azâbi kahrik Allâhumme ecirnâ min nâri kahrik Allâhumme ecirnâ min azâbi’l-kabri ve’n-nîrân"
+      },
+      {
+        "id": "fajr-13",
+        "title": "Allâhumme ecirnâ mine’r-riyâ’i ve’s-sum’…",
+        "repeat": 1,
+        "arabic": "سُبْحَانَ اللّٰهِ وَالْحَمْدُ ِلِلّٰهِ وَلَا إِلٰهَ إِلَّا اللّٰهُ وَاللّٰهُ أَكْبَرُ، وَلَاحَوْلَ وَلَا قُوَّةَ إِلَّا بِاللّٰهِ الْعَلِيِّ الْعَظِيمِ❁\nبِسْـــــمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيـمِ\n﴿اَللّٰهُ لَا إِلَهَ إِلَّا هُوَ الْحَيُّ القَيُّومُ، لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ، لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ، مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ، يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ، وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَآءَ، وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ، وَلَا يَؤُدُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ﴾❁\nسُبْحَانَ اللّٰهِ بُكْرَةً وَأَصِيلًا ﴿سُبْحَانَ اللّٰهِ﴾",
+        "turkish": "Allâhumme ecirnâ mine’r-riyâ’i ve’s-sum’ati ve’l-ucubi ve’l-fahr Allâhumme ecirnâ min tecâvuzi’l-mulhidîn Allâhumme ecirnâ min şerri’l-munafikîn Allâhumme ecirnâ min fitneti’l-fasikîn."
+      },
+      {
+        "id": "fajr-14",
+        "title": "Allahumme ecirnâ ve ecir Üstâzenâ ve Hoc…",
+        "repeat": 1,
+        "arabic": "اَلْحَمْدُ لِلّٰهِ حَمْدًا كَثِيرًا ﴿اَلْحَمْدُ لِلّٰهِ﴾",
+        "turkish": "Allahumme ecirnâ ve ecir Üstâzenâ ve Hocaefendi ve vâlidînâ ve rufekâenâ ve ecdâdenâ ve ceddâtinâ ve e’mâmenâ ve ‘ammâtina ve ahvâlenâ ve hâlâtinâ ve ihvânenâ ve ahavâtinâ ve ekribâenâ ve esdikâenâ ve sadâikanâ ve ahbâbenâ ve ehibbâena’l-mu’minîne ve’l-mu’minât ve’l-muslimîne ve’l-muslimât fî hidmetinâ fî kulli enhâi’l-‘âlem ve fî kulli nevâhi’l-hayât(h) ve cemî’a tullâbi’n-nûri mine’n-nâr ve min kulli nâr."
+      },
+      {
+        "id": "fajr-15",
+        "title": "Avuç içleri yukarı çevirilerek istiâzeye devam edili",
+        "repeat": 1,
+        "arabic": "اللّٰهُ أَكْبَرُ كَبِيرًا ﴿اللّٰهُ أَكْبَرُ﴾",
+        "turkish": "Bi ‘afvike Yâ Mucîr, bi fadlike Yâ Ğaffâr, bi rahmetike Yâ Erhame’r-Râhimîn.",
+        "meaning": "Avuç içleri yukarı çevirilerek istiâzeye devam edilir:"
+      },
+      {
+        "id": "fajr-16",
+        "title": "Zikir (3×)",
+        "repeat": 3,
+        "arabic": "لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، يُحْيِي وَيُمِيتُ، وَهُوَ حَيٌّ لَا يَمُوتُ، بِيَدِهِ الْخَيْرُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ وَإِلَيْهِ الْمَصِيرُ❁",
+        "turkish": "Allâhumme edhilne’l-cennete me’a’l-ebrâr, bi şefâ’ati nebiyyike’l-muhtâr, ve âlihi’l-ethâr, ve eshâbihi’l-ehyâr, ve sellim mâ dâme’l-leylu ve’n-nehâr, Âmîn, ve’l-hamdu lillâhi Rabbi’l-‘âlemîn."
+      },
+      {
+        "id": "fajr-17",
+        "title": "Daha sonra tesbihâta devam edilir",
+        "repeat": 1,
+        "arabic": "[لَا إِلٰهَ إِلَّا اللّٰهُ اَلْمَلِكُ الْحَقُّ الْمُبِينُ، مُحَمَّدٌ رَسُولُ اللّٰهِ صَادِقُ الْوَعْدِ الْأَمِينُ]",
+        "turkish": "Subhanellâhi ve’l-hamdu lillâhi ve lâ ilâhe illallâhu ve’llâhu ekber, ve lâ havle ve lâ kuvvete illâ billâhi’l-‘aliyyi’l-‘azîm.",
+        "meaning": "Daha sonra tesbihâta devam edilir:"
+      },
+      {
+        "id": "fajr-18",
+        "title": "Bu duâdan sonra \"Âyetü'l Kürsî\" okunur",
+        "repeat": 1,
+        "arabic": "بِسْـــــمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيـمِ❁ ﴿إِنَّ اللّٰهَ وَمَلٓئِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ يَا أَيُّهَا الَّذِينَ أٰمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا﴾❁ لَبَّيْكَ، [اَللّٰهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ، بِعَدَدِ كُلِّ دَاءٍ وَدَوَاءٍ وَبَارِكْ وَسَلِّمْ عَلَيْهِ وَعَلَيْهِمْ كَثِيرًا] كَثِيرًا❁ صَلِّ وَسَلِّمْ يَا رَبِّ عَلَى حَبِيبِكَ مُحَمَّدٍ وَعَلَى جَمِيعِ الْأَنْبِيَاءِ وَالْمُرْسَلِينَ❁ وَعَلَى آلِ كُلٍّ وَصَحْبِ كُلٍّ أَجْمَعِينَ، آمِينَ، وَالْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِينَ❁",
+        "turkish": "Bismillâhirrahmânirrahîm.",
+        "meaning": "Bu duâdan sonra \"Âyetü'l Kürsî\" okunur:"
+      },
+      {
+        "id": "fajr-19",
+        "title": "Allâhu lâ ilâhe illâ huve’l-Hayyu’l-Kayy…",
+        "repeat": 1,
+        "arabic": "أَلْفُ أَلْفِ صَلَاةٍ وَأَلْفُ أَلْفِ سَلَامٍ عَلَيْكَ يَا رَسُولَ اللّٰهِ❁",
+        "turkish": "Allâhu lâ ilâhe illâ huve’l-Hayyu’l-Kayyûm, lâ te’huzuhû sinetun ve lâ nevm, lehû mâ fi’s-semâvâti ve mâ fi’l-ard, men ze’llezî yeşfe’u ‘indehû illâ bi iznih, ye’lemu mâ beyne eydîhim ve mâ halfehum, ve lâ yuhîtûne bi şey’in min ‘ilmihî illâ bimâ şâ’, vesi’a kursiyyuhu’s-semâvâti ve’l-ard, ve lâ ye’ûduhû hifzuhumâ ve huve’l-‘Aliyyu’l-‘Azîm."
+      },
+      {
+        "id": "fajr-20",
+        "title": "Daha sonra",
+        "repeat": 1,
+        "arabic": "أَلْفُ أَلْفِ صَلَاةٍ وَأَلْفُ أَلْفِ سَلَامٍ عَلَيْكَ يَا حَبِيبَ اللّٰهِ❁\nأَلْفُ أَلْفِ صَلَاةٍ وَأَلْفُ أَلْفِ سَلَامٍ عَلَيْكَ يَا أَمِينَ وَحْيِ اللّٰهِ❁\nاَللّٰهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِهِ وَأَصْحَابِهِ، بِعَدَدِ أَوْرَاقِ الْأَشْجَارِ، وَأَمْوَاجِ الْبِحَارِ، وَقَطَرَاتِ الْأَمْطَارِ❁ وَاغْفِرْ لَنَا وَارْحَمْنَا وَالْطُفْ بِنَا يَا إِلٰهَنَا بِكُلِّ صَلَاةٍ مِنْهَا شَهَادَةً: أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللّٰهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللّٰهِ صَلَّى اللّٰهُ تَعَالَى عَلَيْهِ وَسَلَّمْ❁",
+        "turkish": "Subhânellâhi bukraten ve esîlâ (Sübhânallah 33 defa) Elhamdulillâhi hamden kesîrâ (Elhamdulillah 33 defa) Allâhu Ekberu kebîrâ (Allâhu Ekber 33 defa)",
+        "meaning": "Daha sonra:"
+      },
+      {
+        "id": "fajr-21",
+        "title": "denilir ve şu duâ okunur",
+        "repeat": 1,
+        "arabic": "بِسْـــــمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيـمِ",
+        "turkish": "Lâ ilâhe illallâhu vahdehû lâ şerîke leh, lehu’l-mulku ve lehu’l-hamdu ve huve ‘alâ kulli şey’in kadîr ve ileyhi’l-masîr.",
+        "meaning": "denilir ve şu duâ okunur:"
+      },
+      {
+        "id": "fajr-22",
+        "title": "Otuzüçüncüsünde \"Muhammedu’r-Rasûlullahi sallâllâhu ",
+        "repeat": 1,
+        "arabic": "سُبْحَانَك يَا اللّٰهُ تَعَالَيْتَ يَا رَحْمٰنُ",
+        "turkish": "Bismillâhirrahmânirrahîm. İnne’llâhe ve melâiketehû yusallûne ‘ale’n-nebiyy, yâ eyyuhe’llezîne âmenû sallû aleyhi ve sellimû teslîmâ, lebbeyk.",
+        "meaning": "Otuzüçüncüsünde \"Muhammedu’r-Rasûlullahi sallâllâhu te’âlâ aleyhi ve sellem\" ilave edildikten sonra 10 defa: [Lâ ilâhe illallâhu’l-Meliku’l-Hakku’l-Mubîn, Muhammedu’r-Rasûlullahi Sâdiku’l-va’di’l-emîn. (10 defa) ] \"denilir ve tesbihata devam edilir.\""
+      },
+      {
+        "id": "fajr-23",
+        "title": "Zikir (3×)",
+        "repeat": 3,
+        "arabic": "أَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁",
+        "turkish": "[Allâhumme salli ‘alâ seyyidinâ Muhammedin ve ‘alâ âl-i seyyidinâ Muhammed, bi ‘adedi kulli dâin ve devâin ve bârik ve sellim ‘aleyhi ve ‘aleyhim kesîrân] kesîrâ."
+      },
+      {
+        "id": "fajr-24",
+        "title": "Salli ve sellim Yâ Rabbi ‘alâ habîbike M…",
+        "repeat": 1,
+        "arabic": "سُبْحَانَكَ يَا رَحِيمُ تَعَالَيْتَ يَا كَرِيمُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁",
+        "turkish": "Salli ve sellim Yâ Rabbi ‘alâ habîbike Muhammedin ve ‘alâ cemî’i’l-enbiyâi ve’l-murselîn, ve ‘alâ âl’-i kullin ve sahbi kullin ecme’în, âmîn ve’l-hamdu li’llâhi Rabbi’l-‘alemîn. Elfu elfi salâtin ve elfu elfi selâmin ‘aleyke Yâ Râsulallâh"
+      },
+      {
+        "id": "fajr-25",
+        "title": "Elfu elfi salâtin ve elfu elfi selâmin ‘…",
+        "repeat": 1,
+        "arabic": "سُبْحَانَكَ يَا حَمِيدُ تَعَالَيْتَ يَا حَكِيمُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁",
+        "turkish": "Elfu elfi salâtin ve elfu elfi selâmin ‘aleyke Yâ Habîballâh Elfu elfi salâtin ve elfu elfi selâmin ‘aleyke Yâ Emîne vahyillâh."
+      },
+      {
+        "id": "fajr-26",
+        "title": "Allâhumme salli ve sellim ve bârik ‘alâ …",
+        "repeat": 1,
+        "arabic": "سُبْحَانَكَ يَا مَجِيدُ تَعَالَيْتَ يَا مَلِكُ",
+        "turkish": "Allâhumme salli ve sellim ve bârik ‘alâ seyyidinâ Muhammedin ve ‘alâ ‘âlihî ve ashâbih, bi ‘adedi evrâki’l-eşcâr, ve emvâci’l-bihâr, ve katerâti’l-emtâr. Vağfir lenâ ve’rhamnâ ve’ltuf binâ Yâ İlâhenâ bi kulli salâtin minhâ şehadeh, eşhedu en lâ ilâhe illa’llâh, ve eşhedu enne Muhammede’r-Rasûlullahi sallallâhu te’âlâ ‘aleyhi ve sellem:"
+      },
+      {
+        "id": "fajr-27",
+        "title": "Tercümân-ı İsm-i A'zam Duâsı",
+        "repeat": 1,
+        "arabic": "أَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁\nسُبْحَانَكَ يَا قُدُّوسُ تَعَالَيْتَ يَا سَلَامُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁\nسُبْحَانَكَ يَا مُؤْمِنُ تَعَالَيْتَ يَا مُهَيْمِنُ",
+        "turkish": "Bismillâhirrahmânirrahîm Subhâneke Yâ Allah te'âleyte Yâ Rahmân ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Rahîm te'âleyte Yâ Kerîm ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Hamîd te'âleyte Yâ Hakîm ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân",
+        "meaning": "Tercümân-ı İsm-i A'zam Duâsı:"
+      },
+      {
+        "id": "fajr-28",
+        "title": "Subhâneke Yâ Mecîd te'âleyte Yâ Melik ec…",
+        "repeat": 1,
+        "arabic": "أَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁\nسُبْحَانَكَ يَا عَزِيزُ تَعَالَيْتَ يَا جَبَّارُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁",
+        "turkish": "Subhâneke Yâ Mecîd te'âleyte Yâ Melik ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Kuddûs te'âleyte Yâ Selâm ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Mu'min te'âleyte Yâ Muheymin ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân"
+      },
+      {
+        "id": "fajr-29",
+        "title": "Subhâneke Yâ Azîz te'âleyte Yâ Cebbâr ec…",
+        "repeat": 1,
+        "arabic": "سُبْحَانَكَ يَا مُتَكَبِّرُ تَعَالَيْتَ يَا خَالِقُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁\nسُبْحَانَكَ يَا أَوَّلُ تَعَالَيْتَ يَا آخِرُ",
+        "turkish": "Subhâneke Yâ Azîz te'âleyte Yâ Cebbâr ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Mutekebbir te'âleyte Yâ Hâlik ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Evvel te'âleyte Yâ Âhir ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân"
+      },
+      {
+        "id": "fajr-30",
+        "title": "Subhâneke Yâ Zâhir te'âleyte Yâ Bâtın ec…",
+        "repeat": 1,
+        "arabic": "أَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁\nسُبْحَانَكَ يَا ظَاهِرُ تَعَالَيْتَ يَا بَاطِنُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁",
+        "turkish": "Subhâneke Yâ Zâhir te'âleyte Yâ Bâtın ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Bâri' te'âleyte Yâ Musavvir ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Tevvâb te'âleyte Yâ Vehhâb ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân"
+      },
+      {
+        "id": "fajr-31",
+        "title": "Subhâneke Yâ Bâis te'âleyte Yâ Vâris eci…",
+        "repeat": 1,
+        "arabic": "سُبْحَانَكَ يَا بَارِئُ تَعَالَيْتَ يَا مُصَوِّرُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁\nسُبْحَانَكَ يَا تَوَّابُ تَعَالَيْتَ يَا وَهَّابُ",
+        "turkish": "Subhâneke Yâ Bâis te'âleyte Yâ Vâris ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Kadîm te'âleyte Yâ Mukîm ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Ferd te'âleyte Yâ Vitr ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân"
+      },
+      {
+        "id": "fajr-32",
+        "title": "Subhâneke Yâ Nûr te'âleyte Yâ Settâr eci…",
+        "repeat": 1,
+        "arabic": "أَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁\nسُبْحَانَكَ يَا بَاعِثُ تَعَالَيْتَ يَا وَارِثُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁",
+        "turkish": "Subhâneke Yâ Nûr te'âleyte Yâ Settâr ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Celîl te'âleyte Yâ Cemîl ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Kâhir te'âleyte Yâ Kâdir ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân"
+      },
+      {
+        "id": "fajr-33",
+        "title": "Subhâneke Yâ Melik te'âleyte Yâ Muktedir…",
+        "repeat": 1,
+        "arabic": "سُبْحَانَكَ يَا قَدِيمُ تَعَالَيْتَ يَا مُقِيمُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁\nسُبْحَانَكَ يَا فَرْدُ تَعَالَيْتَ يَا وِتْرُ",
+        "turkish": "Subhâneke Yâ Melik te'âleyte Yâ Muktedir ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ 'Alîm te'âleyte Yâ 'Allâm ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ 'Azîm te'âleyte Yâ Ğafûr ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân"
+      },
+      {
+        "id": "fajr-34",
+        "title": "Subhâneke Yâ Halîm te'âleyte Yâ Vedûd ec…",
+        "repeat": 1,
+        "arabic": "أَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁\nسُبْحَانَكَ يَا نُورُ تَعَالَيْتَ يَا سَتَّارُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁",
+        "turkish": "Subhâneke Yâ Halîm te'âleyte Yâ Vedûd ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Şehîd te'âleyte Yâ Şâhid ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Kebîr te'âleyte Yâ Mute'âl ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân"
+      },
+      {
+        "id": "fajr-35",
+        "title": "Subhâneke Yâ Nûr te'âleyte Yâ Latîf ecir…",
+        "repeat": 1,
+        "arabic": "سُبْحَانَكَ يَا جَلِيلُ تَعَالَيْتَ يَا جَمِيلُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁\nسُبْحَانَكَ يَا قَاهِرُ تَعَالَيْتَ يَا قَادِرُ",
+        "turkish": "Subhâneke Yâ Nûr te'âleyte Yâ Latîf ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Semî' te'âleyte Yâ Kefîl ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Karîb te'âleyte Yâ Basîr ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân"
+      },
+      {
+        "id": "fajr-36",
+        "title": "Subhâneke Yâ Hakk te'âleyte Yâ Mubîn eci…",
+        "repeat": 1,
+        "arabic": "أَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁\nسُبْحَانَكَ يَا مَلِيكُ تَعَالَيْتَ يَا مُقْتَدِرُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁",
+        "turkish": "Subhâneke Yâ Hakk te'âleyte Yâ Mubîn ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Raûf te'âleyte Yâ Rahîm ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Tâhir te'âleyte Yâ Mutahhir ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân"
+      },
+      {
+        "id": "fajr-37",
+        "title": "Subhâneke Yâ Mucemmil te'âleyte Yâ Mufad…",
+        "repeat": 1,
+        "arabic": "سُبْحَانَكَ يَا عَلِيمُ تَعَالَيْتَ يَا عَلَّامُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁\nسُبْحَانَكَ يَا عَظِيمُ تَعَالَيْتَ يَا غَفُورُ",
+        "turkish": "Subhâneke Yâ Mucemmil te'âleyte Yâ Mufaddil ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Muzhir te'âleyte Yâ Mun'im ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Deyyân te'âleyte Yâ Sultân ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân"
+      },
+      {
+        "id": "fajr-38",
+        "title": "Subhâneke Yâ Hannân te'âleyte Yâ Mennân …",
+        "repeat": 1,
+        "arabic": "أَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁\nسُبْحَانَكَ يَا حَلِيمُ تَعَالَيْتَ يَا وَدُودُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁",
+        "turkish": "Subhâneke Yâ Hannân te'âleyte Yâ Mennân ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Ehad te'âleyte Yâ Samed ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Hayy te'âleyte Yâ Kayyûm ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân"
+      },
+      {
+        "id": "fajr-39",
+        "title": "Subhâneke Yâ Adl te'âleyte Yâ Hakem ecir…",
+        "repeat": 1,
+        "arabic": "سُبْحَانَكَ يَا شَهِيدُ تَعَالَيْتَ يَا شَاهِدُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁",
+        "turkish": "Subhâneke Yâ Adl te'âleyte Yâ Hakem ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Ferd te'âleyte Yâ Kuddûs ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân"
+      },
+      {
+        "id": "fajr-40",
+        "title": "Sonra eller yukarı kaldırılır ve şöyle duâ edilir",
+        "repeat": 1,
+        "arabic": "سُبْحَانَكَ يَا كَبِيرُ تَعَالَيْتَ يَا مُتَعَالِ",
+        "turkish": "Âmîn. Subhâneke âhiyyen şerâhiyyen te’aleyte lâ ilâhe illâ ente ecirnâ ve ecir Üstâzenâ ve Hocaefendi ve vâlidînâ ve rufekâenâ ve ecdâdenâ ve ceddâtinâ ve e’mâmenâ ve ‘ammâtinâ ve ehvâlenâ ve hâlâtinâ ve ihvânenâ ve ehavâtinâ ve ekribâena ve esdikâenâ ve sadâikanâ ve ehbâbenâ ve ehibbâenâ’l mu’minîne ve’l-mu’minâti ve’l-muslimîne ve’l-muslimâti fî hidmetinâ fî kulli enhâi’l-‘âlem ve fî kulli nevâhi’l-hayâti ve cemî’a tullâbi’n-nûri mine’n-nâr.",
+        "meaning": "Sonra eller yukarı kaldırılır ve şöyle duâ edilir:"
+      },
+      {
+        "id": "fajr-41",
+        "title": "Burada avuç içleri aşağı çevirilerek duâya devam edi",
+        "repeat": 1,
+        "arabic": "أَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁",
+        "turkish": "Ve min kulli nâr, vehfeznâ min şerri’n-nefsi ve’ş-şeytân, ve min şerri’l-cinni ve’l-insân, ve min şerri’l-bid’ati ve’d-dalâlâti ve’l-ilhâdi ve’t-tuğyân.",
+        "meaning": "Burada avuç içleri aşağı çevirilerek duâya devam edilir:"
+      },
+      {
+        "id": "fajr-42",
+        "title": "denildikten sonra avuç içleri tekrar yukarı çevirile",
+        "repeat": 1,
+        "arabic": "سُبْحَانَكَ يَا نُورُ تَعَالَيْتَ يَا لَطِيفُ",
+        "turkish": "Bi afvike Yâ Mucîr, bi fadlike Yâ Ğaffâr, birahmetike Yâ Erhame’r-râhimîn. Allâhumme edhilne’l-cennete me’a’l-ebrâr bi şefâ’ati nebiyyike’l-muhtâr, ve âlihi’l-ethâr, ve eshâbihi’l-ahyâr, ve sellim mâ dâme’l-leylu ve’n-nehâr, Âmîn, ve’l-hamdu lillâhi Rabbi’l-‘âlemîn.",
+        "meaning": "denildikten sonra avuç içleri tekrar yukarı çevirilerek duâya devam edilir:"
+      },
+      {
+        "id": "fajr-43",
+        "title": "Zikir (3×)",
+        "repeat": 3,
+        "arabic": "أَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁",
+        "turkish": "E’ûzu bi’llahi’s-semî’i’l-‘alîmi mine’ş-şeytânirracîm",
+        "meaning": "Bundan sonra Haşr sûresinin son âyetleri okunur:"
+      },
+      {
+        "id": "fajr-44",
+        "title": "Bismillâhirrahmânirrahîm",
+        "repeat": 1,
+        "arabic": "سُبْحَانَكَ يَا سَمِيعُ تَعَالَيْتَ يَا كَفِيلُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁\nسُبْحَانَكَ يَا قَرِيبُ تَعَالَيْتَ يَا بَصِيرُ",
+        "turkish": "Bismillâhirrahmânirrahîm Huve’llâhullezî lâ ilâhe illâhû, ‘Âlimu’l-ğaybi ve’ş-şehâdeti Huve’r-Rahmânu’r-Rahîm. Huve’llâhullezî lâ ilâhe illâhû, el-Meliku’l-Kuddûsu’s-Selâmu’l-Mu’minu’l-Muheyminu’l-‘Azîzu’l-Cebbâru’l-Mutekebbir, Subhâne’llâhi ammâ yuşrikûn."
+      },
+      {
+        "id": "fajr-45",
+        "title": "Huve’llâhu’l-Hâliku’l-Bâriu’l-Musavviru …",
+        "repeat": 1,
+        "arabic": "أَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁\nسُبْحَانَكَ يَا حَقُّ تَعَالَيْتَ يَا مُبِينُ",
+        "turkish": "Huve’llâhu’l-Hâliku’l-Bâriu’l-Musavviru lehu’l-esmâul husnâ, yusebbihu lehû mâ fi’s-semâvâti ve’l-ard, ve huve’l-‘Azîzu’l-Hakîm. Sadekallahu’l-‘Azîm."
+      }
+    ]
   },
-  dhuhr: {
-    label: 'Öğle',
-    subtitle: 'Öğle namazı büyük tesbihatı',
-    steps: [ISTIGHFAR_3, ENTESSELAM, ...CORE_AFTER_SUNNAH, ...FETIH_29_PARTS],
+  "dhuhr": {
+    "label": "Öğle",
+    "subtitle": "Öğle namazı tesbihatı",
+    "steps": [
+      {
+        "id": "dhuhr-1",
+        "title": "Estağfirullâh",
+        "repeat": 3,
+        "arabic": "أَسْتَغْفِرُ اللّٰهَ",
+        "turkish": "Estağfirullâh",
+        "meaning": "Öğle namazının farzı kılınıp selâm verildikten sonra:"
+      },
+      {
+        "id": "dhuhr-2",
+        "title": "Allâhumme ente’s-selâmu ve minke’s-selâm…",
+        "repeat": 1,
+        "arabic": "اَللّٰهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ❁",
+        "turkish": "Allâhumme ente’s-selâmu ve minke’s-selâm, tebârakte Yâ Ze’l-Celâli ve’l İkrâm."
+      },
+      {
+        "id": "dhuhr-3",
+        "title": "denir ve eller kaldırılarak \"Salâten Tüncînâ\" (Salat",
+        "repeat": 1,
+        "arabic": "اَللّٰهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلىَ آلِ سَيِّدِنَا مُحَمَّدٍ، صَلَاةً تُنْجِينَا بِهَا مِنْ جَمِيعِ الْأَهْوَالِ وَالْأَفَاتِ، وَتَقْضِى لَنَا بِهَا جَمِيعَ الْحَاجَاتِ، وَتُطَهِّرُنَا بِهَا مِنْ جَمِيعِ السَّيِّئَاتِ، وَتَرْفَعُنَا بِهَا عِنْدَكَ أَعْلَى الدَّرَجَاتِ، وَتُبَلِّغُنَا بِهَا أَقْصَى الْغَايَاتِ، مِنْ جَمِيعِ الْخَيْرَاتِ فِي الْحَيَاةِ وَبَعْدَ الْمَمَاتِ، آمِينَ يَا مُجِيبَ الدَّعَوَاتِ، وَالْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِينَ❁\nسُبْحَانَ اللّٰهِ وَالْحَمْدُ لِلّٰهِ وَلَا إِلٰهَ إِلَّا اللّٰهُ وَاللّٰهُ أَكْبَرُ، وَلَاحَوْلَ وَلَا قُوَّةَ إِلَّا بِاللّٰهِ الْعَلِيِّ الْعَظِيمِ❁\nبِسْـــــمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيـمِ\n﴿اَللّٰهُ لَا إِلَهَ إِلَّا هُوَ الْحَيُّ القَيُّومُ، لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ، لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ، مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ، يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ، وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَآءَ، وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ، وَلَا يَؤُدُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ﴾❁",
+        "turkish": "Allâhumme salli ‘alâ seyyidinâ Muhammedin ve ‘alâ âl-i seyyidinâ Muhammed. Salâten tuncînâ bihâ min cemî’i’l-ehvâli ve’l-‘âfât. Ve takdî lenâ bihâ cemî’a’l-hâcât. Ve tutahhirunâ bihâ min cemî’i’s-seyyiât.",
+        "meaning": "denir ve eller kaldırılarak \"Salâten Tüncînâ\" (Salat-ı Münciye) okunur:"
+      },
+      {
+        "id": "dhuhr-4",
+        "title": "Ve terfe’unâ bihâ ‘indeke a’le’d-derecât…",
+        "repeat": 1,
+        "arabic": "سُبْحَانَ اللّٰهِ بُكْرَةً وَأَصِيلًا ﴿سُبْحَانَ اللّٰهِ﴾\nاَلْحَمْدُ لِلّٰهِ حَمْدًا كَثِيرًا ﴿اَلْحَمْدُ لِلّٰهِ﴾\nاللّٰهُ أَكْبَرُ كَبِيرًا ﴿اللّٰهُ أَكْبَرُ﴾",
+        "turkish": "Ve terfe’unâ bihâ ‘indeke a’le’d-derecât. Ve tubelliğunâ bihâ aksa’l-ğâyât, min cemî’i’l-hayrâti fi’l-hayâti ve be’de’l-memât. Âmîn Yâ Mucîbe’d-de’avât, ve’l-hamdu lillâhi Rabbi’l ‘âlemîn."
+      },
+      {
+        "id": "dhuhr-5",
+        "title": "Son sünnetten sonra şu duâ okunur",
+        "repeat": 1,
+        "arabic": "لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، يُحْيِي وَيُمِيتُ، وَهُوَ حَيٌّ لَا يَمُوتُ، بِيَدِهِ الْخَيْرُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ وَإِلَيْهِ الْمَصِيرُ❁",
+        "turkish": "Subhanellâhi ve’l-hamdu lillâhi ve lâ ilâhe illallâhu ve’llâhu ekber, ve lâ havle ve lâ kuvvete illâ billâhi’l-‘aliyyi’l-‘azîm.",
+        "meaning": "Son sünnetten sonra şu duâ okunur:"
+      },
+      {
+        "id": "dhuhr-6",
+        "title": "Bu duâdan sonra \"Âyetü'l Kürsî\" okunur",
+        "repeat": 1,
+        "arabic": "بِسْـــــمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيـمِ❁ ﴿إِنَّ اللّٰهَ وَمَلٓئِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ يَا أَيُّهَا الَّذِينَ أٰمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا﴾❁ لَبَّيْكَ، [اَللّٰهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ، بِعَدَدِ كُلِّ دَاءٍ وَدَوَاءٍ وَبَارِكْ وَسَلِّمْ عَلَيْهِ وَعَلَيْهِمْ كَثِيرًا] كَثِيرًا❁ صَلِّ وَسَلِّمْ يَا رَبِّ عَلَى حَبِيبِكَ مُحَمَّدٍ وَعَلَى جَمِيعِ الْأَنْبِيَاءِ وَالْمُرْسَلِينَ❁ وَعَلَى آلِ كُلٍّ وَصَحْبِ كُلٍّ أَجْمَعِينَ، آمِينَ، وَالْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِينَ❁",
+        "turkish": "Bismillâhirrahmânirrahîm.",
+        "meaning": "Bu duâdan sonra \"Âyetü'l Kürsî\" okunur:"
+      },
+      {
+        "id": "dhuhr-7",
+        "title": "Allâhu lâ ilâhe illâ huve’l-Hayyu’l-Kayy…",
+        "repeat": 1,
+        "arabic": "أَلْفُ أَلْفِ صَلَاةٍ وَأَلْفُ أَلْفِ سَلَامٍ عَلَيْكَ يَا رَسُولَ اللّٰهِ❁",
+        "turkish": "Allâhu lâ ilâhe illâ huve’l-Hayyu’l-Kayyûm, lâ te’huzuhû sinetun ve lâ nevm, lehû mâ fi’s-semâvâti ve mâ fi’l-ard, men ze’llezî yeşfe’u ‘indehû illâ bi iznih, ye’lemu mâ beyne eydîhim ve mâ halfehum, ve lâ yuhîtûne bi şey’in min ‘ilmihî illâ bimâ şâ’, vesi’a kursiyyuhu’s-semâvâti ve’l-ard, ve lâ ye’ûduhû hifzuhumâ ve huve’l-‘Aliyyu’l-‘Azîm."
+      },
+      {
+        "id": "dhuhr-8",
+        "title": "Daha sonra",
+        "repeat": 1,
+        "arabic": "أَلْفُ أَلْفِ صَلَاةٍ وَأَلْفُ أَلْفِ سَلَامٍ عَلَيْكَ يَا حَبِيبَ اللّٰهِ❁\nأَلْفُ أَلْفِ صَلَاةٍ وَأَلْفُ أَلْفِ سَلَامٍ عَلَيْكَ يَا أَمِينَ وَحْيِ اللّٰهِ❁\nاَللّٰهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِهِ وَأَصْحَابِهِ، بِعَدَدِ أَوْرَاقِ الْأَشْجَارِ، وَأَمْوَاجِ الْبِحَارِ، وَقَطَرَاتِ الْأَمْطَارِ❁ وَاغْفِرْ لَنَا وَارْحَمْنَا وَالْطُفْ بِنَا يَا إِلٰهَنَا بِكُلِّ صَلَاةٍ مِنْهَا شَهَادَةً: أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللّٰهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللّٰهِ صَلَّى اللّٰهُ تَعَالَى عَلَيْهِ وَسَلَّمْ❁",
+        "turkish": "Subhânellâhi bukraten ve esîlâ (Sübhânallah 33 defa) Elhamdulillâhi hamden kesîrâ (Elhamdulillah 33 defa) Allâhu Ekberu kebîrâ (Allâhu Ekber 33 defa)",
+        "meaning": "Daha sonra:"
+      },
+      {
+        "id": "dhuhr-9",
+        "title": "denilir ve şu duâ okunur",
+        "repeat": 1,
+        "arabic": "بِسْـــــمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيـمِ",
+        "turkish": "Lâ ilâhe illallâhu vahdehû lâ şerîke leh, lehu’l-mulku ve lehu’l-hamdu ve huve ‘alâ kulli şey’in kadîr ve ileyhi’l-masîr.",
+        "meaning": "denilir ve şu duâ okunur:"
+      },
+      {
+        "id": "dhuhr-10",
+        "title": "Otuzüçüncüsünde \"Muhammedu’r-Rasûlullahi sallâllâhu ",
+        "repeat": 1,
+        "arabic": "يَا جَمِيلُ يَا اَللّٰهُ❁ يَا قَرِيبُ يَا اَللّٰهُ❁",
+        "turkish": "Bismillâhirrahmânirrahîm. İnne’llâhe ve melâiketehû yusallûne ‘ale’n-nebiyy, yâ eyyuhe’llezîne âmenû sallû aleyhi ve sellimû teslîmâ, lebbeyk.",
+        "meaning": "Otuzüçüncüsünde \"Muhammedu’r-Rasûlullahi sallâllâhu te’âlâ aleyhi ve sellem\" ilave edildikten sonra aşağıdaki duâlar okunur:"
+      },
+      {
+        "id": "dhuhr-11",
+        "title": "Zikir (3×)",
+        "repeat": 3,
+        "arabic": "يَا مُجِيبُ يَا اَللّٰهُ❁ يَا حَبِيبُ يَا اَللّٰهُ❁",
+        "turkish": "[Allâhumme salli ‘alâ seyyidinâ Muhammedin ve ‘alâ âl-i seyyidinâ Muhammed, bi ‘adedi kulli dâin ve devâin ve bârik ve sellim ‘aleyhi ve ‘aleyhim kesîrân] kesîrâ."
+      },
+      {
+        "id": "dhuhr-12",
+        "title": "Salli ve sellim Yâ Rabbi ‘alâ habîbike M…",
+        "repeat": 1,
+        "arabic": "يَا رَؤُوفُ يَا اَللّٰهُ❁ يَا عَطُوفُ يَا اَللّٰهُ❁\nيَا مَعْروُفُ يَا اَللّٰهُ❁ يَا لَطِيفُ يَا اَللّٰهُ❁",
+        "turkish": "Salli ve sellim Yâ Rabbi ‘alâ habîbike Muhammedin ve ‘alâ cemî’i’l-enbiyâi ve’l-murselîn, ve ‘alâ âl’-i kullin ve sahbi kullin ecme’în, âmîn ve’l-hamdu li’llâhi Rabbi’l-‘alemîn. Elfu elfi salâtin ve elfu elfi selâmin ‘aleyke Yâ Râsulâllâh"
+      },
+      {
+        "id": "dhuhr-13",
+        "title": "Elfu elfi salâtin ve elfu elfi selâmin ‘…",
+        "repeat": 1,
+        "arabic": "يَا عَظِيمُ يَا اَللّٰهُ❁ يَا حَنَّانُ يَا اَللّٰهُ❁\nيَا مَنَّانُ يَا اَللّٰهُ❁ يَا دَيَّانُ يَا اَللّٰهُ❁",
+        "turkish": "Elfu elfi salâtin ve elfu elfi selâmin ‘aleyke Yâ Habîballâh Elfu elfi salâtin ve elfu elfi selâmin ‘aleyke Yâ Emîne Vahyillâh."
+      },
+      {
+        "id": "dhuhr-14",
+        "title": "Allâhumme salli ve sellim ve bârik ‘alâ …",
+        "repeat": 1,
+        "arabic": "يَا سُبْحَانُ يَا اَللّٰهُ❁ يَا أَمَانُ يَا اَللّٰهُ❁",
+        "turkish": "Allâhumme salli ve sellim ve bârik ‘alâ seyyidinâ Muhammedin ve ‘alâ ‘âlihî ve ashâbih, bi ‘adedi evrâki’l-eşcâr, ve emvâci’l-bihâr, ve katerâti’l-emtâr. Vağfir lenâ ve’rhamnâ ve’ltuf binâ Yâ İlâhenâ bi kulli salâtin minhâ şehadeh, eşhedu en lâ ilâhe illa’llâh, ve eşhedu enne Muhammede’r-Rasûlullahi sallâllâhu te’âlâ ‘aleyhi ve sellem:"
+      },
+      {
+        "id": "dhuhr-15",
+        "title": "İsm-i A’zam Duâsı",
+        "repeat": 1,
+        "arabic": "يَا بُرْهَانُ يَا اَللّٰهُ❁ يَا سُلطَانُ يَا اَللّٰهُ❁\nيَا مُسْتَعَانُ يَا اَللّٰهُ❁ يَا مُحْسِنُ يَا اَللّٰهُ❁\nيَا مُتَعَالِ يَا اَللّٰهُ❁ يَا رَحْمٰنُ يَا اَللّٰهُ❁\nيَا رَحِيمُ يَا اَللّٰهُ❁ يَا كَرِيمُ يَا اَللّٰهُ❁",
+        "turkish": "Bismillâhirrahmânirrahîm Yâ Cemîlu Yâ Allah, Yâ Karîbu Yâ Allah Yâ Mucîbu Yâ Allah, Yâ Habîbu Yâ Allah Yâ Raûfu Yâ Allah, Yâ Atûfu Yâ Allah Yâ Ma’rûfu Yâ Allah, Yâ Latîfu Yâ Allah Yâ Azîmu Yâ Allah, Yâ Hannânu Yâ Allah Yâ Mennânu Yâ Allah, Yâ Deyyânu Yâ Allah",
+        "meaning": "İsm-i A’zam Duâsı:"
+      },
+      {
+        "id": "dhuhr-16",
+        "title": "Yâ Subhânu Yâ Allah, Yâ Emânu Yâ Allah Y…",
+        "repeat": 1,
+        "arabic": "يَا مَجِيدُ يَا اَللّٰهُ❁ يَا فَرْدُ يَا اَللّٰهُ❁\nيَا وِتْرُ يَا اَللّٰهُ❁ يَا أَحَدُ يَا اَللّٰهُ❁\nيَا صَمَدُ يَا اَللّٰهُ❁ يَا مَحْمُودُ يَا اَللّٰهُ❁",
+        "turkish": "",
+        "lines": [
+          "Yâ Subhânu Yâ Allah, Yâ Emânu Yâ Allah Yâ Burhânu Yâ Allah, Yâ Sultânu Yâ Allah",
+          "Yâ Muste’ânu Yâ Allah, Yâ Muhsinu Yâ Allah Yâ Mute’âl Yâ Allah, Yâ Rahmânu Yâ Allah",
+          "Yâ Rahîmu Yâ Allah, Yâ Kerîmu Yâ Allah Yâ Mecîdu Yâ Allah, Yâ Ferdu Yâ Allah"
+        ]
+      },
+      {
+        "id": "dhuhr-17",
+        "title": "Yâ Vitru Yâ Allah, Yâ Ehadu Yâ Allah Yâ …",
+        "repeat": 1,
+        "arabic": "يَا صَادِقَ الْوَعْدِ يَا اَللّٰهُ❁ يَا عَلِيُّ يَا اَللّٰهُ❁\nيَا غَنِيُّ يَا اَللّٰهُ❁ يَا شَافِي يَا اَللّٰهُ❁\nيَا كَافِي يَا اَللّٰهُ❁ يَا مُعَافِي يَا اَللّٰهُ❁",
+        "turkish": "",
+        "lines": [
+          "Yâ Vitru Yâ Allah, Yâ Ehadu Yâ Allah Yâ Samedu Yâ Allah, Yâ Mahmûdu Yâ Allah",
+          "Yâ Sâdika’l-va’di Yâ Allah, Yâ ‘Aliyyu Yâ Allah Yâ Ğaniyyu Yâ Allah, Yâ Şâfî Yâ Allah",
+          "Yâ Kâfî Yâ Allah, Yâ Mu’âfî Yâ Allah Yâ Bâkî Yâ Allah, Yâ Hâdî Yâ Allah"
+        ]
+      },
+      {
+        "id": "dhuhr-18",
+        "title": "Yâ Kâdiru Yâ Allah, Yâ Sâtiru Yâ Allah Y…",
+        "repeat": 1,
+        "arabic": "يَا بَاقِي يَا اَللّٰهُ❁ يَا هَادِي يَااَللّٰهُ❁",
+        "turkish": "Yâ Kâdiru Yâ Allah, Yâ Sâtiru Yâ Allah Yâ Kahhâru Yâ Allah, Yâ Cebbâru Yâ Allah Yâ Ğaffâru Yâ Allah, Yâ Fettâhu Yâ Allah"
+      },
+      {
+        "id": "dhuhr-19",
+        "title": "eller yukarı kaldırılır ve şöyle duâ edilir",
+        "repeat": 1,
+        "arabic": "يَا قَادِرُ يَا اَللّٰهُ❁ يَا سَاتِرُ يَا اَللّٰهُ❁",
+        "turkish": "Yâ Rabbe’s-semâvâti ve’l-ard, Yâ Ze’l-celâli ve’l-ikrâm. Nes’eluke bi hakkı hâzihi’l-esmâi kullihâ en tusalliye ‘alâ seyyidinâ Muhammedin ve ‘alâ âl-i seyyidinâ Muhammed, ve’rham seyyidenâ Muhammeden kemâ salleyte ve sellemte ve bârakte ve rahimte ve terahhamte ‘alâ seyyidinâ İbrâhîme ve ‘alâ âl-i seyyidinâ İbrâhîme fi’l-‘âlemîn, Rabbenâ inneke hamîdun mecîd, bi rahmetike Yâ Erhame’r-Râhimîn, ve’l-hamdu lillâhi Rabbi’l-‘alemîn.",
+        "meaning": "eller yukarı kaldırılır ve şöyle duâ edilir:"
+      },
+      {
+        "id": "dhuhr-20",
+        "title": "Bundan sonra Fetih sûresi son âyetleri okunur",
+        "repeat": 1,
+        "arabic": "يَا قَهَّارُ يَا اَللّٰهُ❁ يَا جَبَّارُ يَا اَللّٰهُ❁\nيَا غَفَّارُ يَا اَللّٰهُ❁ يَا فَتَّاحُ يَا اَللّٰهُ❁\nجَلَّ جَلَالُهُ، يَا رَبَّ السَّمَاوَاتِ وَاْلأَرْضِ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ، نَسْأَلُكَ بِحَقِّ هٰذِهِ الْأَسْمَاءِ كُلِّهَا أَنْ تُصَلِّيَ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ، وَارْحَمْ سَيِّدَنَا مُحَمَّدًا كَمَا صَلَّيْتَ وَسَلَّمْتَ وَبَارَكْتَ وَرَحِمْتَ وَتَرَحَّمْتَ عَلَى سَيِّدِنَا إِبْرَاهِيمَ وَعَلَى آلِ سَيِّدِنَا إِبْرَاهِيمَ فِي الْعَالَمِينَ ربَّنَا إِنَّكَ حَمِيدٌ مَجِيدٌ، بِرَحْمَتِكَ يَا أَرْحَمَ الرَّاحِمِينَ، آمِينَ، وَالْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِينَ❁",
+        "turkish": "E’ûzu bi’llahi mine’ş-şeytânirracîm Bismillâhirrahmânirrahîm Lekad sadekallâhu Rasûlehu’r-ru’yâ bi’l-hakk, letedhulunne’l-mescide’l-harâme inşâallâhu âminîne muhallikîne ru’ûsekum ve mukassirîne lâ tehâfûn, fe ‘alime mâ lem te’lemû fece’ale min dûni zâlike fethan karîbâ.",
+        "meaning": "Bundan sonra Fetih sûresi son âyetleri okunur:"
+      },
+      {
+        "id": "dhuhr-21",
+        "title": "Huve’llezî ersele Rasûlehû bi’l-hudâ ve …",
+        "repeat": 1,
+        "arabic": "﴿لَقَدْ صَدَقَ اللّٰهُ رَسُولَهُ الرُّءْيَا بِالْحَقِّۚ لَتَدْخُلُنَّ الْمَسْجِدَ الْحَرَامَ اِنْ شَٓاءَ اللّٰهُ اٰمِن۪ينَۙ مُحَلِّق۪ينَ رُؤُ۫سَكُمْ وَمُقَصِّر۪ينَۙ لَا تَخَافُونَۜ فَعَلِمَ مَا لَمْ تَعْلَمُوا فَجَعَلَ مِنْ دُونِ ذٰلِكَ فَتْحًا قَر۪يبًا❁ هُوَ الَّذ۪ٓي اَرْسَلَ رَسُولَهُ بِالْهُدٰى وَد۪ينِ الْحَقِّ لِيُظْهِرَهُ عَلَى الدّ۪ينِ كُلِّه۪ۜ وَكَفٰى بِاللّٰهِ شَه۪يدًاۜ❁ مُحَمَّدٌ رَسُولُ اللّٰهِۜ وَالَّذ۪ينَ مَعَهُٓ اَشِدَّٓاءُ عَلَى الْكُفَّارِ رُحَمَٓاءُ بَيْنَهُمْ تَرٰيهُمْ رُكَّعًا سُجَّدًا يَبْتَغُونَ فَضْلًا مِنَ اللّٰهِ وَرِضْوَانًاۘ س۪يمَاهُمْ ف۪ي وُجُوهِهِمْ مِنْ اَثَرِ السُّجُودِۜ ذٰلِكَ مَثَلُهُمْ فِي التَّوْرٰيةِۚۛ وَمَثَلُهُمْ فِي الْاِنْج۪يلِ۠ۛ كَزَرْعٍ اَخْرَجَ شَطْـَٔهُ۫ فَاٰزَرَهُ فَاسْتَغْلَظَ فَاسْتَوٰى عَلٰى سُوقِه۪ يُعْجِبُ الزُّرَّاعَ لِيَغ۪يظَ بِهِمُ الْكُفَّارَۜ وَعَدَ اللّٰهُ الَّذ۪ينَ اٰمَنُوا وَعَمِلُوا الصَّالِحَاتِ مِنْهُمْ مَغْفِرَةً وَاَجْرًا عَظ۪يمًا❁﴾",
+        "turkish": "Huve’llezî ersele Rasûlehû bi’l-hudâ ve dîni’l-hakki li yuzhirahû ‘ale’d-dîni kullih, ve kefâ bi’llâhi şehîdâ."
+      },
+      {
+        "id": "dhuhr-22",
+        "title": "Muhammedu’r-Rasûlullâh, ve’llezîne me’ah…",
+        "repeat": 1,
+        "arabic": "صَدَقَ اللّٰهُ العَظِيمُ",
+        "turkish": "Muhammedu’r-Rasûlullâh, ve’llezîne me’ahû eşiddâu âle’l-kuffâri ruhamâu beynehum terâhum rukke’an succeden yebteğûne fadlen mine’llâhi ve ridvânâ, sîmâhum fî vucûhihim min eseri’s-sucûd, zâlike meseluhum fi’t-tevrâh, ve meseluhum fi’l-incîli ke zer’in ehrace şet’ehû fe âzerahû fe’steğleza fe’stevâ ‘alâ sûgıhî yu’cibu’z-zurrâ’a li yeğîza bihimu’l-kuffâra ve’adellâhu’llezîne âmenû ve ‘amilu’s-sâlihâti minhum meğfiraten ve ecran azîmâ."
+      },
+      {
+        "id": "dhuhr-23",
+        "title": "Sadekallahu’l-‘Azîm.",
+        "repeat": 1,
+        "arabic": "",
+        "turkish": "Sadekallahu’l-‘Azîm."
+      }
+    ]
   },
-  asr: {
-    label: 'İkindi',
-    subtitle: 'İkindi namazı büyük tesbihatı',
-    steps: [ISTIGHFAR_3, ENTESSELAM, ...CORE_AFTER_SUNNAH, ...NEBE_PARTS],
+  "asr": {
+    "label": "İkindi",
+    "subtitle": "İkindi namazı tesbihatı",
+    "steps": [
+      {
+        "id": "asr-1",
+        "title": "Estağfirullâh",
+        "repeat": 3,
+        "arabic": "أَسْتَغْفِرُ اللّٰهَ",
+        "turkish": "Estağfirullâh",
+        "meaning": "İkindi namazının farzı kılınıp selâm verildikten sonra:"
+      },
+      {
+        "id": "asr-2",
+        "title": "Allâhumme ente’s-selâmu ve minke’s-selâm…",
+        "repeat": 1,
+        "arabic": "اَللّٰهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ❁",
+        "turkish": "Allâhumme ente’s-selâmu ve minke’s-selâm, tebârakte Yâ Ze’l-Celâli ve’l İkrâm."
+      },
+      {
+        "id": "asr-3",
+        "title": "denir ve eller kaldırılarak \"Salâten Tüncînâ\" (Salât",
+        "repeat": 1,
+        "arabic": "اَللّٰهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلىَ آلِ سَيِّدِنَا مُحَمَّدٍ، صَلَاةً تُنْجِينَا بِهَا مِنْ جَمِيعِ الْأَهْوَالِ وَالْأَفَاتِ، وَتَقْضِى لَنَا بِهَا جَمِيعَ الْحَاجَاتِ، وَتُطَهِّرُنَا بِهَا مِنْ جَمِيعِ السَّيِّئَاتِ، وَتَرْفَعُنَا بِهَا عِنْدَكَ أَعْلَى الدَّرَجَاتِ، وَتُبَلِّغُنَا بِهَا أَقْصَى الْغَايَاتِ، مِنْ جَمِيعِ الْخَيْرَاتِ فِي الْحَيَاةِ وَبَعْدَ الْمَمَاتِ، آمِينَ يَا مُجِيبَ الدَّعَوَاتِ، وَالْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِينَ❁\nسُبْحَانَ اللّٰهِ وَالْحَمْدُ لِلّٰهِ وَلَا إِلٰهَ إِلَّا اللّٰهُ وَاللّٰهُ أَكْبَرُ، وَلَاحَوْلَ وَلَا قُوَّةَ إِلَّا بِاللّٰهِ الْعَلِيِّ الْعَظِيمِ❁\nبِسْـــــمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيـمِ\n﴿اَللّٰهُ لَٓا اِلٰهَ اِلَّا هُوَۚ اَلْحَيُّ الْقَيُّومُۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌۜ لَهُ مَا فِي السَّمٰوَاتِ وَمَا فِي الْاَرْضِۜ مَنْ ذَا الَّذ۪ي يَشْفَعُ عِنْدَهُٓ اِلَّا بِاِذْنِه۪ۜ يَعْلَمُ مَا بَيْنَ اَيْد۪يهِمْ وَمَا خَلْفَهُمْۚ وَلَا يُح۪يطُونَ بِشَيْءٍ مِنْ عِلْمِه۪ٓ اِلَّا بِمَا شَٓاءَۚ وَسِعَ كُرْسِيُّهُ السَّمٰوَاتِ وَالْاَرْضَۚ وَلَا يَؤُ۫دُهُ حِفْظُهُمَاۚ وَهُوَ الْعَلِيُّ الْعَظ۪يمُ❁﴾",
+        "turkish": "Allâhumme salli ‘alâ seyyidinâ Muhammedin ve ‘alâ âl-i seyyidinâ Muhammed. Salâten tuncînâ bihâ min cemî’i’l-ehvâli ve’l-‘âfât. Ve takdî lenâ bihâ cemî’a’l-hâcât. Ve tutahhirunâ bihâ min cemî’i’s-seyyiât.",
+        "meaning": "denir ve eller kaldırılarak \"Salâten Tüncînâ\" (Salât-ı Münciye) okunur:"
+      },
+      {
+        "id": "asr-4",
+        "title": "Ve terfe’unâ bihâ ‘indeke a’le’d-derecât…",
+        "repeat": 1,
+        "arabic": "سُبْحَانَ اللّٰهِ بُكْرَةً وَأَصِيلًا ﴿سُبْحَانَ اللّٰهِ﴾\nاَلْحَمْدُ لِلّٰهِ حَمْدًا كَثِيرًا ﴿اَلْحَمْدُ لِلّٰهِ﴾\nاللّٰهُ أَكْبَرُ كَبِيرًا ﴿اللّٰهُ أَكْبَرُ﴾",
+        "turkish": "Ve terfe’unâ bihâ ‘indeke a’le’d-derecât. Ve tubelliğunâ bihâ aksa’l-ğâyât, min cemî’i’l-hayrâti fi’l-hayâti ve be’de’l-memât. Âmîn Yâ Mucîbe’d-de’avât, ve’l-hamdu lillâhi Rabbi’l ‘âlemîn."
+      },
+      {
+        "id": "asr-5",
+        "title": "Bundan sonra tesbihâta devam edilir",
+        "repeat": 1,
+        "arabic": "لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، يُحْيِي وَيُمِيتُ، وَهُوَ حَيٌّ لَا يَمُوتُ، بِيَدِهِ الْخَيْرُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ وَإِلَيْهِ الْمَصِيرُ❁",
+        "turkish": "Subhanellahi ve’l-hamdu lillâhi ve lâ ilâhe illallâhu va’llâhu ekber, ve lâ havle ve lâ kuvvete illâ billâhi’l-‘aliyyi’l-‘azîm.",
+        "meaning": "Bundan sonra tesbihâta devam edilir:"
+      },
+      {
+        "id": "asr-6",
+        "title": "Bu duâdan sonra \"Âyetü'l Kürsî\" okunur",
+        "repeat": 1,
+        "arabic": "بِسْـــــمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيـمِ❁ ﴿إِنَّ اللّٰهَ وَمَلٓئِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ يَا أَيُّهَا الَّذِينَ أٰمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا﴾❁ لَبَّيْكَ، [اَللّٰهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ، بِعَدَدِ كُلِّ دَاءٍ وَدَوَاءٍ وَبَارِكْ وَسَلِّمْ عَلَيْهِ وَعَلَيْهِمْ كَثِيرًا] كَثِيرًا❁ صَلِّ وَسَلِّمْ يَا رَبِّ عَلَى حَبِيبِكَ مُحَمَّدٍ وَعَلَى جَمِيعِ الْأَنْبِيَاءِ وَالْمُرْسَلِينَ❁ وَعَلَى آلِ كُلٍّ وَصَحْبِ كُلٍّ أَجْمَعِينَ، آمِينَ، وَالْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِينَ❁",
+        "turkish": "Bismillâhirrahmânirrahîm.",
+        "meaning": "Bu duâdan sonra \"Âyetü'l Kürsî\" okunur:"
+      },
+      {
+        "id": "asr-7",
+        "title": "Allâhu lâ ilâhe illâ huve’l-Hayyu’l-Kayy…",
+        "repeat": 1,
+        "arabic": "أَلْفُ أَلْفِ صَلَاةٍ وَأَلْفُ أَلْفِ سَلَامٍ عَلَيْكَ يَا رَسُولَ اللّٰهِ❁",
+        "turkish": "Allâhu lâ ilâhe illâ huve’l-Hayyu’l-Kayyûm, lâ te’huzuhû sinetun ve lâ nevm, lehû mâ fi’s-semâvâti ve mâ fi’l-ard, men ze’llezî yeşfe’u ‘indehû illâ bi iznih, ye’lemu mâ beyne eydîhim ve mâ halfehum, ve lâ yuhîtûne bi şey’in min ‘ilmihî illâ bimâ şâ’, vesi’a kursiyyuhu’s-semâvâti ve’l-ard, ve lâ ye’ûduhû hifzuhumâ ve huve’l-‘Aliyyu’l-‘Azîm."
+      },
+      {
+        "id": "asr-8",
+        "title": "Daha sonra",
+        "repeat": 1,
+        "arabic": "أَلْفُ أَلْفِ صَلَاةٍ وَأَلْفُ أَلْفِ سَلَامٍ عَلَيْكَ يَا حَبِيبَ اللّٰهِ❁\nأَلْفُ أَلْفِ صَلَاةٍ وَأَلْفُ أَلْفِ سَلَامٍ عَلَيْكَ يَا أَمِينَ وَحْيِ اللّٰهِ❁\nاَللّٰهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِهِ وَأَصْحَابِهِ، بِعَدَدِ أَوْرَاقِ الْأَشْجَارِ، وَأَمْوَاجِ الْبِحَارِ، وَقَطَرَاتِ الْأَمْطَارِ❁ وَاغْفِرْ لَنَا وَارْحَمْنَا وَالْطُفْ بِنَا يَا إِلٰهَنَا بِكُلِّ صَلَاةٍ مِنْهَا شَهَادَةً: أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللّٰهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللّٰهِ صَلَّى اللّٰهُ تَعَالَى عَلَيْهِ وَسَلَّمْ❁",
+        "turkish": "Subhânellâhi bukraten ve esîlâ (Sübhânallah 33 defa) Elhamdulillâhi hamden kesîrâ (Elhamdulillah 33 defa) Allâhu Ekberu kebîrâ (Allâhu Ekber 33 defa)",
+        "meaning": "Daha sonra:"
+      },
+      {
+        "id": "asr-9",
+        "title": "denilir ve şu duâ okunur",
+        "repeat": 1,
+        "arabic": "بِسْـــــمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيـمِ",
+        "turkish": "Lâ ilâhe illallâhu vahdehû lâ şerîke leh, lehu’l-mulku ve lehu’l-hamdu ve huve ‘alâ kulli şey’in kadîr ve ileyhi’l-masîr.",
+        "meaning": "denilir ve şu duâ okunur:"
+      },
+      {
+        "id": "asr-10",
+        "title": "Otuzüçüncüsünde \"Muhammedu’r-Rasûlullahi sallâllâhu ",
+        "repeat": 1,
+        "arabic": "سُبْحَانَك يَا اللّٰهُ تَعَالَيْتَ يَا رَحْمٰنُ",
+        "turkish": "Bismillâhirrahmânirrahîm. İnne’llâhe ve melâiketehû yusallûne ‘ale’n-nebiyy, yâ eyyuhe’llezîne âmenû sallû aleyhi ve sellimû teslîmâ, lebbeyk.",
+        "meaning": "Otuzüçüncüsünde \"Muhammedu’r-Rasûlullahi sallâllâhu te’âlâ aleyhi ve sellem\" ilave edildikten sonra aşağıdaki duâlar okunur:"
+      },
+      {
+        "id": "asr-11",
+        "title": "Zikir (3×)",
+        "repeat": 3,
+        "arabic": "أَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁",
+        "turkish": "[Allâhumme salli ‘alâ seyyidinâ Muhammedin ve ‘alâ âl-i seyyidinâ Muhammed, bi ‘adedi kulli dâin ve devâin ve bârik ve sellim ‘aleyhi ve ‘aleyhim kesîrân] kesîrâ."
+      },
+      {
+        "id": "asr-12",
+        "title": "Salli ve sellim Yâ Rabbi ‘alâ habîbike M…",
+        "repeat": 1,
+        "arabic": "سُبْحَانَكَ يَا رَحِيمُ تَعَالَيْتَ يَا كَرِيمُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁",
+        "turkish": "Salli ve sellim Yâ Rabbi ‘alâ habîbike Muhammedin ve ‘alâ cemî’i’l-enbiyâi ve’l-murselîn, ve ‘alâ âl’-i kullin ve sahbi kullin ecma’în, âmîn ve’l-hamdu li’llâhi Rabbi’l-‘alemîn. Elfu elfi salâtin ve elfu elfi selâmin ‘aleyke Yâ Râsulâllâh"
+      },
+      {
+        "id": "asr-13",
+        "title": "Elfu elfi salâtin ve elfu elfi selâmin ‘…",
+        "repeat": 1,
+        "arabic": "سُبْحَانَكَ يَا حَمِيدُ تَعَالَيْتَ يَا حَكِيمُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁",
+        "turkish": "Elfu elfi salâtin ve elfu elfi selâmin ‘aleyke Yâ Habîballâh Elfu elfi salâtin ve elfu elfi selâmin ‘aleyke Yâ Emîne vahyillâh."
+      },
+      {
+        "id": "asr-14",
+        "title": "Allâhumme salli ve sellim ve bârik ‘alâ …",
+        "repeat": 1,
+        "arabic": "سُبْحَانَكَ يَا مَجِيدُ تَعَالَيْتَ يَا مَلِكُ",
+        "turkish": "Allâhumme salli ve sellim ve bârik ‘alâ seyyidinâ Muhammedin ve ‘alâ ‘âlihî ve ashâbih, bi ‘adedi evrâki’l-eşcâr, ve emvâci’l-bihâr, ve katerâti’l-emtâr. Vağfir lenâ ve’rhamnâ ve’ltuf binâ Yâ İlâhenâ bi kulli salâtin minhâ şehadeh, eşhedu en lâ ilâhe illa’llâh, ve eşhedu enne Muhammede’r-Rasûlullahi sallallâhu te’âlâ ‘aleyhi ve sellem:"
+      },
+      {
+        "id": "asr-15",
+        "title": "Tercümân-ı İsm-i A'zam Duâsı",
+        "repeat": 1,
+        "arabic": "أَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁\nسُبْحَانَكَ يَا قُدُّوسُ تَعَالَيْتَ يَا سَلَامُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁\nسُبْحَانَكَ يَا مُؤْمِنُ تَعَالَيْتَ يَا مُهَيْمِنُ",
+        "turkish": "Bismillâhirrahmânirrahîm Subhâneke Yâ Allah te'âleyte Yâ Rahmân ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Rahîm te'âleyte Yâ Kerîm ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Hamîd te'âleyte Yâ Hakîm ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân",
+        "meaning": "Tercümân-ı İsm-i A'zam Duâsı:"
+      },
+      {
+        "id": "asr-16",
+        "title": "Subhâneke Yâ Mecîd te'âleyte Yâ Melik ec…",
+        "repeat": 1,
+        "arabic": "أَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁\nسُبْحَانَكَ يَا عَزِيزُ تَعَالَيْتَ يَا جَبَّارُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁",
+        "turkish": "Subhâneke Yâ Mecîd te'âleyte Yâ Melik ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Kuddûs te'âleyte Yâ Selâm ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Mu'min te'âleyte Yâ Muheymin ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân"
+      },
+      {
+        "id": "asr-17",
+        "title": "Subhâneke Yâ Azîz te'âleyte Yâ Cebbâr ec…",
+        "repeat": 1,
+        "arabic": "سُبْحَانَكَ يَا مُتَكَبِّرُ تَعَالَيْتَ يَا خَالِقُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁\nسُبْحَانَكَ يَا أَوَّلُ تَعَالَيْتَ يَا آخِرُ",
+        "turkish": "Subhâneke Yâ Azîz te'âleyte Yâ Cebbâr ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Mutekebbir te'âleyte Yâ Hâlik ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Evvel te'âleyte Yâ Âhir ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân"
+      },
+      {
+        "id": "asr-18",
+        "title": "Subhâneke Yâ Zâhir te'âleyte Yâ Bâtın ec…",
+        "repeat": 1,
+        "arabic": "أَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁\nسُبْحَانَكَ يَا ظَاهِرُ تَعَالَيْتَ يَا بَاطِنُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁",
+        "turkish": "Subhâneke Yâ Zâhir te'âleyte Yâ Bâtın ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Bâri' te'âleyte Yâ Musavvir ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Tevvâb te'âleyte Yâ Vehhâb ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân"
+      },
+      {
+        "id": "asr-19",
+        "title": "Subhâneke Yâ Bâis te'âleyte Yâ Vâris eci…",
+        "repeat": 1,
+        "arabic": "سُبْحَانَكَ يَا بَارِئُ تَعَالَيْتَ يَا مُصَوِّرُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁\nسُبْحَانَكَ يَا تَوَّابُ تَعَالَيْتَ يَا وَهَّابُ",
+        "turkish": "Subhâneke Yâ Bâis te'âleyte Yâ Vâris ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Kadîm te'âleyte Yâ Mukîm ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Ferd te'âleyte Yâ Vitr ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân"
+      },
+      {
+        "id": "asr-20",
+        "title": "Subhâneke Yâ Nûr te'âleyte Yâ Settâr eci…",
+        "repeat": 1,
+        "arabic": "أَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁\nسُبْحَانَكَ يَا بَاعِثُ تَعَالَيْتَ يَا وَارِثُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁",
+        "turkish": "Subhâneke Yâ Nûr te'âleyte Yâ Settâr ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Celîl te'âleyte Yâ Cemîl ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Kâhir te'âleyte Yâ Kâdir ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân"
+      },
+      {
+        "id": "asr-21",
+        "title": "Subhâneke Yâ Melik te'âleyte Yâ Muktedir…",
+        "repeat": 1,
+        "arabic": "سُبْحَانَكَ يَا قَدِيمُ تَعَالَيْتَ يَا مُقِيمُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁\nسُبْحَانَكَ يَا فَرْدُ تَعَالَيْتَ يَا وِتْرُ",
+        "turkish": "Subhâneke Yâ Melik te'âleyte Yâ Muktedir ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ 'Alîm te'âleyte Yâ 'Allâm ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ 'Azîm te'âleyte Yâ Ğafûr ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân"
+      },
+      {
+        "id": "asr-22",
+        "title": "Subhâneke Yâ Halîm te'âleyte Yâ Vedûd ec…",
+        "repeat": 1,
+        "arabic": "أَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁\nسُبْحَانَكَ يَا نُورُ تَعَالَيْتَ يَا سَتَّارُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁",
+        "turkish": "Subhâneke Yâ Halîm te'âleyte Yâ Vedûd ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Şehîd te'âleyte Yâ Şâhid ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Kebîr te'âleyte Yâ Mute'âl ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân"
+      },
+      {
+        "id": "asr-23",
+        "title": "Subhâneke Yâ Nûr te'âleyte Yâ Latîf ecir…",
+        "repeat": 1,
+        "arabic": "سُبْحَانَكَ يَا جَلِيلُ تَعَالَيْتَ يَا جَمِيلُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁\nسُبْحَانَكَ يَا قَاهِرُ تَعَالَيْتَ يَا قَادِرُ",
+        "turkish": "Subhâneke Yâ Nûr te'âleyte Yâ Latîf ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Semî' te'âleyte Yâ Kefîl ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Karîb te'âleyte Yâ Basîr ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân"
+      },
+      {
+        "id": "asr-24",
+        "title": "Subhâneke Yâ Hakk te'âleyte Yâ Mubîn eci…",
+        "repeat": 1,
+        "arabic": "أَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁\nسُبْحَانَكَ يَا مَلِيكُ تَعَالَيْتَ يَا مُقْتَدِرُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁",
+        "turkish": "Subhâneke Yâ Hakk te'âleyte Yâ Mubîn ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Raûf te'âleyte Yâ Rahîm ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Tâhir te'âleyte Yâ Mutahhir ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân"
+      },
+      {
+        "id": "asr-25",
+        "title": "Subhâneke Yâ Mucemmil te'âleyte Yâ Mufad…",
+        "repeat": 1,
+        "arabic": "سُبْحَانَكَ يَا عَلِيمُ تَعَالَيْتَ يَا عَلَّامُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁\nسُبْحَانَكَ يَا عَظِيمُ تَعَالَيْتَ يَا غَفُورُ",
+        "turkish": "Subhâneke Yâ Mucemmil te'âleyte Yâ Mufaddil ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Muzhir te'âleyte Yâ Mun'im ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Deyyân te'âleyte Yâ Sultân ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân"
+      },
+      {
+        "id": "asr-26",
+        "title": "Subhâneke Yâ Hannân te'âleyte Yâ Mennân …",
+        "repeat": 1,
+        "arabic": "أَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁\nسُبْحَانَكَ يَا حَلِيمُ تَعَالَيْتَ يَا وَدُودُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁",
+        "turkish": "Subhâneke Yâ Hannân te'âleyte Yâ Mennân ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Ehad te'âleyte Yâ Samed ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Hayy te'âleyte Yâ Kayyûm ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân"
+      },
+      {
+        "id": "asr-27",
+        "title": "Subhâneke Yâ Adl te'âleyte Yâ Hakem ecir…",
+        "repeat": 1,
+        "arabic": "سُبْحَانَكَ يَا شَهِيدُ تَعَالَيْتَ يَا شَاهِدُ\nأَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁",
+        "turkish": "Subhâneke Yâ Adl te'âleyte Yâ Hakem ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân Subhâneke Yâ Ferd te'âleyte Yâ Kuddûs ecirnâ mine'n-nâr bi 'afvike Yâ Rahmân"
+      },
+      {
+        "id": "asr-28",
+        "title": "Sonra eller yukarı kaldırılır ve şöyle duâ edilir",
+        "repeat": 1,
+        "arabic": "سُبْحَانَكَ يَا كَبِيرُ تَعَالَيْتَ يَا مُتَعَالِ",
+        "turkish": "Âmîn. Subhâneke âhiyyen şerâhiyyen te’aleyte lâ ilâhe illâ ente ecirnâ ve ecir Üstâzenâ ve Hocaefendi ve vâlidînâ ve rufekâenâ ve ecdâdenâ ve ceddâtinâ ve e’mâmenâ ve ‘ammâtinâ ve ehvâlenâ ve hâlâtinâ ve ihvânenâ ve ehavâtinâ ve ekribâena ve esdikâenâ ve sadâikanâ ve ehbâbenâ ve ehibbâenâ’l mu’minîne ve’l-mu’minâti ve’l-muslimîne ve’l-muslimâti fî hidmetinâ fî kulli enhâi’l-‘âlem ve fî kulli nevâhi’l-hayâti ve cemî’a tullâbi’n-nûri mine’n-nâr.",
+        "meaning": "Sonra eller yukarı kaldırılır ve şöyle duâ edilir:"
+      },
+      {
+        "id": "asr-29",
+        "title": "Burada avuç içleri aşağı çevirilerek duâya devam edi",
+        "repeat": 1,
+        "arabic": "أَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁",
+        "turkish": "Ve min kulli nâr, vehfeznâ min şerri’n-nefsi ve’ş-şeytân, ve min şerri’l-cinni ve’l-insân, ve min şerri’l-bid’ati ve’d-dalâlâti ve’l-ilhâdi ve’t-tuğyân.",
+        "meaning": "Burada avuç içleri aşağı çevirilerek duâya devam edilir:"
+      },
+      {
+        "id": "asr-30",
+        "title": "denildikten sonra avuç içleri tekrar yukarı çevirile",
+        "repeat": 1,
+        "arabic": "سُبْحَانَكَ يَا نُورُ تَعَالَيْتَ يَا لَطِيفُ",
+        "turkish": "Bi afvike Yâ Mucîr, bi fadlike Yâ Ğaffâr, birahmetike Yâ Erhame’r-râhimîn. Allâhumme edhilne’l-cennete me’a’l-ebrâr bi şefâ’ati nebiyyike’l-muhtâr, ve âlihi’l-ethâr, ve eshâbihi’l-ahyâr, ve sellim mâ dâme’l-leylu ve’n-nehâr, Âmîn, ve’l-hamdu lillâhi Rabbi’l-‘âlemîn.",
+        "meaning": "denildikten sonra avuç içleri tekrar yukarı çevirilerek duâya devam edilir:"
+      },
+      {
+        "id": "asr-31",
+        "title": "Bundan sonra Nebe’ Sûresinin 31 ila 40. âyetleri oku",
+        "repeat": 1,
+        "arabic": "أَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁\nسُبْحَانَكَ يَا سَمِيعُ تَعَالَيْتَ يَا كَفِيلُ",
+        "turkish": "E’ûzu bi’llahi mine’ş-şeytânirracîm Bismillâhirrahmânirrahîm",
+        "meaning": "Bundan sonra Nebe’ Sûresinin 31 ila 40. âyetleri okunur:"
+      },
+      {
+        "id": "asr-32",
+        "title": "İnne li’l-muttekîne mefâzâ, hadâika ve e…",
+        "repeat": 1,
+        "arabic": "أَجِرْنَا مِنَ النَّارِ بِعَفْوِكَ يَا رَحْمٰنُ❁",
+        "turkish": "İnne li’l-muttekîne mefâzâ, hadâika ve e’nâba, ve kevâ’ibe etrâba, ve ke’sen dihâkâ, lâ yesme’ûne fîhâ leğven ve lâ kizzâbâ, cezâen min Rabbike atâen hisâba, Rabbi’s-semâvâti ve’l-‘ardi ve mâ beynehumâ’r-Rahmâni lâ yemlikûne minhu hitâbâ, yevme yekûmu’r-rûhu ve’l-melâiketu saffen lâ yetekellemûne illâ men ezine lehu’r-Rahmânu ve kâle savâbâ, zâlike’l-yevmu’l-hakk, fe men şâe’t-tehaze ilâ Rabbihî meâbâ, innâ enzernâkum azâben karîbâ, yevme yenzuru’l-mer’u mâ kaddemet yedâhu ve yekûlu’l-kâfiru yâ leytenî kuntu turâbâ."
+      },
+      {
+        "id": "asr-33",
+        "title": "Sadekallahu’l-‘Azîm.",
+        "repeat": 1,
+        "arabic": "سُبْحَانَكَ يَا قَرِيبُ تَعَالَيْتَ يَا بَصِيرُ",
+        "turkish": "Sadekallahu’l-‘Azîm."
+      }
+    ]
   },
-  maghrib: {
-    label: 'Akşam',
-    subtitle: 'Akşam namazı büyük tesbihatı',
-    steps: [
-      ISTIGHFAR_3,
-      ENTESSELAM,
-      TEHLIL_10,
-      ECIRNA_7,
-      ECIRNA_DEVAM,
-      ...CORE_AFTER_SUNNAH,
-      ...HUVALLAHULLEZI_PARTS,
-    ],
+  "maghrib": {
+    "label": "Akşam",
+    "subtitle": "Akşam namazı tesbihatı",
+    "steps": [
+      {
+        "id": "maghrib-1",
+        "title": "Estağfirullâh",
+        "repeat": 3,
+        "arabic": "أَسْتَغْفِرُ اللّٰهَ",
+        "turkish": "Estağfirullâh",
+        "meaning": "Akşam namazının farzı kılınıp selâm verildikten sonra:"
+      },
+      {
+        "id": "maghrib-2",
+        "title": "Allâhumme ente’s-selâmu ve minke’s-selâm…",
+        "repeat": 1,
+        "arabic": "اَللّٰهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ❁",
+        "turkish": "Allâhumme ente’s-selâmu ve minke’s-selâm, tebârakte Yâ Ze’l-Celâli ve’l İkrâm."
+      },
+      {
+        "id": "maghrib-3",
+        "title": "denir ve eller kaldırılarak \"Salâten Tüncînâ\" (Salat",
+        "repeat": 1,
+        "arabic": "اَللّٰهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلىَ آلِ سَيِّدِنَا مُحَمَّدٍ، صَلَاةً تُنْجِينَا بِهَا مِنْ جَمِيعِ الْأَهْوَالِ وَالْأَفَاتِ، وَتَقْضِى لَنَا بِهَا جَمِيعَ الْحَاجَاتِ، وَتُطَهِّرُنَا بِهَا مِنْ جَمِيعِ السَّيِّئَاتِ، وَتَرْفَعُنَا بِهَا عِنْدَكَ أَعْلَى الدَّرَجَاتِ، وَتُبَلِّغُنَا بِهَا أَقْصَى الْغَايَاتِ، مِنْ جَمِيعِ الْخَيْرَاتِ فِي الْحَيَاةِ وَبَعْدَ الْمَمَاتِ، آمِينَ يَا مُجِيبَ الدَّعَوَاتِ، وَالْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِينَ❁\n[لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ ولَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ]\n\"لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، يُحْيِي وَيُمِيتُ، وَهُوَ حَيٌّ لَا يَمُوتُ، بِيَدِهِ الْخَيْرُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ وَإِلَيْهِ الْمَصِيرُ\"\n[اَللّٰهُمَّ أَجِرْنَا مِنَ النَّارِ]❁",
+        "turkish": "Allâhumme salli ‘alâ seyyidinâ Muhammedin ve ‘alâ âl-i seyyidinâ Muhammed. Salâten tuncînâ bihâ min cemî’i’l-ehvâli ve’l-‘âfât. Ve takdî lenâ bihâ cemî’a’l-hâcât. Ve tutahhirunâ bihâ min cemî’i’s-seyyiât.",
+        "meaning": "denir ve eller kaldırılarak \"Salâten Tüncînâ\" (Salat-ı Münciye) okunur:"
+      },
+      {
+        "id": "maghrib-4",
+        "title": "Ve terfe’unâ bihâ ‘indeke a’le’d-derecât…",
+        "repeat": 1,
+        "arabic": "اَللّٰهُمَّ أَجِرْنَا مِنْ كُلِّ نَارٍ❁\nاَللّٰهُمَّ أَجِرْنَا مِنَ الْفِتْنَةِ الدِّينِيَّةِ وَالدُّنْيَوِيَّةِ❁\nاَللّٰهُمَّ أَجِرْنَا مِنْ فِتْنَةِ آخِرِ الزَّمَانِ❁",
+        "turkish": "Ve terfe’unâ bihâ ‘indeke a’le’d-derecât. Ve tubelliğunâ bihâ aksa’l-ğâyât, min cemî’i’l-hayrâti fi’l-hayâti ve be’de’l-memât. Âmîn Yâ Mucîbe’d-de’avât, ve’l-hamdu lillâhi Rabbi’l ‘âlemîn."
+      },
+      {
+        "id": "maghrib-5",
+        "title": "Zikir (9×)",
+        "repeat": 9,
+        "arabic": "اَللّٰهُمَّ أَجِرْنَا مِنْ فِتْنَةِ الْمَسِيحِ الدَّجَّالِ وَالسُّفْيَانِ❁",
+        "turkish": "Lâ ilâhe illallâhu vahdehû lâ şerîke leh, lehu’l-mulku ve lehu’l-hamdu ve huve ‘alâ kulli şey’in Kadîr.",
+        "meaning": "Sünnetten sonra 1 defa \"Âmennâ biennehû\" denilir. Akabinde 9 defa şu cümle-i tevhid söylenir:"
+      },
+      {
+        "id": "maghrib-6",
+        "title": "Onuncusunda ise;",
+        "repeat": 1,
+        "arabic": "اَللّٰهُمَّ أَجِرْنَا مِنَ الضَّلَالَاتِ وَالْبِدْعِيَّاتِ وَالْبَلِيَّاتِ❁",
+        "turkish": "Lâ ilâhe illallâhu vahdehû lâ şerîke leh, lehu’l-mulku ve lehu’l-hamdu yuhyî ve yumît, ve huve hayyun lâ yemût, biyedihi’l-hayr, ve huve ‘alâ kulli şey’in Kadîrun ve ileyhi’l masîr.",
+        "meaning": "Onuncusunda ise;"
+      },
+      {
+        "id": "maghrib-7",
+        "title": "Allâhumme ecirnâ mine’n-nâr",
+        "repeat": 7,
+        "arabic": "اَللّٰهُمَّ أَجِرْنَا مِنْ شَرِّ النَّفْسِ الْأَمَّارَةِ❁",
+        "turkish": "Allâhumme ecirnâ mine’n-nâr",
+        "meaning": "denildikten sonra, eller duâ için kaldırılır ve (avuç içleri yere bakar şekilde) aşağıdaki \"Ecirnâ\" istiâzeleri okunur:"
+      },
+      {
+        "id": "maghrib-8",
+        "title": "Allâhumme ecirnâ min kulli nâr",
+        "repeat": 1,
+        "arabic": "اَللّٰهُمَّ أَجِرْنَا مِنْ شُرُورِ النُّفُوسِ الْأَمَّارَاتِ الْفِرْعَوْنِيَّةِ❁\nاَللّٰهُمَّ أَجِرْنَا مِنْ شَرِّ النِّسَاءِ❁\nاَللّٰهُمَّ أَجِرْنَا مِنْ بَلَاءِ النِّسَاءِ❁\nاَللّٰهُمَّ أَجِرْنَا مِنْ فِتْنَةِ النِّسَاءِ❁",
+        "turkish": "Allâhumme ecirnâ min kulli nâr Allâhumme ecirnâ mine’l-fitneti’d-dînîyyeti ve’d-dünyeviyyeh Allâhumme ecirnâ min fitneti âhiri’z-zamân Allâhumme ecirnâ min fitneti’l-mesîhi’deccâli ve’s-sufyân"
+      },
+      {
+        "id": "maghrib-9",
+        "title": "Allâhumme ecirnâ mine’d-dalâlâti ve’l-bi…",
+        "repeat": 1,
+        "arabic": "اَللّٰهُمَّ أَجِرْنَا مِنْ عَذَابِ الْقَبْرِ❁\nاَللّٰهُمَّ أَجِرْنَا مِنْ عَذَابِ يَوْمِ الْقِيَامَةِ❁\nاَللّٰهُمَّ أَجِرْنَا مِنْ عَذَابِ جَهَنَّمَ❁\nاَللّٰهُمَّ أَجِرْنَا مِنْ عَذَابِ قَهْرِكَ❁",
+        "turkish": "Allâhumme ecirnâ mine’d-dalâlâti ve’l-bid’iyyâti ve’l-beliyyât Allâhumme ecirnâ min şerri’n-nefsi’l emmârah Allâhumme ecirnâ min şurûri’n-nufûsi’l-emmârati’l-fir’avniyyeh Allâhumme ecirnâ min şerri’n-nisâ’"
+      },
+      {
+        "id": "maghrib-10",
+        "title": "Allâhumme ecirnâ min belâi’n-nisâ’",
+        "repeat": 1,
+        "arabic": "اَللّٰهُمَّ أَجِرْنَا مِنْ نَارِ قَهْرِكَ❁\nاَللّٰهُمَّ أَجِرْنَا مِنْ عَذَابِ الْقَبْرِ وَالنِّيرَانِ❁\nاَللّٰهُمَّ أَجِرْنَا مِنَ الرِّيَاءِ وَالسُّمْعَةِ وَالْعُجُبِ وَالْفَخْرِ❁\nاَللّٰهُمَّ أَجِرْنَا مِنْ تَجَاوُزِ الْمُلْحِدِينَ❁",
+        "turkish": "Allâhumme ecirnâ min belâi’n-nisâ’ Allâhumme ecirnâ min fitneti’n-nisâ’ Allâhumme ecirnâ min azâbi’l-kabr Allâhumme ecirnâ min azâbi yevmi'l-kıyâmeh"
+      },
+      {
+        "id": "maghrib-11",
+        "title": "Allâhumme ecirnâ min azâbi cehennem",
+        "repeat": 1,
+        "arabic": "اَللّٰهُمَّ أَجِرْنَا مِنْ شَرِّ الْمُنَافِقِينَ❁\nاَللّٰهُمَّ أَجِرْنَا مِنْ فِتْنَةِ الْفَاسِقِينَ❁\nاَللّٰهُمَّ أَجِرْنَا وَأَجِرْ أُسْتَاذَنَا وَخُوجَا أَفَنْدِي وَوَالِدِينَا وَرُفَقَائَنَا وَأَجْدَادَنَا وَجَدَّاتِنَا وَأَعْمَامَنَا وَعَمَّاتِنَا وَأَخْوَالَنَا وَخَالَاتِنَا وَإِخْوَانَنَا وَأَخَوَاتِنَا وَأَقْرِبَائَنَا وَأَصْدِقَائَنَا وَصَدَائِقَنَا وَأَحْبَابَنَا وَأَحِبَّائَنَا الْمُؤْمِنِينَ وَالْمُؤْمِنَاتِ وَالْمُسْلِمِينَ وَالْمُسْلِمَاتِ فِي خِدْمَتِنَا فِي كُلِّ أَنْحَاءِ الْعَالَمِ وَفِي كُلِّ نَوَاحِي الْحَيَاةِ وَجَمِيعَ طُلَّابِ النُّورِ مِنَ النَّارِ، وَمِنْ كُلِّ نَارٍ؛\nبِعَفْوِكَ يَا مُجِيرُ، بِفَضْلِكَ يَا غَفَّارُ، بِرَحْمَتِكَ يَا أَرْحَمَ الرَّاحِمِينَ❁[اَللّٰهُمَّ أَدْخِلْنَا الْجَنَّةَ مَعَ الْأَبْرَارِ]، بِشَفَاعَةِ نَبِيِّكَ الْمُخْتَارِ، وَآلِهِ الْأَطْهَارِ، وَأَصْحَابِهِ الْأَخْيَارِ، وَسَلِّمْ مَا دَامَ اللَّيْلُ وَالنَّهَارُ، آمِينَ، وَالْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِينَ❁",
+        "turkish": "Allâhumme ecirnâ min azâbi cehennem Allâhumme ecirnâ min azâbi kahrik Allâhumme ecirnâ min nâri kahrik Allâhumme ecirnâ min azâbi’l-kabri ve’n-nîrân"
+      },
+      {
+        "id": "maghrib-12",
+        "title": "Allâhumme ecirnâ mine’r-riyâ’i ve’s-sum’…",
+        "repeat": 1,
+        "arabic": "سُبْحَانَ اللّٰهِ وَالْحَمْدُ ِلِلّٰهِ وَلَا إِلٰهَ إِلَّا اللّٰهُ وَاللّٰهُ أَكْبَرُ، وَلَاحَوْلَ وَلَا قُوَّةَ إِلَّا بِاللّٰهِ الْعَلِيِّ الْعَظِيمِ❁\nبِسْـــــمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيـمِ\n﴿اَللّٰهُ لَا إِلَهَ إِلَّا هُوَ الْحَيُّ القَيُّومُ، لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ، لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ، مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ، يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ، وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَآءَ، وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ، وَلَا يَؤُدُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ﴾❁\nسُبْحَانَ اللّٰهِ بُكْرَةً وَأَصِيلًا ﴿سُبْحَانَ اللّٰهِ﴾",
+        "turkish": "Allâhumme ecirnâ mine’r-riyâ’i ve’s-sum’ati ve’l-ucubi ve’l-fahr Allâhumme ecirnâ min tecâvuzi’l-mulhidîn Allâhumme ecirnâ min şerri’l-munafikîn Allâhumme ecirnâ min fitneti’l-fasikîn."
+      },
+      {
+        "id": "maghrib-13",
+        "title": "Allahumme ecirnâ ve ecir Üstâzenâ ve Hoc…",
+        "repeat": 1,
+        "arabic": "اَلْحَمْدُ لِلّٰهِ حَمْدًا كَثِيرًا ﴿اَلْحَمْدُ لِلّٰهِ﴾",
+        "turkish": "Allahumme ecirnâ ve ecir Üstâzenâ ve Hocaefendi ve vâlidînâ ve rufekâenâ ve ecdâdenâ ve ceddâtinâ ve e’mâmenâ ve ‘ammâtina ve ahvâlenâ ve hâlâtinâ ve ihvânenâ ve ahavâtinâ ve ekribâenâ ve esdikâenâ ve sadâikanâ ve ahbâbenâ ve ehibbâena’l-mu’minîne ve’l-mu’minât ve’l-muslimîne ve’l-muslimât fî hidmetinâ fî kulli enhâi’l-‘âlem ve fî kulli nevâhi’l-hayât(h) ve cemî’a tullâbi’n-nûri mine’n-nâr ve min kulli nâr."
+      },
+      {
+        "id": "maghrib-14",
+        "title": "Avuç içleri yukarı çevirilerek istiâzeye devam edili",
+        "repeat": 1,
+        "arabic": "اللّٰهُ أَكْبَرُ كَبِيرًا ﴿اللّٰهُ أَكْبَرُ﴾",
+        "turkish": "Bi ‘afvike Yâ Mucîr, bi fadlike Yâ Ğaffâr, bi rahmetike Yâ Erhame’r-Râhimîn.",
+        "meaning": "Avuç içleri yukarı çevirilerek istiâzeye devam edilir:"
+      },
+      {
+        "id": "maghrib-15",
+        "title": "Allâhumme edhilne’l-cennete me’a’l-ebrâr",
+        "repeat": 3,
+        "arabic": "لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، يُحْيِي وَيُمِيتُ، وَهُوَ حَيٌّ لَا يَمُوتُ، بِيَدِهِ الْخَيْرُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ وَإِلَيْهِ الْمَصِيرُ❁",
+        "turkish": "Allâhumme edhilne’l-cennete me’a’l-ebrâr"
+      },
+      {
+        "id": "maghrib-16",
+        "title": "Bi-şefâ’ati nebiyyike’l-muhtâr, ve âlihi…",
+        "repeat": 1,
+        "arabic": "بِسْـــــمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيـمِ❁ ﴿إِنَّ اللّٰهَ وَمَلٓئِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ يَا أَيُّهَا الَّذِينَ أٰمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا﴾❁ لَبَّيْكَ، [اَللّٰهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ، بِعَدَدِ كُلِّ دَاءٍ وَدَوَاءٍ وَبَارِكْ وَسَلِّمْ عَلَيْهِ وَعَلَيْهِمْ كَثِيرًا] كَثِيرًا❁ صَلِّ وَسَلِّمْ يَا رَبِّ عَلَى حَبِيبِكَ مُحَمَّدٍ وَعَلَى جَمِيعِ الْأَنْبِيَاءِ وَالْمُرْسَلِينَ❁ وَعَلَى آلِ كُلٍّ وَصَحْبِ كُلٍّ أَجْمَعِينَ، آمِينَ، وَالْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِينَ❁",
+        "turkish": "Bi-şefâ’ati nebiyyike’l-muhtâr, ve âlihi’l-ethâr, ve eshâbihi’l-ehyâr, ve sellim mâ dâme’l-leylu ve’n-nehâr, Âmîn, ve’l-hamdu lillâhi Rabbi’l-‘âlemîn."
+      },
+      {
+        "id": "maghrib-17",
+        "title": "Daha sonra tesbihâta devam edilir",
+        "repeat": 1,
+        "arabic": "أَلْفُ أَلْفِ صَلَاةٍ وَأَلْفُ أَلْفِ سَلَامٍ عَلَيْكَ يَا رَسُولَ اللّٰهِ❁",
+        "turkish": "Subhanellâhi ve’l-hamdu lillâhi ve lâ ilâhe illallâhu va’llâhu ekber, ve lâ havle ve lâ kuvvete illâ billâhi’l-‘aliyyi’l-‘azîm.",
+        "meaning": "Daha sonra tesbihâta devam edilir:"
+      },
+      {
+        "id": "maghrib-18",
+        "title": "Bu duâdan sonra \"Âyetü'l Kürsî\" okunur",
+        "repeat": 1,
+        "arabic": "أَلْفُ أَلْفِ صَلَاةٍ وَأَلْفُ أَلْفِ سَلَامٍ عَلَيْكَ يَا حَبِيبَ اللّٰهِ❁",
+        "turkish": "Bismillâhirrahmânirrahîm.",
+        "meaning": "Bu duâdan sonra \"Âyetü'l Kürsî\" okunur:"
+      },
+      {
+        "id": "maghrib-19",
+        "title": "Allâhu lâ ilâhe illâ huve’l-Hayyu’l-Kayy…",
+        "repeat": 1,
+        "arabic": "أَلْفُ أَلْفِ صَلَاةٍ وَأَلْفُ أَلْفِ سَلَامٍ عَلَيْكَ يَا أَمِينَ وَحْيِ اللّٰهِ❁",
+        "turkish": "Allâhu lâ ilâhe illâ huve’l-Hayyu’l-Kayyûm, lâ te’huzuhû sinetun ve lâ nevm, lehû mâ fi’s-semâvâti ve mâ fi’l-ard, men ze’llezî yeşfe’u ‘indehû illâ bi iznih, ye’lemu mâ beyne eydîhim ve mâ halfehum, ve lâ yuhîtûne bi şey’in min ‘ilmihî illâ bimâ şâ’, vesi’a kursiyyuhu’s-semâvâti ve’l-ard, ve lâ ye’ûduhû hifzuhumâ ve huve’l-‘Aliyyu’l-‘Azîm."
+      },
+      {
+        "id": "maghrib-20",
+        "title": "Daha sonra",
+        "repeat": 1,
+        "arabic": "اَللّٰهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِهِ وَأَصْحَابِهِ، بِعَدَدِ أَوْرَاقِ الْأَشْجَارِ، وَأَمْوَاجِ الْبِحَارِ، وَقَطَرَاتِ الْأَمْطَارِ❁ وَاغْفِرْ لَنَا وَارْحَمْنَا وَالْطُفْ بِنَا يَا إِلٰهَنَا بِكُلِّ صَلَاةٍ مِنْهَا شَهَادَةً: أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللّٰهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللّٰهِ صَلَّى اللّٰهُ تَعَالَى عَلَيْهِ وَسَلَّمْ❁\nبِسْـــــمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيـمِ\nيَا جَمِيلُ يَا اَللّٰهُ❁ يَا قَرِيبُ يَا اَللّٰهُ❁",
+        "turkish": "Subhânellâhi bukraten ve esîlâ (Sübhânallah 33 defa) Elhamdulillâhi hamden kesîrâ (Elhamdulillah 33 defa) Allâhu Ekberu kebîrâ (Allâhu Ekber 33 defa)",
+        "meaning": "Daha sonra:"
+      },
+      {
+        "id": "maghrib-21",
+        "title": "denilir ve şu duâ okunur",
+        "repeat": 1,
+        "arabic": "يَا مُجِيبُ يَا اَللّٰهُ❁ يَا حَبِيبُ يَا اَللّٰهُ❁",
+        "turkish": "Lâ ilâhe illallâhu vahdehû lâ şerîke leh, lehu’l-mulku ve lehu’l-hamdu ve huve ‘alâ kulli şey’in kadîrun ve ileyhi’l-masîr.",
+        "meaning": "denilir ve şu duâ okunur:"
+      },
+      {
+        "id": "maghrib-22",
+        "title": "Otuzüçüncüsünde \"Muhammedu’r-Rasûlullahi sallâllâhu ",
+        "repeat": 1,
+        "arabic": "يَا رَؤُوفُ يَا اَللّٰهُ❁ يَا عَطُوفُ يَا اَللّٰهُ❁",
+        "turkish": "Bismillâhirrahmânirrahîm. İnne’llâhe ve melâiketehû yusallûne ‘ale’n-nebiyy, yâ eyyuhe’llezîne âmenû sallû aleyhi ve sellimû teslîmâ, lebbeyk.",
+        "meaning": "Otuzüçüncüsünde \"Muhammedu’r-Rasûlullahi sallâllâhu te’âlâ aleyhi ve sellem\" ilave edildikten sonra:"
+      },
+      {
+        "id": "maghrib-23",
+        "title": "Zikir (3×)",
+        "repeat": 3,
+        "arabic": "يَا مَعْروُفُ يَا اَللّٰهُ❁ يَا لَطِيفُ يَا اَللّٰهُ❁",
+        "turkish": "[Allâhumme salli ‘alâ seyyidinâ Muhammedin ve ‘alâ âl-i seyyidinâ Muhammed, bi ‘adedi kulli dâin ve devâin ve bârik ve sellim ‘aleyhi ve ‘aleyhim kesîrân] kesîrâ."
+      },
+      {
+        "id": "maghrib-24",
+        "title": "Salli ve sellim Yâ Rabbi ‘alâ habîbike M…",
+        "repeat": 1,
+        "arabic": "يَا عَظِيمُ يَا اَللّٰهُ❁ يَا حَنَّانُ يَا اَللّٰهُ❁\nيَا مَنَّانُ يَا اَللّٰهُ❁ يَا دَيَّانُ يَا اَللّٰهُ❁",
+        "turkish": "Salli ve sellim Yâ Rabbi ‘alâ habîbike Muhammedin ve ‘alâ cemî’i’l-enbiyâi ve’l-murselîn, ve ‘alâ âl’-i külli ve sahbi kullin ecme’în, âmîn ve’l-hamdu li’llâhi Rabbi’l-‘alemîn. Elfu elfi salâtin ve elfu elfi selâmin ‘aleyke Yâ Râsulallâh"
+      },
+      {
+        "id": "maghrib-25",
+        "title": "Elfu elfi salâtin ve elfu elfi selâmin ‘…",
+        "repeat": 1,
+        "arabic": "يَا سُبْحَانُ يَا اَللّٰهُ❁ يَا أَمَانُ يَا اَللّٰهُ❁\nيَا بُرْهَانُ يَا اَللّٰهُ❁ يَا سُلطَانُ يَا اَللّٰهُ❁",
+        "turkish": "Elfu elfi salâtin ve elfu elfi selâmin ‘aleyke Yâ Habîballâh Elfu elfi salâtin ve elfu elfi selâmin ‘aleyke Yâ Emîne vahyillâh."
+      },
+      {
+        "id": "maghrib-26",
+        "title": "Allâhumme salli ve sellim ve bârik ‘alâ …",
+        "repeat": 1,
+        "arabic": "يَا مُسْتَعَانُ يَا اَللّٰهُ❁ يَا مُحْسِنُ يَا اَللّٰهُ❁",
+        "turkish": "Allâhumme salli ve sellim ve bârik ‘alâ seyyidinâ Muhammedin ve ‘alâ ‘âlihî ve ashâbih, bi ‘adedi evrâki’l-eşcâr, ve emvâci’l-bihâr, ve katerâti’l-emtâr. Vağfir lenâ ve’rhamnâ ve’ltuf binâ Yâ İlâhenâ bi kulli salâtin minhâ şehadeh, eşhedu en lâ ilâhe illa’llâh, ve eşhedu enne Muhammede’r-Rasûlullahi sallallâhu te’âlâ ‘aleyhi ve sellem:"
+      },
+      {
+        "id": "maghrib-27",
+        "title": "İsm-i A’zam Duâsı",
+        "repeat": 1,
+        "arabic": "يَا مُتَعَالِ يَا اَللّٰهُ❁ يَا رَحْمٰنُ يَا اَللّٰهُ❁\nيَا رَحِيمُ يَا اَللّٰهُ❁ يَا كَرِيمُ يَا اَللّٰهُ❁\nيَا مَجِيدُ يَا اَللّٰهُ❁ يَا فَرْدُ يَا اَللّٰهُ❁\nيَا وِتْرُ يَا اَللّٰهُ❁ يَا أَحَدُ يَا اَللّٰهُ❁",
+        "turkish": "Bismillâhirrahmânirrahîm Yâ Cemîlu Yâ Allah, Yâ Karîbu Yâ Allah Yâ Mucîbu Yâ Allah, Yâ Habîbu Yâ Allah Yâ Raûfu Yâ Allah, Yâ Atûfu Yâ Allah Yâ Ma’rûfu Yâ Allah, Yâ Latîfu Yâ Allah Yâ Azîmu Yâ Allah, Yâ Hannânu Yâ Allah Yâ Mennânu Yâ Allah, Yâ Deyyânu Yâ Allah",
+        "meaning": "İsm-i A’zam Duâsı:"
+      },
+      {
+        "id": "maghrib-28",
+        "title": "Yâ Subhânu Yâ Allah, Yâ Emânu Yâ Allah Y…",
+        "repeat": 1,
+        "arabic": "يَا صَمَدُ يَا اَللّٰهُ❁ يَا مَحْمُودُ يَا اَللّٰهُ❁\nيَا صَادِقَ الْوَعْدِ يَا اَللّٰهُ❁ يَا عَلِيُّ يَا اَللّٰهُ❁\nيَا غَنِيُّ يَا اَللّٰهُ❁ يَا شَافِي يَا اَللّٰهُ❁",
+        "turkish": "",
+        "lines": [
+          "Yâ Subhânu Yâ Allah, Yâ Emânu Yâ Allah Yâ Burhânu Yâ Allah, Yâ Sultânu Yâ Allah",
+          "Yâ Muste’ânu Yâ Allah, Yâ Muhsinu Yâ Allah Yâ Mute’âl Yâ Allah, Yâ Rahmânu Yâ Allah",
+          "Yâ Rahîmu Yâ Allah, Yâ Kerîmu Yâ Allah Yâ Mecîdu Yâ Allah, Yâ Ferdu Yâ Allah"
+        ]
+      },
+      {
+        "id": "maghrib-29",
+        "title": "Yâ Vitru Yâ Allah, Yâ Ehadu Yâ Allah Yâ …",
+        "repeat": 1,
+        "arabic": "يَا كَافِي يَا اَللّٰهُ❁ يَا مُعَافِي يَا اَللّٰهُ❁\nيَا بَاقِي يَا اَللّٰهُ❁ يَا هَادِي يَااَللّٰهُ❁\nيَا قَادِرُ يَا اَللّٰهُ❁ يَا سَاتِرُ يَا اَللّٰهُ❁",
+        "turkish": "",
+        "lines": [
+          "Yâ Vitru Yâ Allah, Yâ Ehadu Yâ Allah Yâ Samedu Yâ Allah, Yâ Mahmûdu Yâ Allah",
+          "Yâ Sâdika’l-va’di Yâ Allah, Yâ ‘Aliyyu Yâ Allah Yâ Ğaniyyu Yâ Allah, Yâ Şâfî Yâ Allah",
+          "Yâ Kâfî Yâ Allah, Yâ Mu’âfî Yâ Allah Yâ Bâkî Yâ Allah, Yâ Hâdî Yâ Allah"
+        ]
+      },
+      {
+        "id": "maghrib-30",
+        "title": "Yâ Kâdiru Yâ Allah, Yâ Sâtiru Yâ Allah Y…",
+        "repeat": 1,
+        "arabic": "يَا قَهَّارُ يَا اَللّٰهُ❁ يَا جَبَّارُ يَا اَللّٰهُ❁",
+        "turkish": "Yâ Kâdiru Yâ Allah, Yâ Sâtiru Yâ Allah Yâ Kahhâru Yâ Allah, Yâ Cebbâru Yâ Allah Yâ Ğaffâru Yâ Allah, Yâ Fettâhu Yâ Allah"
+      },
+      {
+        "id": "maghrib-31",
+        "title": "Sonra eller yukarı kaldırılır ve şöyle duâ edilir",
+        "repeat": 1,
+        "arabic": "يَا غَفَّارُ يَا اَللّٰهُ❁ يَا فَتَّاحُ يَا اَللّٰهُ❁",
+        "turkish": "Yâ Rabbe’s-semâvâti ve’l-ard, Yâ Ze’l-celâli ve’l-ikrâm. Nes’eluke bi hakki hâzihi’l-esmâi kullihâ en tusalliye ‘alâ seyyidinâ Muhammedin ve ‘alâ âl-i seyyidinâ Muhammed, ve’rham seyyidenâ Muhammeden kemâ salleyte ve sellemte ve bârakte ve rahimte ve terahhamte ‘alâ seyyidinâ İbrâhîme ve ‘alâ âl-i seyyidinâ İbrâhîme fi’l-‘âlemîn, Rabbenâ inneke hamîdun mecîd, bi rahmetike Yâ Erhame’r-Râhimîn, ve’l-hamdu lillâhi Rabbi’l-‘alemîn.",
+        "meaning": "Sonra eller yukarı kaldırılır ve şöyle duâ edilir:"
+      },
+      {
+        "id": "maghrib-32",
+        "title": "Zikir (3×)",
+        "repeat": 3,
+        "arabic": "جَلَّ جَلَالُهُ، يَا رَبَّ السَّمَاوَاتِ وَاْلأَرْضِ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ، نَسْأَلُكَ بِحَقِّ هٰذِهِ الْأَسْمَاءِ كُلِّهَا أَنْ تُصَلِّيَ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ، وَارْحَمْ سَيِّدَنَا مُحَمَّدًا كَمَا صَلَّيْتَ وَسَلَّمْتَ وَبَارَكْتَ وَرَحِمْتَ وَتَرَحَّمْتَ عَلَى سَيِّدِنَا إِبْرَاهِيمَ وَعَلَى آلِ سَيِّدِنَا إِبْرَاهِيمَ فِي الْعَالَمِينَ ربَّنَا إِنَّكَ حَمِيدٌ مَجِيدٌ، بِرَحْمَتِكَ يَا أَرْحَمَ الرَّاحِمِينَ، آمِينَ، وَالْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِينَ❁",
+        "turkish": "E’ûzu bi’llahi’s-semî’i’l-‘alîmi mine’ş-şeytânirracîm",
+        "meaning": "Bundan sonra Haşr sûresinin son âyetleri okunur:"
+      },
+      {
+        "id": "maghrib-33",
+        "title": "Bismillâhirrahmânirrahîm",
+        "repeat": 1,
+        "arabic": "﴿ هُوَ اللّٰهُ الَّذ۪ي لَٓا اِلٰهَ اِلَّا هُوَۚ عَالِمُ الْغَيْبِ وَالشَّهَادَةِۚ هُوَ الرَّحْمٰنُ الرَّح۪يمُ❁ هُوَ اللّٰهُ الَّذ۪ي لَٓا اِلٰهَ اِلَّا هُوَۚ اَلْمَلِكُ الْقُدُّوسُ السَّلَامُ الْمُؤْمِنُ الْمُهَيْمِنُ الْعَز۪يزُ الْجَبَّارُ الْمُتَكَبِّرُۜ سُبْحَانَ اللّٰهِ عَمَّا يُشْرِكُونَ❁ هُوَ اللّٰهُ الْخَالِقُ الْبَارِئُ الْمُصَوِّرُ لَهُ الْاَسْمَٓاءُ الْحُسْنٰىۜ يُسَبِّحُ لَهُ مَا فِي السَّمٰوَاتِ وَالْاَرْضِۚ وَهُوَ الْعَز۪يزُ الْحَك۪يمُ❁﴾\nصَدَقَ اللّٰهُ العَظِيمُ",
+        "turkish": "Bismillâhirrahmânirrahîm Huve’llâhullezî lâ ilâhe illâhû, ‘Âlimu’l-ğaybi ve’ş-şehâdeti huve’r-Rahmânu’r-Rahîm. Huve’llâhullezî lâ ilâhe illâhû, el-Meliku’l-Kuddûsu’s-Selâmu’l-Mu’minu’l-Muheyminu’l-‘Azîzu’l-Cebbâru’l-Mutekebbir, Subhâne’llâhi ammâ yuşrikûn."
+      },
+      {
+        "id": "maghrib-34",
+        "title": "Huve’llâhu’l-Hâliku’l-Bâriu’l-Musavviru …",
+        "repeat": 1,
+        "arabic": "",
+        "turkish": "Huve’llâhu’l-Hâliku’l-Bâriu’l-Musavviru lehu’l-esmâul husnâ, yusebbihu lehû mâ fi’s-semâvâti ve’l-ard, ve huve’l-‘Azîzu’l-Hakîm. Sadekallahu’l-‘Azîm."
+      }
+    ]
   },
-  isha: {
-    label: 'Yatsı',
-    subtitle: 'Yatsı namazı büyük tesbihatı',
-    steps: [ISTIGHFAR_3, ENTESSELAM, ...CORE_AFTER_SUNNAH, ...AMENERRASULU_PARTS],
-  },
+  "isha": {
+    "label": "Yatsı",
+    "subtitle": "Yatsı namazı tesbihatı",
+    "steps": [
+      {
+        "id": "isha-1",
+        "title": "Estağfirullâh",
+        "repeat": 3,
+        "arabic": "أَسْتَغْفِرُ اللّٰهَ",
+        "turkish": "Estağfirullâh",
+        "meaning": "Yatsı namazının farzı kılınıp selâm verildikten sonra:"
+      },
+      {
+        "id": "isha-2",
+        "title": "Allâhumme ente’s-selâmu ve minke’s-selâm…",
+        "repeat": 1,
+        "arabic": "اَللّٰهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ❁",
+        "turkish": "Allâhumme ente’s-selâmu ve minke’s-selâm, tebârakte Yâ Ze’l-Celâli ve’l İkrâm."
+      },
+      {
+        "id": "isha-3",
+        "title": "denir ve eller kaldırılarak \"Salâten Tüncînâ\" (Salat",
+        "repeat": 1,
+        "arabic": "اَللّٰهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلىَ آلِ سَيِّدِنَا مُحَمَّدٍ، صَلَاةً تُنْجِينَا بِهَا مِنْ جَمِيعِ الْأَهْوَالِ وَالْأَفَاتِ، وَتَقْضِى لَنَا بِهَا جَمِيعَ الْحَاجَاتِ، وَتُطَهِّرُنَا بِهَا مِنْ جَمِيعِ السَّيِّئَاتِ، وَتَرْفَعُنَا بِهَا عِنْدَكَ أَعْلَى الدَّرَجَاتِ، وَتُبَلِّغُنَا بِهَا أَقْصَى الْغَايَاتِ، مِنْ جَمِيعِ الْخَيْرَاتِ فِي الْحَيَاةِ وَبَعْدَ الْمَمَاتِ، آمِينَ يَا مُجِيبَ الدَّعَوَاتِ، وَالْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِينَ❁\nسُبْحَانَ اللّٰهِ وَالْحَمْدُ لِلّٰهِ وَلَا إِلٰهَ إِلَّا اللّٰهُ وَاللّٰهُ أَكْبَرُ، وَلَاحَوْلَ وَلَا قُوَّةَ إِلَّا بِاللّٰهِ الْعَلِيِّ الْعَظِيمِ❁\nبِسْـــــمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيـمِ\n﴿اَللّٰهُ لَا إِلَهَ إِلَّا هُوَ الْحَيُّ القَيُّومُ، لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ، لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ، مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ، يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ، وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَآءَ، وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ، وَلَا يَؤُدُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ﴾❁",
+        "turkish": "Allâhumme salli ‘alâ seyyidinâ Muhammedin ve ‘alâ âl-i seyyidinâ Muhammed. Salâten tuncînâ bihâ min cemî’i’l-ehvâli ve’l-‘âfât. Ve takdî lenâ bihâ cemî’a’l-hâcât. Ve tutahhirunâ bihâ min cemî’i’s-seyyiât.",
+        "meaning": "denir ve eller kaldırılarak \"Salâten Tüncînâ\" (Salat-ı Münciye) okunur:"
+      },
+      {
+        "id": "isha-4",
+        "title": "Ve terfe’unâ bihâ ‘indeke a’le’d-derecât…",
+        "repeat": 1,
+        "arabic": "سُبْحَانَ اللّٰهِ بُكْرَةً وَأَصِيلًا ﴿سُبْحَانَ اللّٰهِ﴾\nاَلْحَمْدُ لِلّٰهِ حَمْدًا كَثِيرًا ﴿اَلْحَمْدُ لِلّٰهِ﴾\nاللّٰهُ أَكْبَرُ كَبِيرًا ﴿اللّٰهُ أَكْبَرُ﴾",
+        "turkish": "Ve terfe’unâ bihâ ‘indeke a’le’d-derecât. Ve tubelliğunâ bihâ aksa’l-ğâyât, min cemî’i’l-hayrâti fi’l-hayâti ve be’de’l-memât. Âmîn Yâ Mucîbe’d-de’avât, ve’l-hamdu lillâhi Rabbi’l ‘âlemîn."
+      },
+      {
+        "id": "isha-5",
+        "title": "Son sünnetten ve vitirden sonra şu duâ okunur",
+        "repeat": 1,
+        "arabic": "لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، يُحْيِي وَيُمِيتُ، وَهُوَ حَيٌّ لَا يَمُوتُ، بِيَدِهِ الْخَيْرُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ وَإِلَيْهِ الْمَصِيرُ❁",
+        "turkish": "Subhanellâhi ve’l-hamdu lillâhi ve lâ ilâhe illallâhu ve’llâhu ekber, ve lâ havle ve lâ kuvvete illâ billâhi’l-‘aliyyi’l-‘azîm.",
+        "meaning": "Son sünnetten ve vitirden sonra şu duâ okunur:"
+      },
+      {
+        "id": "isha-6",
+        "title": "Bu duâdan sonra \"Âyetü'l Kürsî\" okunur",
+        "repeat": 1,
+        "arabic": "بِسْـــــمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيـمِ❁ ﴿إِنَّ اللّٰهَ وَمَلٓئِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ يَا أَيُّهَا الَّذِينَ أٰمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا﴾❁ لَبَّيْكَ، [اَللّٰهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ، بِعَدَدِ كُلِّ دَاءٍ وَدَوَاءٍ وَبَارِكْ وَسَلِّمْ عَلَيْهِ وَعَلَيْهِمْ كَثِيرًا] كَثِيرًا❁ صَلِّ وَسَلِّمْ يَا رَبِّ عَلَى حَبِيبِكَ مُحَمَّدٍ وَعَلَى جَمِيعِ الْأَنْبِيَاءِ وَالْمُرْسَلِينَ❁ وَعَلَى آلِ كُلٍّ وَصَحْبِ كُلٍّ أَجْمَعِينَ، آمِينَ، وَالْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِينَ❁",
+        "turkish": "Bismillâhirrahmânirrahîm.",
+        "meaning": "Bu duâdan sonra \"Âyetü'l Kürsî\" okunur:"
+      },
+      {
+        "id": "isha-7",
+        "title": "Allâhu lâ ilâhe illâ huve’l-Hayyu’l-Kayy…",
+        "repeat": 1,
+        "arabic": "أَلْفُ أَلْفِ صَلَاةٍ وَأَلْفُ أَلْفِ سَلَامٍ عَلَيْكَ يَا رَسُولَ اللّٰهِ❁",
+        "turkish": "Allâhu lâ ilâhe illâ huve’l-Hayyu’l-Kayyûm, lâ te’huzuhû sinetun ve lâ nevm, lehû mâ fi’s-semâvâti ve mâ fi’l-ard, men ze’llezî yeşfe’u ‘indehû illâ bi iznih, ye’lemu mâ beyne eydîhim ve mâ halfehum, ve lâ yuhîtûne bi şey’in min ‘ilmihî illâ bimâ şâ’, vesi’a kursiyyuhu’s-semâvâti ve’l-ard, ve lâ ye’ûduhû hifzuhumâ ve huve’l-‘Aliyyu’l-‘Azîm.﴾"
+      },
+      {
+        "id": "isha-8",
+        "title": "Daha sonra",
+        "repeat": 1,
+        "arabic": "أَلْفُ أَلْفِ صَلَاةٍ وَأَلْفُ أَلْفِ سَلَامٍ عَلَيْكَ يَا حَبِيبَ اللّٰهِ❁\nأَلْفُ أَلْفِ صَلَاةٍ وَأَلْفُ أَلْفِ سَلَامٍ عَلَيْكَ يَا أَمِينَ وَحْيِ اللّٰهِ❁\nاَللّٰهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِهِ وَأَصْحَابِهِ، بِعَدَدِ أَوْرَاقِ الْأَشْجَارِ، وَأَمْوَاجِ الْبِحَارِ، وَقَطَرَاتِ الْأَمْطَارِ❁ وَاغْفِرْ لَنَا وَارْحَمْنَا وَالْطُفْ بِنَا يَا إِلٰهَنَا بِكُلِّ صَلَاةٍ مِنْهَا شَهَادَةً: أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللّٰهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللّٰهِ صَلَّى اللّٰهُ تَعَالَى عَلَيْهِ وَسَلَّمْ❁",
+        "turkish": "Subhânellâhi bukraten ve esîlâ (Sübhânallah 33 defa) Elhamdulillâhi hamden kesîrâ (Elhamdulillah 33 defa) Allâhu Ekberu kebîrâ (Allâhu Ekber 33 defa)",
+        "meaning": "Daha sonra:"
+      },
+      {
+        "id": "isha-9",
+        "title": "denilir ve şu duâ okunur",
+        "repeat": 1,
+        "arabic": "بِسْـــــمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيـمِ",
+        "turkish": "Lâ ilâhe illallâhu vahdehû lâ şerîke leh, lehu’l-mulku ve lehu’l-hamdu ve huve ‘alâ kulli şey’in kadîr ve ileyhi’l-masîr.",
+        "meaning": "denilir ve şu duâ okunur:"
+      },
+      {
+        "id": "isha-10",
+        "title": "Otuzüçüncüsünde \"Muhammedu’r-Rasûlullahi sallâllâhu ",
+        "repeat": 1,
+        "arabic": "يَا جَمِيلُ يَا اَللّٰهُ❁ يَا قَرِيبُ يَا اَللّٰهُ❁",
+        "turkish": "Bismillâhirrahmânirrahîm. İnne’llâhe ve melâiketehû yusallûne ‘ale’n-nebiyy, yâ eyyuhe’llezîne âmenû sallû aleyhi ve sellimû teslîmâ, lebbeyk.",
+        "meaning": "Otuzüçüncüsünde \"Muhammedu’r-Rasûlullahi sallâllâhu te’âlâ aleyhi ve sellem\" ilave edildikten sonra aşağıdaki duâlar okunur:"
+      },
+      {
+        "id": "isha-11",
+        "title": "Zikir (3×)",
+        "repeat": 3,
+        "arabic": "يَا مُجِيبُ يَا اَللّٰهُ❁ يَا حَبِيبُ يَا اَللّٰهُ❁",
+        "turkish": "[Allâhumme salli ‘alâ seyyidinâ Muhammedin ve ‘alâ âl-i seyyidinâ Muhammed, bi ‘adedi kulli dâin ve devâin ve bârik ve sellim ‘aleyhi ve ‘aleyhim kesîrân] kesîrâ."
+      },
+      {
+        "id": "isha-12",
+        "title": "Salli ve sellim Yâ Rabbi ‘alâ habîbike M…",
+        "repeat": 1,
+        "arabic": "يَا رَؤُوفُ يَا اَللّٰهُ❁ يَا عَطُوفُ يَا اَللّٰهُ❁\nيَا مَعْروُفُ يَا اَللّٰهُ❁ يَا لَطِيفُ يَا اَللّٰهُ❁",
+        "turkish": "Salli ve sellim Yâ Rabbi ‘alâ habîbike Muhammedin ve ‘alâ cemî’i’l-enbiyâi ve’l-murselîn, ve ‘alâ âl’-i kullin ve sahbi kullin ecme’în, âmîn ve’l-hamdu li’llâhi Rabbi’l-‘alemîn. Elfu elfi salâtin ve elfu elfi selâmin ‘aleyke Yâ Râsulallâh"
+      },
+      {
+        "id": "isha-13",
+        "title": "Elfu elfi salâtin ve elfu elfi selâmin ‘…",
+        "repeat": 1,
+        "arabic": "يَا عَظِيمُ يَا اَللّٰهُ❁ يَا حَنَّانُ يَا اَللّٰهُ❁\nيَا مَنَّانُ يَا اَللّٰهُ❁ يَا دَيَّانُ يَا اَللّٰهُ❁",
+        "turkish": "Elfu elfi salâtin ve elfu elfi selâmin ‘aleyke Yâ Habîballâh Elfu elfi salâtin ve elfu elfi selâmin ‘aleyke Yâ Emîne Vahyillâh."
+      },
+      {
+        "id": "isha-14",
+        "title": "Allâhumme salli ve sellim ve bârik ‘alâ …",
+        "repeat": 1,
+        "arabic": "يَا سُبْحَانُ يَا اَللّٰهُ❁ يَا أَمَانُ يَا اَللّٰهُ❁",
+        "turkish": "Allâhumme salli ve sellim ve bârik ‘alâ seyyidinâ Muhammedin ve ‘alâ ‘âlihî ve ashâbih, bi ‘adedi evrâki’l-eşcâr, ve emvâci’l-bihâr, ve katerâti’l-emtâr. Vağfir lenâ ve’rhamnâ ve’ltuf binâ Yâ İlâhenâ bi kulli salâtin minhâ şehadeh, eşhedu en lâ ilâhe illa’llâh, ve eşhedu enne Muhammede’r-Rasûlullâhi sallâllâhu te’âlâ ‘aleyhi ve sellem:"
+      },
+      {
+        "id": "isha-15",
+        "title": "İsm-i A’zam Duâsı",
+        "repeat": 1,
+        "arabic": "يَا بُرْهَانُ يَا اَللّٰهُ❁ يَا سُلطَانُ يَا اَللّٰهُ❁\nيَا مُسْتَعَانُ يَا اَللّٰهُ❁ يَا مُحْسِنُ يَا اَللّٰهُ❁\nيَا مُتَعَالِ يَا اَللّٰهُ❁ يَا رَحْمٰنُ يَا اَللّٰهُ❁\nيَا رَحِيمُ يَا اَللّٰهُ❁ يَا كَرِيمُ يَا اَللّٰهُ❁",
+        "turkish": "Bismillâhirrahmânirrahîm Yâ Cemîlu Yâ Allah, Yâ Karîbu Yâ Allah Yâ Mucîbu Yâ Allah, Yâ Habîbu Yâ Allah Yâ Raûfu Yâ Allah, Yâ Atûfu Yâ Allah Yâ Ma’rûfu Yâ Allah, Yâ Latîfu Yâ Allah Yâ Azîmu Yâ Allah, Yâ Hannânu Yâ Allah Yâ Mennânu Yâ Allah, Yâ Deyyânu Yâ Allah",
+        "meaning": "İsm-i A’zam Duâsı:"
+      },
+      {
+        "id": "isha-16",
+        "title": "Yâ Subhânu Yâ Allah, Yâ Emânu Yâ Allah Y…",
+        "repeat": 1,
+        "arabic": "يَا مَجِيدُ يَا اَللّٰهُ❁ يَا فَرْدُ يَا اَللّٰهُ❁\nيَا وِتْرُ يَا اَللّٰهُ❁ يَا أَحَدُ يَا اَللّٰهُ❁\nيَا صَمَدُ يَا اَللّٰهُ❁ يَا مَحْمُودُ يَا اَللّٰهُ❁",
+        "turkish": "",
+        "lines": [
+          "Yâ Subhânu Yâ Allah, Yâ Emânu Yâ Allah Yâ Burhânu Yâ Allah, Yâ Sultânu Yâ Allah",
+          "Yâ Muste’ânu Yâ Allah, Yâ Muhsinu Yâ Allah Yâ Mute’âl Yâ Allah, Yâ Rahmânu Yâ Allah",
+          "Yâ Rahîmu Yâ Allah, Yâ Kerîmu Yâ Allah Yâ Mecîdu Yâ Allah, Yâ Ferdu Yâ Allah"
+        ]
+      },
+      {
+        "id": "isha-17",
+        "title": "Yâ Vitru Yâ Allah, Yâ Ehadu Yâ Allah Yâ …",
+        "repeat": 1,
+        "arabic": "يَا صَادِقَ الْوَعْدِ يَا اَللّٰهُ❁ يَا عَلِيُّ يَا اَللّٰهُ❁\nيَا غَنِيُّ يَا اَللّٰهُ❁ يَا شَافِي يَا اَللّٰهُ❁\nيَا كَافِي يَا اَللّٰهُ❁ يَا مُعَافِي يَا اَللّٰهُ❁",
+        "turkish": "",
+        "lines": [
+          "Yâ Vitru Yâ Allah, Yâ Ehadu Yâ Allah Yâ Samedu Yâ Allah, Yâ Mahmûdu Yâ Allah",
+          "Yâ Sâdika’l-va’di Yâ Allah, Yâ ‘Aliyyu Yâ Allah Yâ Ğaniyyu Yâ Allah, Yâ Şâfî Yâ Allah",
+          "Yâ Kâfî Yâ Allah, Yâ Mu’âfî Yâ Allah Yâ Bâkî Yâ Allah, Yâ Hâdî Yâ Allah"
+        ]
+      },
+      {
+        "id": "isha-18",
+        "title": "Yâ Kâdiru Yâ Allah, Yâ Sâtiru Yâ Allah Y…",
+        "repeat": 1,
+        "arabic": "يَا بَاقِي يَا اَللّٰهُ❁ يَا هَادِي يَااَللّٰهُ❁",
+        "turkish": "Yâ Kâdiru Yâ Allah, Yâ Sâtiru Yâ Allah Yâ Kahhâru Yâ Allah, Yâ Cebbâru Yâ Allah Yâ Ğaffâru Yâ Allah, Yâ Fettâhu Yâ Allah"
+      },
+      {
+        "id": "isha-19",
+        "title": "Sonra eller yukarı kaldırılır ve şöyle duâ edilir",
+        "repeat": 1,
+        "arabic": "يَا قَادِرُ يَا اَللّٰهُ❁ يَا سَاتِرُ يَا اَللّٰهُ❁\nيَا قَهَّارُ يَا اَللّٰهُ❁ يَا جَبَّارُ يَا اَللّٰهُ❁",
+        "turkish": "Yâ Rabbe’s-semâvâti ve’l-ard, Yâ Ze’l-celâli ve’l-ikrâm. Nes’eluke bi-hakkı hâzihi’l-esmâi kullihâ en-tusalliye ‘alâ seyyidinâ Muhammedin ve ‘alâ âl-i seyyidinâ Muhammed.",
+        "meaning": "Sonra eller yukarı kaldırılır ve şöyle duâ edilir:"
+      },
+      {
+        "id": "isha-20",
+        "title": "Ve’rham seyyidenâ Muhammeden kemâ salley…",
+        "repeat": 1,
+        "arabic": "يَا غَفَّارُ يَا اَللّٰهُ❁ يَا فَتَّاحُ يَا اَللّٰهُ❁",
+        "turkish": "Ve’rham seyyidenâ Muhammeden kemâ salleyte ve sellemte ve bârakte ve rahimte ve terahhamte ‘alâ seyyidinâ İbrâhîme ve ‘alâ âl-i seyyidinâ İbrâhîme fi’l-‘âlemîn, Rabbenâ inneke hamîdun mecîd, bi rahmetike Yâ Erhame’r-Râhimîn, ve’l-hamdu lillâhi Rabbi’l-‘alemîn."
+      },
+      {
+        "id": "isha-21",
+        "title": "Bundan sonra Bakara sûresi 285-286. âyetleri (Âmener",
+        "repeat": 1,
+        "arabic": "جَلَّ جَلَالُهُ، يَا رَبَّ السَّمَاوَاتِ وَاْلأَرْضِ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ، نَسْأَلُكَ بِحَقِّ هٰذِهِ الْأَسْمَاءِ كُلِّهَا أَنْ تُصَلِّيَ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ، وَارْحَمْ سَيِّدَنَا مُحَمَّدًا كَمَا صَلَّيْتَ وَسَلَّمْتَ وَبَارَكْتَ وَرَحِمْتَ وَتَرَحَّمْتَ عَلَى سَيِّدِنَا إِبْرَاهِيمَ وَعَلَى آلِ سَيِّدِنَا إِبْرَاهِيمَ فِي الْعَالَمِينَ ربَّنَا إِنَّكَ حَمِيدٌ مَجِيدٌ، بِرَحْمَتِكَ يَا أَرْحَمَ الرَّاحِمِينَ، آمِينَ، وَالْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِينَ❁\n﴿اٰمَنَ الرَّسُولُ بِمَٓا اُنْزِلَ اِلَيْهِ مِنْ رَبِّه۪ وَالْمُؤْمِنُونَۜ كُلٌّ اٰمَنَ بِاللّٰهِ وَمَلٰٓئِكَتِه۪ وَكُتُبِه۪ وَرُسُلِه۪ۜ لَا نُفَرِّقُ بَيْنَ اَحَدٍ مِنْ رُسُلِه۪۠ وَقَالُوا سَمِعْنَا وَاَطَعْنَا غُفْرَانَكَ رَبَّنَا وَاِلَيْكَ الْمَص۪يرُ❁ لَا يُكَلِّفُ اللّٰهُ نَفْسًا اِلَّا وُسْعَهَاۜ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْۜ رَبَّنَا لَا تُؤَاخِذْنَٓا اِنْ نَس۪ينَٓا اَوْ اَخْطَأْنَاۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَٓا اِصْرًا كَمَا حَمَلْتَهُ عَلَى الَّذ۪ينَ مِنْ قَبْلِنَاۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِه۪ۚ وَاعْفُ عَنَّا۠ وَاغْفِرْ لَنَا۠ وَارْحَمْنَا۠ اَنْتَ مَوْلٰينَا فَانْصُرْنَا عَلَى الْقَوْمِ الْكَافِر۪ينَ❁﴾",
+        "turkish": "E’ûzu bi’llahi mine’ş-şeytânirracîm Bismillâhirrahmânirrahîm",
+        "meaning": "Bundan sonra Bakara sûresi 285-286. âyetleri (Âmenerrasûlü) okunur:"
+      },
+      {
+        "id": "isha-22",
+        "title": "Âmene’r-rasûlu bimâ unzile ileyhi mi’r-r…",
+        "repeat": 1,
+        "arabic": "صَدَقَ اللّٰهُ العَظِيمُ",
+        "turkish": "Âmene’r-rasûlu bimâ unzile ileyhi mi’r-rabbihî ve’l-mu’minûn. Kullun âmene bi’llâhi ve melâiketihî ve kutubihî ve rusulih, la nuferriku beyne ehadi’m-mi’r-rusulih, ve kâlû semi’nâ ve ata’nâ ğufrâneke Rabbenâ ve ileyke’l-masîr."
+      },
+      {
+        "id": "isha-23",
+        "title": "Lâ yukellifullâhu nefsen illâ vus’ahâ, l…",
+        "repeat": 1,
+        "arabic": "",
+        "turkish": "Lâ yukellifullâhu nefsen illâ vus’ahâ, lehâ mâ kesebet ve ‘aleyhâ me’ktesebet. Rabbenâ lâ tuâhiznâ in nesînâ ev ahta’nâ. Rabbenâ ve lâ tahmil ‘aleynâ isran kemâ hameltehû ‘ale’llezîne min kablinâ. Rabbenâ ve lâ tuhammilnâ mâ lâ tâkate lenâ bih."
+      },
+      {
+        "id": "isha-24",
+        "title": "Va’fu’annâ va’ğfirlenâ ve’rhamnâ, ente M…",
+        "repeat": 1,
+        "arabic": "",
+        "turkish": "Va’fu’annâ va’ğfirlenâ ve’rhamnâ, ente Mevlânâ fe’nsurnâ ‘ale’l-kavmi’l-kâfirîn. Sadekallahu’l-‘Azîm."
+      }
+    ]
+  }
 };
