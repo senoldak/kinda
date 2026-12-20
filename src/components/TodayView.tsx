@@ -7,7 +7,12 @@ import {
 } from '../lib/gamification';
 import { STRINGS } from '../lib/i18n';
 import { getCityById } from '../lib/norwayCities';
-import { getNextPrayerInfo, getPrayerTimesForCity } from '../lib/prayerTimes';
+import {
+  fetchDiyanetPrayerTimes,
+  getNextPrayerInfo,
+  getPrayerTimesForCity,
+  type FormattedPrayerTimes,
+} from '../lib/prayerTimes';
 import type {
   DayRecord,
   KindaState,
@@ -36,6 +41,7 @@ export function TodayView({
   onSetPrayer,
 }: TodayViewProps) {
   const [nowTick, setNowTick] = useState(() => new Date());
+  const [liveDiyanet, setLiveDiyanet] = useState<FormattedPrayerTimes | null>(null);
 
   useEffect(() => {
     const id = window.setInterval(() => setNowTick(new Date()), 30000);
@@ -47,7 +53,25 @@ export function TodayView({
   const selectedCity = getCityById(state.settings.cityId);
   const calcMethod = state.settings.calcMethod ?? 'mwl_hanafi';
   const asrSchool = state.settings.asrSchool ?? 'hanafi';
-  const prayerTimes = getPrayerTimesForCity(selectedCity, nowTick, calcMethod, asrSchool);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (calcMethod !== 'diyanet') {
+      setLiveDiyanet(null);
+      return;
+    }
+    fetchDiyanetPrayerTimes(selectedCity, new Date(), asrSchool).then((res) => {
+      if (!cancelled && res) setLiveDiyanet(res);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedCity.id, calcMethod, asrSchool]);
+
+  const prayerTimes =
+    calcMethod === 'diyanet' && liveDiyanet
+      ? liveDiyanet
+      : getPrayerTimesForCity(selectedCity, nowTick, calcMethod, asrSchool);
   const nextPrayer = getNextPrayerInfo(selectedCity, nowTick, calcMethod, asrSchool);
 
   const completedPrayers = countCompletedPrayers(day);

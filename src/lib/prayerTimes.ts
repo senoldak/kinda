@@ -77,6 +77,67 @@ export function getPrayerTimesForCity(
   };
 }
 
+function cleanApiTime(raw: string | undefined): string {
+  if (!raw) return '00:00';
+  const match = raw.match(/\d{2}:\d{2}/);
+  return match ? match[0] : '00:00';
+}
+
+/**
+ * Fetches official Diyanet (method=13) prayer times via Aladhan API,
+ * cached per city/day/school in localStorage, with offline fallback.
+ */
+export async function fetchDiyanetPrayerTimes(
+  city: CityOption,
+  date: Date = new Date(),
+  asrSchool: AsrSchool = 'hanafi',
+): Promise<FormattedPrayerTimes | null> {
+  const dd = String(date.getDate()).padStart(2, '0');
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const yyyy = date.getFullYear();
+  const cacheKey = `virdly_diyanet_${city.id}_${yyyy}-${mm}-${dd}_${asrSchool}`;
+
+  if (typeof window !== 'undefined' && window.localStorage) {
+    try {
+      const cached = window.localStorage.getItem(cacheKey);
+      if (cached) return JSON.parse(cached) as FormattedPrayerTimes;
+    } catch {
+      // Ignore cache read errors
+    }
+  }
+
+  try {
+    const school = asrSchool === 'shafi' ? 0 : 1;
+    const url = `https://api.aladhan.com/v1/timings/${dd}-${mm}-${yyyy}?latitude=${city.lat}&longitude=${city.lon}&method=13&school=${school}`;
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const json = (await res.json()) as {
+      data?: { timings?: Record<string, string> };
+    };
+    const t = json.data?.timings;
+    if (!t) return null;
+
+    const formatted: FormattedPrayerTimes = {
+      fajr: cleanApiTime(t.Fajr),
+      dhuhr: cleanApiTime(t.Dhuhr),
+      asr: cleanApiTime(t.Asr),
+      maghrib: cleanApiTime(t.Maghrib),
+      isha: cleanApiTime(t.Isha),
+    };
+
+    if (typeof window !== 'undefined' && window.localStorage) {
+      try {
+        window.localStorage.setItem(cacheKey, JSON.stringify(formatted));
+      } catch {
+        // Ignore quota errors
+      }
+    }
+    return formatted;
+  } catch {
+    return null;
+  }
+}
+
 export function formatRemaining(totalMinutes: number): string {
   const safe = Math.max(0, Math.round(totalMinutes));
   const h = Math.floor(safe / 60);
