@@ -10,7 +10,7 @@ export function IconBrand() {
         stroke-linecap="round"
         stroke-linejoin="round"
       />
-      <circle cx="12" cy="6.8" r="2.2" fill="var(--sand)" />
+      <circle cx="12" cy="6.8" r="2.2" fill="currentColor" />
     </svg>
   );
 }
