@@ -91,6 +91,7 @@ export function createInitialState(): KindaState {
       haptics: true,
       sound: false,
       showArabic: false,
+      cityId: 'NO0301',
       displayName: '',
     },
     virdGoals: DEFAULT_VIRD_GOALS.map((g) => ({ ...g })),

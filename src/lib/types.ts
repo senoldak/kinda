@@ -35,6 +35,7 @@ export interface KindaSettings {
   haptics: boolean;
   sound: boolean;
   showArabic?: boolean;
+  cityId?: string;
   displayName: string;
 }
 

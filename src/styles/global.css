@@ -323,6 +323,18 @@ input:focus-visible {
   color: var(--sand-dark);
 }
 
+.city-select {
+  padding: 0.25rem 0.55rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 /* Prayer Cards */
 .prayer-list {
   display: flex;

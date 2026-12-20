@@ -5,6 +5,8 @@ import {
   countCompletedPrayers,
   isTesbihatComplete,
 } from '../lib/gamification';
+import { getCityById, NORWAY_CITIES } from '../lib/norwayCities';
+import { getNorwayPrayerTimes } from '../lib/prayerTimes';
 import type {
   DayRecord,
   HabitItem,
@@ -26,6 +28,7 @@ interface TodayViewProps {
   onToggleHabit: (habitId: string) => void;
   onAddHabit: (title: string) => void;
   onRemoveHabit: (habitId: string) => void;
+  onChangeCity: (cityId: string) => void;
 }
 
 export function TodayView({
@@ -38,8 +41,11 @@ export function TodayView({
   onToggleHabit,
   onAddHabit,
   onRemoveHabit,
+  onChangeCity,
 }: TodayViewProps) {
   const [newHabit, setNewHabit] = useState('');
+  const selectedCity = getCityById(state.settings.cityId);
+  const prayerTimes = getNorwayPrayerTimes(selectedCity);
 
   const completedPrayers = countCompletedPrayers(day);
   const completedVirds = state.virdGoals.filter(
@@ -103,12 +109,27 @@ export function TodayView({
               <h2 id="prayers-heading" class="card-title">
                 5 Vakit Namaz
               </h2>
-              <span class="card-badge tabular">{completedPrayers} / 5</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                <select
+                  class="city-select"
+                  value={selectedCity.id}
+                  onChange={(e) => onChangeCity((e.target as HTMLSelectElement).value)}
+                  aria-label="Norveç şehri seç"
+                >
+                  {NORWAY_CITIES.map((city) => (
+                    <option key={city.id} value={city.id}>
+                      {city.name}
+                    </option>
+                  ))}
+                </select>
+                <span class="card-badge tabular">{completedPrayers} / 5</span>
+              </div>
             </div>
 
             <div class="prayer-list">
               {PRAYERS.map((prayer) => {
                 const isSealed = day.prayers[prayer.key] !== 'none';
+                const time = prayerTimes[prayer.key];
                 return (
                   <button
                     key={prayer.key}
@@ -126,7 +147,10 @@ export function TodayView({
                       </span>
                       <div>
                         <p class="prayer-name">{prayer.label}</p>
-                        <p class="prayer-hint">{prayer.hint}</p>
+                        <p class="prayer-hint tabular">
+                          {time}
+                          {prayer.key === 'asr' ? ' · Hanefi' : ''}
+                        </p>
                       </div>
                     </div>
                     <span class="habit-check" aria-hidden="true">

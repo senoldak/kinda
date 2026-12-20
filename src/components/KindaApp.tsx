@@ -154,6 +154,16 @@ export function KindaApp() {
     notify('Özel sayaç eklendi');
   };
 
+  const handleChangeCity = (cityId: string) => {
+    setState((prev) => ({
+      ...prev,
+      settings: {
+        ...prev.settings,
+        cityId,
+      },
+    }));
+  };
+
   const handleToggleSetting = (key: 'haptics' | 'sound' | 'showArabic') => {
     setState((prev) => ({
       ...prev,
@@ -261,6 +271,7 @@ export function KindaApp() {
             onToggleHabit={handleToggleHabit}
             onAddHabit={handleAddHabit}
             onRemoveHabit={handleRemoveHabit}
+            onChangeCity={handleChangeCity}
           />
         )}
 

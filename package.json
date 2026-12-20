@@ -16,6 +16,7 @@
   "dependencies": {
     "@astrojs/cloudflare": "12",
     "@astrojs/preact": "^4.1.0",
+    "adhan": "^4.4.6",
     "astro": "^5.7.0",
     "preact": "^10.26.0"
   },
