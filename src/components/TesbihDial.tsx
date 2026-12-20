@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { TESBIHAT_SET } from '../lib/defaults';
+import { STRINGS } from '../lib/i18n';
 import type { CustomZikir, DayRecord, KindaState, TesbihatKey } from '../lib/types';
 
 interface TesbihDialProps {
@@ -53,6 +54,8 @@ export function TesbihDial({
   onClose,
 }: TesbihDialProps) {
   const [selected, setSelected] = useState<string>('subhanallah');
+  const lang = state.settings.lang ?? 'tr';
+  const t = STRINGS[lang];
 
   const standardItem = TESBIHAT_SET.find((t) => t.key === selected);
   const customItem = state.customZikirs.find((z) => z.id === selected);
@@ -223,7 +226,7 @@ export function TesbihDial({
           aria-pressed={Boolean(state.settings.showArabic)}
           onClick={() => onToggleSetting('showArabic')}
         >
-          ع Arapça
+          {t.settings.arabic}
         </button>
         <button
           type="button"
@@ -231,7 +234,7 @@ export function TesbihDial({
           aria-pressed={state.settings.haptics}
           onClick={() => onToggleSetting('haptics')}
         >
-          Titreşim
+          {t.settings.haptics}
         </button>
         <button
           type="button"
@@ -239,14 +242,14 @@ export function TesbihDial({
           aria-pressed={state.settings.sound}
           onClick={() => onToggleSetting('sound')}
         >
-          Ses
+          {t.settings.sound}
         </button>
         <button
           type="button"
           class="dial-chip"
           onClick={handleReset}
         >
-          Sıfırla
+          {t.tesbih.reset}
         </button>
       </div>
     </div>

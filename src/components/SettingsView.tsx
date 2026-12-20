@@ -135,7 +135,7 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
         </div>
 
         <p class="prayer-hint" style={{ margin: '1rem 0 0.5rem', fontWeight: 700 }}>
-          Vurgu Rengi
+          {t.settings.accent}
         </p>
         <div class="accent-row">
           {ACCENTS.map((a) => (
@@ -156,7 +156,7 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
       <section class="card" aria-labelledby="set-type">
         <div class="card-head">
           <h3 id="set-type" class="card-title">
-            Tipografi & Okuma
+            {t.settings.typography}
           </h3>
         </div>
 
@@ -176,7 +176,7 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
         </div>
 
         <p class="prayer-hint" style={{ margin: '1rem 0 0.5rem', fontWeight: 700 }}>
-          Yazı Boyutu
+          {t.settings.fontSize}
         </p>
         <div class="settings-pill-grid">
           {SCALES.map((sc) => (
@@ -196,13 +196,13 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
       <section class="card" aria-labelledby="set-prayer">
         <div class="card-head">
           <h3 id="set-prayer" class="card-title">
-            Namaz Vakitleri
+            {t.settings.prayerTimes}
           </h3>
         </div>
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', marginBottom: '0.9rem' }}>
           <span class="prayer-hint" style={{ fontWeight: 700 }}>
-            Şehir (Avrupa & Türkiye)
+            {t.settings.city}
           </span>
           <select
             class="input"
@@ -218,7 +218,7 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
         </label>
 
         <p class="prayer-hint" style={{ marginBottom: '0.5rem', fontWeight: 700 }}>
-          Hesaplama Takvimi
+          {t.settings.method}
         </p>
         <div class="settings-pill-grid" style={{ gridTemplateColumns: '1fr 1fr', marginBottom: '0.9rem' }}>
           <button
@@ -265,7 +265,7 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
       <section class="card" aria-labelledby="set-prefs">
         <div class="card-head">
           <h3 id="set-prefs" class="card-title">
-            Tercihler
+            {t.settings.prefs}
           </h3>
         </div>
 
@@ -276,7 +276,7 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
             aria-pressed={Boolean(s.showArabic)}
             onClick={() => onUpdateSettings({ showArabic: !s.showArabic })}
           >
-            ع Arapça
+            {t.settings.arabic}
           </button>
           <button
             type="button"
@@ -284,7 +284,7 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
             aria-pressed={s.haptics}
             onClick={() => onUpdateSettings({ haptics: !s.haptics })}
           >
-            Titreşim
+            {t.settings.haptics}
           </button>
           <button
             type="button"
@@ -292,7 +292,7 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
             aria-pressed={s.sound}
             onClick={() => onUpdateSettings({ sound: !s.sound })}
           >
-            Ses
+            {t.settings.sound}
           </button>
         </div>
       </section>

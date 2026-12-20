@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { PRAYERS } from '../lib/defaults';
+import { STRINGS } from '../lib/i18n';
 import { BUYUK_TESBIHAT, type TesbihatStep } from '../lib/tesbihatData';
 import type { DayRecord, KindaState, PrayerKey, TesbihatKey } from '../lib/types';
 import { IconCheck } from './Icons';
@@ -29,6 +30,8 @@ export function TesbihView({
   onToggleSetting,
 }: TesbihViewProps) {
   const [activeTab, setActiveTab] = useState<TesbihTab>('fajr');
+  const lang = state.settings.lang ?? 'tr';
+  const t = STRINGS[lang];
   const [stepIndex, setStepIndex] = useState(0);
   const [stepCount, setStepCount] = useState(0);
   const [finished, setFinished] = useState(false);
@@ -121,7 +124,7 @@ export function TesbihView({
             class={`tesbih-pill ${activeTab === p.key ? 'active' : ''}`}
             onClick={() => handleTabChange(p.key)}
           >
-            {p.label}
+            {t.prayers[p.key]}
           </button>
         ))}
         <button
@@ -131,7 +134,7 @@ export function TesbihView({
           class={`tesbih-pill ${activeTab === 'zikirmatik' ? 'active' : ''}`}
           onClick={() => handleTabChange('zikirmatik')}
         >
-          Sayaç
+          {t.tesbih.sayac}
         </button>
       </div>
 
@@ -244,12 +247,10 @@ export function TesbihView({
               <span class="reader-done-badge">
                 <IconCheck />
               </span>
-              <h2 class="card-title">Tesbihat Tamamlandı</h2>
-              <p class="prayer-hint">
-                Allah kabul etsin. İstersen baştan başlayabilir veya başka bir vakit seçebilirsin.
-              </p>
+              <h2 class="card-title">{t.tesbih.doneTitle}</h2>
+              <p class="prayer-hint">{t.tesbih.doneDesc}</p>
               <button type="button" class="btn btn-primary" onClick={resetReader}>
-                Baştan Başla
+                {t.tesbih.restart}
               </button>
             </div>
           ) : (
@@ -307,8 +308,8 @@ export function TesbihView({
                 >
                   <span>
                     {stepIndex + 1 === steps.length
-                      ? 'Tesbihatı Tamamla'
-                      : 'Devam Et'}
+                      ? t.tesbih.finish
+                      : t.tesbih.continue}
                   </span>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path
@@ -341,7 +342,7 @@ export function TesbihView({
           <section class="card" aria-labelledby="custom-sayac-heading">
             <div class="card-head">
               <h2 id="custom-sayac-heading" class="card-title">
-                Özel Sayaç Ekle
+                {t.tesbih.addCustomSayac}
               </h2>
             </div>
             <form
