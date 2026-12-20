@@ -62,23 +62,36 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
 
   return (
     <div class="bento-stack">
-      <section class="hero-card" aria-labelledby="level-heading">
+      <section class="nordic-strip" aria-labelledby="level-heading">
         <div>
-          <p class="hero-date">Yolculuk & Rütbe</p>
-          <h2 id="level-heading" class="hero-title">
+          <p class="strip-date">Yolculuk & Rütbe</p>
+          <h2 id="level-heading" class="strip-title">
             Seviye {level.level} · {level.title}
           </h2>
-          <p class="hero-sub">
+          <p class="prayer-hint" style={{ marginTop: '0.25rem' }}>
             {streak} günlük seri · {totalZikir} toplam zikir ·{' '}
             {badges.filter((b) => b.unlocked).length}/{badges.length} rozet açık
           </p>
-          <div class="hero-xp-bar">
-            <div class="hero-xp-meta tabular">
+        </div>
+
+        <div class="strip-progress">
+          <div style={{ flex: 1 }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                fontSize: '0.82rem',
+                fontWeight: 700,
+                color: 'var(--ink-muted)',
+                marginBottom: '0.35rem',
+              }}
+              class="tabular"
+            >
               <span>Toplam {totalXp} XP</span>
-              <span>Sonraki seviye: {level.nextLevelXp - level.currentXp} XP</span>
+              <span>{level.nextLevelXp - level.currentXp} XP kaldı</span>
             </div>
-            <div class="hero-track">
-              <div class="hero-fill" style={{ width: `${level.progressPercent}%` }} />
+            <div class="progress-track">
+              <div class="progress-fill saffron" style={{ width: `${level.progressPercent}%` }} />
             </div>
           </div>
         </div>

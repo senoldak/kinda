@@ -18,9 +18,6 @@ body {
   margin: 0;
   min-height: 100dvh;
   background-color: var(--paper);
-  background-image:
-    radial-gradient(circle at 12% 0%, rgba(13, 74, 59, 0.06), transparent 36%),
-    radial-gradient(circle at 88% 8%, rgba(212, 148, 36, 0.07), transparent 32%);
   color: var(--ink);
   overflow-x: hidden;
 }
@@ -32,7 +29,7 @@ h3 {
   font-family: var(--font-display);
   font-weight: 700;
   letter-spacing: -0.025em;
-  line-height: 1.12;
+  line-height: 1.15;
   color: var(--ink);
 }
 
@@ -55,7 +52,7 @@ button {
 
 button:focus-visible,
 input:focus-visible {
-  outline: 2px solid var(--emerald);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -66,7 +63,7 @@ input:focus-visible {
 .arabic {
   font-family: var(--font-arabic);
   direction: rtl;
-  line-height: 1.75;
+  line-height: 1.7;
 }
 
 /* Shell */
@@ -98,20 +95,19 @@ input:focus-visible {
 }
 
 .brand-seal {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: var(--emerald);
-  color: var(--paper);
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--ink);
+  color: var(--paper-elevated);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 3px 0 var(--emerald-dark);
 }
 
 .brand-title {
   font-family: var(--font-display);
-  font-size: 1.55rem;
+  font-size: 1.45rem;
   font-weight: 800;
   letter-spacing: -0.03em;
 }
@@ -119,8 +115,8 @@ input:focus-visible {
 .desktop-nav {
   display: none;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.3rem;
+  gap: 0.25rem;
+  padding: 0.28rem;
   background: var(--paper-elevated);
   border: 1px solid var(--rule);
   border-radius: var(--radius-pill);
@@ -137,12 +133,12 @@ input:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.5rem 1rem;
+  padding: 0.48rem 1rem;
   border-radius: var(--radius-pill);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 600;
   color: var(--ink-muted);
-  transition: background-color 0.16s ease, color 0.16s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .desktop-nav-btn:hover {
@@ -151,38 +147,34 @@ input:focus-visible {
 }
 
 .desktop-nav-btn[aria-current='page'] {
-  background: var(--emerald);
+  background: var(--ink);
   color: var(--paper-elevated);
 }
 
 .topbar-pills {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
 .stat-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.45rem 0.85rem;
+  gap: 0.38rem;
+  padding: 0.42rem 0.82rem;
   border-radius: var(--radius-pill);
   background: var(--paper-elevated);
-  border: 1px solid var(--rule-strong);
-  font-size: 0.85rem;
+  border: 1px solid var(--rule);
+  font-size: 0.84rem;
   font-weight: 700;
+  color: var(--ink);
   box-shadow: var(--shadow-card);
-  transition: transform 0.12s ease;
-}
-
-.stat-pill:active {
-  transform: translateY(1px);
 }
 
 .stat-pill.saffron {
-  background: var(--saffron-soft);
-  border-color: rgba(212, 148, 36, 0.45);
-  color: var(--saffron-dark);
+  background: var(--sand-soft);
+  border-color: rgba(201, 154, 91, 0.35);
+  color: var(--sand-dark);
 }
 
 /* Mobile Bottom Nav */
@@ -192,10 +184,10 @@ input:focus-visible {
   right: 0.75rem;
   bottom: max(0.75rem, env(safe-area-inset-bottom, 0.75rem));
   height: 64px;
-  background: rgba(255, 253, 249, 0.96);
-  border: 1px solid var(--rule-strong);
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--rule);
   border-radius: 20px;
-  box-shadow: 0 10px 30px rgba(21, 25, 23, 0.12);
+  box-shadow: 0 10px 28px rgba(28, 31, 34, 0.1);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   padding: 0.3rem;
@@ -218,127 +210,45 @@ input:focus-visible {
   font-size: 0.74rem;
   font-weight: 700;
   color: var(--ink-muted);
-  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .mobile-nav-btn[aria-current='page'] {
-  background: var(--emerald);
+  background: var(--ink);
   color: var(--paper-elevated);
 }
 
-/* Hero Banner (Deep Forest Emerald) */
-.hero-card {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(135deg, var(--emerald) 0%, var(--emerald-dark) 100%);
-  color: var(--paper-elevated);
+/* Nordic Summary Strip (replaces heavy dark green hero) */
+.nordic-strip {
+  background: var(--paper-elevated);
+  border: 1px solid var(--rule);
   border-radius: var(--radius-lg);
-  padding: 1.65rem;
-  box-shadow: var(--shadow-hero);
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.5rem;
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-}
-
-@media (min-width: 720px) {
-  .hero-card {
-    grid-template-columns: 1.45fr auto;
-    padding: 2rem 2.25rem;
-  }
-}
-
-.hero-card::after {
-  content: '';
-  position: absolute;
-  right: -60px;
-  top: -60px;
-  width: 240px;
-  height: 240px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(212, 148, 36, 0.22) 0%, transparent 70%);
-  pointer-events: none;
-}
-
-.hero-date {
-  font-size: 0.9rem;
-  color: rgba(245, 241, 232, 0.78);
-  font-weight: 500;
-  margin-bottom: 0.35rem;
-}
-
-.hero-title {
-  color: var(--paper-elevated);
-  font-size: clamp(1.65rem, 3.2vw, 2.25rem);
-  margin-bottom: 0.65rem;
-}
-
-.hero-sub {
-  font-size: 0.95rem;
-  color: rgba(245, 241, 232, 0.84);
-  max-width: 48ch;
-  margin-bottom: 1.25rem;
-}
-
-.hero-xp-bar {
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  max-width: 420px;
-}
-
-.hero-xp-meta {
-  display: flex;
   justify-content: space-between;
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: rgba(245, 241, 232, 0.9);
+  gap: 1.25rem;
 }
 
-.hero-track {
-  width: 100%;
-  height: 9px;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.16);
-  overflow: hidden;
+.strip-date {
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  font-weight: 500;
 }
 
-.hero-fill {
-  height: 100%;
-  background: var(--saffron);
-  border-radius: var(--radius-pill);
-  transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+.strip-title {
+  font-size: clamp(1.3rem, 2.5vw, 1.65rem);
+  margin-top: 0.15rem;
 }
 
-.hero-ring-wrap {
-  position: relative;
-  width: 132px;
-  height: 132px;
+.strip-progress {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  z-index: 1;
-}
-
-.hero-ring-svg {
-  position: absolute;
-  inset: 0;
-  transform: rotate(-90deg);
-}
-
-.hero-ring-pct {
-  font-family: var(--font-display);
-  font-size: 1.95rem;
-  font-weight: 800;
-  line-height: 1;
-}
-
-.hero-ring-label {
-  font-size: 0.76rem;
-  color: rgba(245, 241, 232, 0.78);
-  font-weight: 600;
-  margin-top: 0.2rem;
+  gap: 1rem;
+  min-width: 220px;
+  flex: 1;
+  max-width: 340px;
 }
 
 /* Bento Grid */
@@ -357,7 +267,7 @@ input:focus-visible {
 
 @media (min-width: 820px) {
   .bento-grid {
-    grid-template-columns: 1.3fr 1fr;
+    grid-template-columns: 1.05fr 1.15fr;
   }
 }
 
@@ -375,32 +285,32 @@ input:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-bottom: 1.1rem;
+  margin-bottom: 1.05rem;
 }
 
 .card-title {
-  font-size: 1.2rem;
+  font-size: 1.15rem;
 }
 
 .card-badge {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
   padding: 0.25rem 0.65rem;
   border-radius: var(--radius-pill);
-  background: var(--emerald-soft);
-  color: var(--emerald);
+  background: var(--accent-soft);
+  color: var(--accent-dark);
 }
 
 .card-badge.saffron {
-  background: var(--saffron-soft);
-  color: var(--saffron-dark);
+  background: var(--sand-soft);
+  color: var(--sand-dark);
 }
 
 /* Prayer Cards */
 .prayer-list {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 0.6rem;
 }
 
 .prayer-item {
@@ -408,7 +318,7 @@ input:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.85rem 1rem;
+  padding: 0.8rem 0.95rem;
   border-radius: 14px;
   background: var(--paper);
   border: 1px solid var(--rule);
@@ -416,39 +326,39 @@ input:focus-visible {
 }
 
 .prayer-item.sealed {
-  background: var(--emerald-soft);
-  border-color: rgba(13, 74, 59, 0.3);
+  background: var(--accent-soft);
+  border-color: rgba(59, 91, 109, 0.28);
 }
 
 .prayer-left {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.7rem;
 }
 
 .prayer-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   background: var(--paper-elevated);
   border: 1px solid var(--rule);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--emerald);
+  color: var(--accent);
   flex-shrink: 0;
 }
 
 .prayer-item.sealed .prayer-icon {
-  background: var(--emerald);
-  border-color: var(--emerald-dark);
+  background: var(--accent);
+  border-color: var(--accent-dark);
   color: var(--paper-elevated);
 }
 
 .prayer-name {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.02rem;
+  font-size: 0.98rem;
 }
 
 .prayer-hint {
@@ -458,18 +368,18 @@ input:focus-visible {
 
 .prayer-chips {
   display: flex;
-  gap: 0.35rem;
+  gap: 0.3rem;
   flex-wrap: wrap;
   justify-content: flex-end;
 }
 
 .chip {
-  min-height: 36px;
-  padding: 0.35rem 0.72rem;
+  min-height: 34px;
+  padding: 0.32rem 0.68rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--rule-strong);
   background: var(--paper-elevated);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--ink-muted);
   transition: transform 0.08s ease, background-color 0.14s ease, color 0.14s ease;
@@ -480,15 +390,15 @@ input:focus-visible {
 }
 
 .chip.active-on_time {
-  background: var(--emerald);
-  border-color: var(--emerald-dark);
+  background: var(--accent);
+  border-color: var(--accent-dark);
   color: var(--paper-elevated);
 }
 
 .chip.active-congregation {
-  background: var(--saffron);
-  border-color: var(--saffron-dark);
-  color: #fffdf9;
+  background: var(--sand);
+  border-color: var(--sand-dark);
+  color: #ffffff;
 }
 
 .chip.active-qada {
@@ -512,31 +422,31 @@ input:focus-visible {
 
 .habit-btn {
   flex: 1;
-  min-height: 46px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.7rem 0.95rem;
+  padding: 0.65rem 0.9rem;
   border-radius: 12px;
   border: 1px solid var(--rule);
   background: var(--paper);
   font-weight: 600;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   text-align: left;
   transition: background-color 0.14s ease, border-color 0.14s ease;
 }
 
 .habit-btn.done {
-  background: var(--emerald-soft);
-  border-color: var(--emerald);
-  color: var(--emerald-dark);
+  background: var(--accent-soft);
+  border-color: rgba(59, 91, 109, 0.35);
+  color: var(--accent-dark);
 }
 
 .habit-check {
-  width: 24px;
-  height: 24px;
-  border-radius: 8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
   border: 1.5px solid var(--rule-strong);
   background: var(--paper-elevated);
   display: inline-flex;
@@ -546,72 +456,72 @@ input:focus-visible {
 }
 
 .habit-btn.done .habit-check {
-  background: var(--emerald);
-  border-color: var(--emerald);
+  background: var(--accent);
+  border-color: var(--accent);
   color: var(--paper-elevated);
 }
 
-/* Tesbih 33-Bead Tactile Stage */
+/* Tesbih 33-Bead Tactile Stage (Nordic) */
 .tesbih-stage {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.35rem;
-  padding: 0.75rem 0;
+  gap: 1.15rem;
+  padding: 0.4rem 0;
 }
 
 .tesbih-pills {
   display: flex;
-  gap: 0.45rem;
+  gap: 0.4rem;
   flex-wrap: wrap;
   justify-content: center;
 }
 
 .tesbih-pill {
-  padding: 0.48rem 0.95rem;
+  padding: 0.42rem 0.85rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--rule-strong);
   background: var(--paper);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--ink-muted);
 }
 
 .tesbih-pill.active {
-  background: var(--emerald);
-  border-color: var(--emerald-dark);
+  background: var(--ink);
+  border-color: var(--ink);
   color: var(--paper-elevated);
 }
 
 .tesbih-phrase {
   text-align: center;
-  max-width: 440px;
+  max-width: 380px;
 }
 
 .tesbih-arabic {
-  font-size: 2rem;
-  color: var(--emerald);
+  font-size: 1.85rem;
+  color: var(--accent-dark);
 }
 
 .tesbih-tr {
   font-family: var(--font-display);
-  font-size: 1.2rem;
+  font-size: 1.12rem;
   font-weight: 700;
 }
 
 .tesbih-meaning {
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   color: var(--ink-muted);
 }
 
 .tesbih-dial {
   position: relative;
-  width: 270px;
-  height: 270px;
+  width: 248px;
+  height: 248px;
   border-radius: 50%;
   background: var(--paper);
-  border: 2px solid var(--rule-strong);
-  box-shadow: 0 8px 0 var(--rule-strong), 0 18px 32px rgba(21, 25, 23, 0.08);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 0 6px 0 var(--rule-strong), 0 14px 28px rgba(28, 31, 34, 0.06);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -622,8 +532,8 @@ input:focus-visible {
 }
 
 .tesbih-dial:active {
-  transform: translateY(5px) scale(0.985);
-  box-shadow: 0 3px 0 var(--rule-strong), 0 8px 16px rgba(21, 25, 23, 0.08);
+  transform: translateY(4px) scale(0.985);
+  box-shadow: 0 2px 0 var(--rule-strong), 0 6px 12px rgba(28, 31, 34, 0.06);
 }
 
 .tesbih-beads-svg {
@@ -636,14 +546,14 @@ input:focus-visible {
 
 .tesbih-count {
   font-family: var(--font-display);
-  font-size: 3.8rem;
+  font-size: 3.6rem;
   font-weight: 800;
   line-height: 1;
   color: var(--ink);
 }
 
 .tesbih-target {
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   font-weight: 700;
   color: var(--ink-muted);
   margin-top: 0.2rem;
@@ -673,8 +583,8 @@ input:focus-visible {
 }
 
 .vird-card.done {
-  background: var(--saffron-soft);
-  border-color: rgba(212, 148, 36, 0.5);
+  background: var(--sand-soft);
+  border-color: rgba(201, 154, 91, 0.45);
 }
 
 .vird-top {
@@ -701,27 +611,27 @@ input:focus-visible {
 
 .progress-fill {
   height: 100%;
-  background: var(--emerald);
+  background: var(--accent);
   border-radius: var(--radius-pill);
   transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .progress-fill.saffron {
-  background: var(--saffron);
+  background: var(--sand);
 }
 
 /* Buttons & Inputs */
 .btn {
-  min-height: 44px;
+  min-height: 42px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  padding: 0.55rem 1.05rem;
+  padding: 0.5rem 1rem;
   border-radius: 12px;
   border: 1px solid var(--rule-strong);
   background: var(--paper-elevated);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 700;
   box-shadow: 0 2px 0 var(--rule-strong);
   transition: transform 0.08s ease, background-color 0.14s ease;
@@ -737,19 +647,19 @@ input:focus-visible {
 }
 
 .btn-primary {
-  background: var(--emerald);
-  border-color: var(--emerald-dark);
+  background: var(--accent);
+  border-color: var(--accent-dark);
   color: var(--paper-elevated);
-  box-shadow: var(--shadow-tactile-emerald);
+  box-shadow: var(--shadow-tactile-accent);
 }
 
 .btn-primary:hover {
-  background: var(--emerald-mid);
+  background: var(--accent-mid);
 }
 
 .icon-btn {
-  min-width: 38px;
-  min-height: 38px;
+  min-width: 36px;
+  min-height: 36px;
   border-radius: 10px;
   border: 1px solid var(--rule-strong);
   background: var(--paper-elevated);
@@ -765,12 +675,12 @@ input:focus-visible {
 }
 
 .input {
-  min-height: 44px;
-  padding: 0.55rem 0.9rem;
+  min-height: 42px;
+  padding: 0.5rem 0.85rem;
   border-radius: 12px;
   border: 1px solid var(--rule-strong);
   background: var(--paper);
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   width: 100%;
 }
 
@@ -794,15 +704,15 @@ input:focus-visible {
 }
 
 .heatmap-cell.lvl-1 {
-  background: #bddcd1;
+  background: #c7d6df;
 }
 
 .heatmap-cell.lvl-2 {
-  background: #5ca28b;
+  background: #7d9eb0;
 }
 
 .heatmap-cell.lvl-3 {
-  background: var(--emerald);
+  background: var(--accent);
 }
 
 .badge-grid {
@@ -822,8 +732,8 @@ input:focus-visible {
 }
 
 .badge-card.unlocked {
-  background: var(--saffron-soft);
-  border-color: rgba(212, 148, 36, 0.55);
+  background: var(--sand-soft);
+  border-color: rgba(201, 154, 91, 0.5);
 }
 
 .badge-card.locked {
@@ -835,7 +745,7 @@ input:focus-visible {
   height: 34px;
   border-radius: 10px;
   background: var(--paper-elevated);
-  color: var(--saffron-dark);
+  color: var(--sand-dark);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -870,8 +780,8 @@ input:focus-visible {
 }
 
 .quest-card.done {
-  background: var(--emerald-soft);
-  border-color: rgba(13, 74, 59, 0.35);
+  background: var(--accent-soft);
+  border-color: rgba(59, 91, 109, 0.3);
 }
 
 .quest-head {
@@ -894,7 +804,7 @@ input:focus-visible {
   border-radius: var(--radius-pill);
   font-size: 0.88rem;
   font-weight: 700;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
   z-index: 60;
 }
 

@@ -259,7 +259,11 @@ export function KindaApp() {
             onToggleHabit={handleToggleHabit}
             onAddHabit={handleAddHabit}
             onRemoveHabit={handleRemoveHabit}
-            onGoTesbih={() => setActiveTab('tesbih')}
+            onIncrementTesbihat={handleIncrementTesbihat}
+            onResetTesbihat={handleResetTesbihat}
+            onIncrementCustomZikir={handleIncrementCustomZikir}
+            onResetCustomZikir={handleResetCustomZikir}
+            onToggleSetting={handleToggleSetting}
           />
         )}
 
