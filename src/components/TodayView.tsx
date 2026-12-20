@@ -5,7 +5,7 @@ import {
   countCompletedPrayers,
   isTesbihatComplete,
 } from '../lib/gamification';
-import { getCityById, NORWAY_CITIES } from '../lib/norwayCities';
+import { getCityById } from '../lib/norwayCities';
 import { getNorwayPrayerTimes } from '../lib/prayerTimes';
 import type {
   DayRecord,
@@ -28,7 +28,6 @@ interface TodayViewProps {
   onToggleHabit: (habitId: string) => void;
   onAddHabit: (title: string) => void;
   onRemoveHabit: (habitId: string) => void;
-  onChangeCity: (cityId: string) => void;
 }
 
 export function TodayView({
@@ -41,7 +40,6 @@ export function TodayView({
   onToggleHabit,
   onAddHabit,
   onRemoveHabit,
-  onChangeCity,
 }: TodayViewProps) {
   const [newHabit, setNewHabit] = useState('');
   const selectedCity = getCityById(state.settings.cityId);
@@ -109,21 +107,9 @@ export function TodayView({
               <h2 id="prayers-heading" class="card-title">
                 5 Vakit Namaz
               </h2>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                <select
-                  class="city-select"
-                  value={selectedCity.id}
-                  onChange={(e) => onChangeCity((e.target as HTMLSelectElement).value)}
-                  aria-label="Norveç şehri seç"
-                >
-                  {NORWAY_CITIES.map((city) => (
-                    <option key={city.id} value={city.id}>
-                      {city.name}
-                    </option>
-                  ))}
-                </select>
-                <span class="card-badge tabular">{completedPrayers} / 5</span>
-              </div>
+              <span class="card-badge tabular">
+                {selectedCity.name} · {completedPrayers}/5
+              </span>
             </div>
 
             <div class="prayer-list">
