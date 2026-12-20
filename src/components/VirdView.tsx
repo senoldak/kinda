@@ -130,15 +130,7 @@ export function VirdView({
           const pct = Math.min(100, Math.round((current / Math.max(1, goal.target)) * 100));
           const done = current >= goal.target;
 
-          const handleAddHabit = (e: Event) => {
-    e.preventDefault();
-    const trimmed = newHabit.trim();
-    if (!trimmed) return;
-    onAddHabit(trimmed);
-    setNewHabit('');
-  };
-
-  return (
+          return (
             <div class={`vird-card ${done ? 'done' : ''}`} key={goal.id}>
               <div class="vird-top">
                 <div>
