@@ -1,0 +1,77 @@
+export type PrayerKey = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
+
+export type PrayerStatus = 'none' | 'on_time' | 'congregation' | 'qada';
+
+export type TesbihatKey = 'subhanallah' | 'alhamdulillah' | 'allahuakbar';
+
+export interface VirdGoal {
+  id: string;
+  title: string;
+  unit: string;
+  target: number;
+}
+
+export interface HabitItem {
+  id: string;
+  title: string;
+}
+
+export interface CustomZikir {
+  id: string;
+  title: string;
+  target: number;
+}
+
+export interface DayRecord {
+  date: string; // YYYY-MM-DD
+  prayers: Record<PrayerKey, PrayerStatus>;
+  tesbihat: Record<TesbihatKey, number>;
+  customZikirCounts: Record<string, number>;
+  virdProgress: Record<string, number>;
+  habitsDone: string[];
+}
+
+export interface KindaSettings {
+  haptics: boolean;
+  sound: boolean;
+  displayName: string;
+}
+
+export interface KindaState {
+  version: 1;
+  settings: KindaSettings;
+  virdGoals: VirdGoal[];
+  habits: HabitItem[];
+  customZikirs: CustomZikir[];
+  days: Record<string, DayRecord>;
+}
+
+export interface LevelInfo {
+  level: number;
+  title: string;
+  currentXp: number;
+  nextLevelXp: number;
+  progressPercent: number;
+}
+
+export interface BadgeInfo {
+  id: string;
+  title: string;
+  description: string;
+  unlocked: boolean;
+}
+
+export interface WeeklyQuest {
+  id: string;
+  title: string;
+  xp: number;
+  current: number;
+  target: number;
+  completed: boolean;
+}
+
+export interface HeatmapCell {
+  date: string;
+  score: number;
+  level: 0 | 1 | 2 | 3;
+}
