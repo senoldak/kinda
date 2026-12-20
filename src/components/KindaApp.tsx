@@ -335,16 +335,6 @@ export function KindaApp() {
           }}
         >
           <div class="modal-sheet">
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '0.35rem' }}>
-              <button
-                type="button"
-                class="icon-btn"
-                onClick={() => setSayacOpen(false)}
-                aria-label="Kapat"
-              >
-                ×
-              </button>
-            </div>
             <TesbihDial
               state={state}
               day={day}
@@ -354,6 +344,7 @@ export function KindaApp() {
               onResetCustomZikir={handleResetCustomZikir}
               onToggleSetting={handleToggleSetting}
               compact
+              onClose={() => setSayacOpen(false)}
             />
           </div>
         </div>

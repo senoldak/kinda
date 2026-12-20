@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
 import { TESBIHAT_SET } from '../lib/defaults';
-import { isTesbihatComplete } from '../lib/gamification';
 import type { CustomZikir, DayRecord, KindaState, TesbihatKey } from '../lib/types';
 
 interface TesbihDialProps {
@@ -12,6 +11,7 @@ interface TesbihDialProps {
   onResetCustomZikir: (id: string) => void;
   onToggleSetting: (key: 'haptics' | 'sound' | 'showArabic') => void;
   compact?: boolean;
+  onClose?: () => void;
 }
 
 type ActiveTarget =
@@ -50,6 +50,7 @@ export function TesbihDial({
   onResetCustomZikir,
   onToggleSetting,
   compact = false,
+  onClose,
 }: TesbihDialProps) {
   const [selected, setSelected] = useState<string>('subhanallah');
 
@@ -108,59 +109,78 @@ export function TesbihDial({
     return () => window.removeEventListener('keydown', onKeyDown);
   });
 
-  const tesbihatDone = isTesbihatComplete(day);
+  const handleReset = () => {
+    if (active.kind === 'standard') {
+      onResetTesbihat();
+      setSelected('subhanallah');
+    } else {
+      onResetCustomZikir(active.zikir.id);
+    }
+  };
 
   return (
-    <section class="card" aria-labelledby="sayac-heading">
-      <div class="card-head">
-        <h2 id="sayac-heading" class="card-title">
-          Sayaç
-        </h2>
-        <span class={`card-badge ${tesbihatDone ? 'saffron' : ''}`}>
-          {tesbihatDone ? '33×3 Tamam' : 'Dokun / Boşluk'}
-        </span>
-      </div>
-
-      <div class="tesbih-stage">
-        <div class="tesbih-pills" role="tablist" aria-label="Sayaç seçimi">
-          {TESBIHAT_SET.map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              role="tab"
-              aria-selected={selected === item.key}
-              class={`tesbih-pill tabular ${selected === item.key ? 'active' : ''}`}
-              onClick={() => setSelected(item.key)}
-            >
-              {item.tr} ({day.tesbihat[item.key]}/33)
-            </button>
-          ))}
-          {!compact &&
-            state.customZikirs.map((z) => (
+    <div class={compact ? 'dial-modal-inner' : 'card'}>
+      <div class="dial-header">
+        <div class="dial-segment" role="tablist" aria-label="Tesbih seçimi">
+          {TESBIHAT_SET.map((item) => {
+            const isActive = selected === item.key;
+            const c = day.tesbihat[item.key];
+            return (
               <button
-                key={z.id}
+                key={item.key}
                 type="button"
                 role="tab"
-                aria-selected={selected === z.id}
-                class={`tesbih-pill tabular ${selected === z.id ? 'active' : ''}`}
-                onClick={() => setSelected(z.id)}
+                aria-selected={isActive}
+                class={`dial-seg-btn ${isActive ? 'active' : ''}`}
+                onClick={() => setSelected(item.key)}
               >
-                {z.title} ({day.customZikirCounts[z.id] ?? 0}/{z.target})
+                <span class="dial-seg-name">{item.tr}</span>
+                <span class="dial-seg-num tabular">{c}/33</span>
               </button>
-            ))}
+            );
+          })}
         </div>
+        {onClose && (
+          <button
+            type="button"
+            class="icon-btn dial-close"
+            onClick={onClose}
+            aria-label="Kapat"
+          >
+            ×
+          </button>
+        )}
+      </div>
 
+      {!compact && state.customZikirs.length > 0 && (
+        <div class="tesbih-pills" style={{ marginTop: '0.65rem' }}>
+          {state.customZikirs.map((z) => (
+            <button
+              key={z.id}
+              type="button"
+              role="tab"
+              aria-selected={selected === z.id}
+              class={`tesbih-pill tabular ${selected === z.id ? 'active' : ''}`}
+              onClick={() => setSelected(z.id)}
+            >
+              {z.title} ({day.customZikirCounts[z.id] ?? 0}/{z.target})
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div class="dial-center">
         <button
           type="button"
-          class="tesbih-dial"
+          class={`tesbih-dial ${compact ? 'is-compact' : ''}`}
           onClick={handleTap}
           aria-label="Sayacı bir artır"
         >
-          <svg class="tesbih-beads-svg" viewBox="0 0 248 248" aria-hidden="true">
+          <svg class="tesbih-beads-svg" viewBox="0 0 220 220" aria-hidden="true">
             {Array.from({ length: beadCount }, (_, idx) => {
               const angle = (idx / beadCount) * 2 * Math.PI - Math.PI / 2;
-              const cx = 124 + Math.cos(angle) * 106;
-              const cy = 124 + Math.sin(angle) * 106;
+              const cx = 110 + Math.cos(angle) * 94;
+              const cy = 110 + Math.sin(angle) * 94;
               const isFilled = idx < filledBeads;
               const isCurrent = idx === filledBeads - 1;
               return (
@@ -168,7 +188,7 @@ export function TesbihDial({
                   key={idx}
                   cx={cx}
                   cy={cy}
-                  r={isCurrent ? 6 : 4.6}
+                  r={isCurrent ? 5.2 : 4}
                   fill={
                     isFilled
                       ? count >= target
@@ -181,64 +201,54 @@ export function TesbihDial({
             })}
           </svg>
           <span class="tesbih-count tabular">{count}</span>
-          <span class="tesbih-target tabular">Hedef {target}</span>
+          <span class="tesbih-target tabular">/ {target}</span>
         </button>
 
-        <div class="tesbih-phrase">
+        <div class="dial-caption">
+          {Boolean(state.settings.showArabic) && active.kind === 'standard' && standardItem && (
+            <p class="arabic dial-arabic">{standardItem.arabic}</p>
+          )}
           {active.kind === 'standard' && standardItem ? (
-            <>
-              {Boolean(state.settings.showArabic) && (
-                <p class="arabic tesbih-arabic">{standardItem.arabic}</p>
-              )}
-              <p class="tesbih-tr">{standardItem.tr}</p>
-              <p class="tesbih-meaning">{standardItem.meaning}</p>
-            </>
+            <p class="dial-meaning">{standardItem.meaning}</p>
           ) : (
-            <p class="tesbih-tr">{active.kind === 'custom' ? active.zikir.title : ''}</p>
+            <p class="dial-meaning">{active.kind === 'custom' ? active.zikir.title : ''}</p>
           )}
         </div>
-
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', justifyContent: 'center' }}>
-          <button
-            type="button"
-            class={`tesbih-pill ${state.settings.showArabic ? 'active' : ''}`}
-            aria-pressed={Boolean(state.settings.showArabic)}
-            onClick={() => onToggleSetting('showArabic')}
-          >
-            ع Arapça
-          </button>
-          <button
-            type="button"
-            class="btn"
-            aria-pressed={state.settings.haptics}
-            onClick={() => onToggleSetting('haptics')}
-          >
-            Titreşim: {state.settings.haptics ? 'Açık' : 'Kapalı'}
-          </button>
-          <button
-            type="button"
-            class="btn"
-            aria-pressed={state.settings.sound}
-            onClick={() => onToggleSetting('sound')}
-          >
-            Ses: {state.settings.sound ? 'Açık' : 'Kapalı'}
-          </button>
-          <button
-            type="button"
-            class="btn"
-            onClick={() => {
-              if (active.kind === 'standard') {
-                onResetTesbihat();
-                setSelected('subhanallah');
-              } else {
-                onResetCustomZikir(active.zikir.id);
-              }
-            }}
-          >
-            Sıfırla
-          </button>
-        </div>
       </div>
-    </section>
+
+      <div class="dial-footer">
+        <button
+          type="button"
+          class={`dial-chip ${state.settings.showArabic ? 'active' : ''}`}
+          aria-pressed={Boolean(state.settings.showArabic)}
+          onClick={() => onToggleSetting('showArabic')}
+        >
+          ع Arapça
+        </button>
+        <button
+          type="button"
+          class={`dial-chip ${state.settings.haptics ? 'active' : ''}`}
+          aria-pressed={state.settings.haptics}
+          onClick={() => onToggleSetting('haptics')}
+        >
+          Titreşim
+        </button>
+        <button
+          type="button"
+          class={`dial-chip ${state.settings.sound ? 'active' : ''}`}
+          aria-pressed={state.settings.sound}
+          onClick={() => onToggleSetting('sound')}
+        >
+          Ses
+        </button>
+        <button
+          type="button"
+          class="dial-chip"
+          onClick={handleReset}
+        >
+          Sıfırla
+        </button>
+      </div>
+    </div>
   );
 }
