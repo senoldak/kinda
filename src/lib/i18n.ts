@@ -8,6 +8,12 @@ export function detectBrowserLang(): LangKey {
   return 'tr';
 }
 
+export function getLocale(lang: LangKey): string {
+  if (lang === 'nb') return 'nb-NO';
+  if (lang === 'ar') return 'ar-SA';
+  return 'tr-TR';
+}
+
 export interface Strings {
   meta: { title: string; description: string };
   nav: { today: string; tesbih: string; vird: string; journey: string };
@@ -16,7 +22,6 @@ export interface Strings {
     title: string;
     language: string;
     theme: string;
-    accent: string;
     typography: string;
     fontSize: string;
     prayerTimes: string;
@@ -39,9 +44,21 @@ export interface Strings {
     dangerWarn: string;
     dangerConfirm: string;
     dangerCancel: string;
+    hijriTitle: string;
+    hijriOffsetLabel: string;
+    hijriOffsetMinus: string;
+    hijriOffsetNone: string;
+    hijriOffsetPlus: string;
+    hijriHint: string;
+    highLatRule: string;
+    highLatSeventh: string;
+    highLatMiddle: string;
+    highLatAngle: string;
+    timeOffsets: string;
+    timeOffsetsHint: string;
+    resetOffsets: string;
     fonts: { sans: string; display: string; serif: string };
     scales: { sm: string; md: string; lg: string };
-    accents: { fjord: string; sage: string; indigo: string; amber: string; rose: string };
   };
   today: {
     prayersTitle: string;
@@ -64,11 +81,57 @@ export interface Strings {
     qadaTitle: string;
     witr: string;
     qadaAddDays: string;
+    qadaBulkRemove: string;
+    qadaBulkHint: string;
+    qadaHistoryTitle: string;
+    qadaHistoryEmpty: string;
     chartLink: string;
     meaningToggle: string;
     monthsThree: { recep: string; saban: string; ramazan: string };
     threeMonthsTab: string;
     daySuffix: string;
+    pendingQadaTitle: string;
+    pendingQadaDesc: string;
+    pendingQadaAdd: string;
+    pendingQadaOpen: string;
+  };
+  ramadan: {
+    title: string;
+    sahur: string;
+    imsak: string;
+    iftar: string;
+    countdownIftar: string;
+    countdownSahur: string;
+    countdownNextSahur: string;
+    terawih: string;
+    terawihCount: string;
+    kadirTitle: string;
+    kadirDesc: string;
+    kadirDua: string;
+  };
+  hatim: {
+    title: string;
+    pageLabel: string;
+    juzLabel: string;
+    etaLabel: string;
+    etaDays: string;
+    completedBadge: string;
+    completeTitle: string;
+    startNew: string;
+    juzGridLabel: string;
+    juzAria: string;
+  };
+  dayDetail: {
+    title: string;
+    editHint: string;
+    restDay: string;
+    restDayActive: string;
+    restDayHint: string;
+    questsTitle: string;
+    tesbihatTitle: string;
+    missedTitle: string;
+    missedDesc: string;
+    missedAdd: string;
   };
   journey: {
     eyebrow: string;
@@ -85,6 +148,8 @@ export interface Strings {
     backupDesc: string;
     exportJson: string;
     importJson: string;
+    calendarTitle: string;
+    calendarHint: string;
   };
   tesbih: {
     continue: string;
@@ -142,6 +207,49 @@ export interface Strings {
     confirmDelete: string;
     minutesShort: string;
     hoursShort: string;
+    prevMonth: string;
+    nextMonth: string;
+    prevYear: string;
+    nextYear: string;
+    todayLabel: string;
+    toastQadaAdded: string;
+    loading: string;
+    searchAsmaPlaceholder: string;
+    virdDuasTab: string;
+    virdAsmaTab: string;
+    arabicShort: string;
+    hatimRemoveMark: string;
+    hatimCompleteJuz: string;
+    journeyLastWeek: string;
+    findNearestCity: string;
+    geoUnsupported: string;
+    geoDenied: string;
+    highLatExplainSeventh: string;
+    highLatExplainMiddle: string;
+    highLatExplainAngle: string;
+    toastImportInvalid: string;
+    toastImportSuccess: string;
+    updateAvailable: string;
+    updateNow: string;
+    storageQuotaWarning: string;
+    downloadBackup: string;
+    dismiss: string;
+    errorTitle: string;
+    errorDesc: string;
+    errorRetry: string;
+    errorReload: string;
+  };
+  qibla: {
+    title: string;
+    cardinals: readonly [string, string, string, string];
+    enable: string;
+    active: string;
+    aligned: string;
+    denied: string;
+    retry: string;
+    calibrate: string;
+    unsupported: string;
+    desc: string;
   };
   content: {
     goals: Record<string, { title: string; unit: string }>;
@@ -219,7 +327,6 @@ export const STRINGS: Record<LangKey, Strings> = {
       title: 'Ayarlar',
       language: 'Dil',
       theme: 'Tema & Renk',
-      accent: 'Vurgu Rengi',
       typography: 'Tipografi & Okuma',
       fontSize: 'Yazı Boyutu',
       prayerTimes: 'Namaz Vakitleri',
@@ -242,9 +349,21 @@ export const STRINGS: Record<LangKey, Strings> = {
       dangerWarn: 'Bu işlem geri alınamaz. Devam etmek için işlemin sonucunu yaz:',
       dangerConfirm: 'Kalıcı Olarak Sil',
       dangerCancel: 'Vazgeç',
+      hijriTitle: 'Hicri Takvim',
+      hijriOffsetLabel: 'Hicri tarih kaydırması',
+      hijriOffsetMinus: '−1 Gün',
+      hijriOffsetNone: 'Standart',
+      hijriOffsetPlus: '+1 Gün',
+      hijriHint: 'Üç Aylar ve Ramazan görevleri bu tarihe göre hesaplanır.',
+      highLatRule: 'Yüksek Enlem Kuralı',
+      highLatSeventh: 'Gecenin 1/7’si',
+      highLatMiddle: 'Gecenin Yarısı',
+      highLatAngle: 'Alacakaranlık Açısı',
+      timeOffsets: 'Vakit Düzeltmeleri (dakika)',
+      timeOffsetsHint: 'Her vakit için −30 ile +30 dakika arası ince ayar yapabilirsin.',
+      resetOffsets: 'Düzeltmeleri sıfırla',
       fonts: { sans: 'Modern', display: 'Yuvarlak', serif: 'Kitap' },
       scales: { sm: 'Küçük', md: 'Normal', lg: 'Büyük' },
-      accents: { fjord: 'Fiyort', sage: 'Adaçayı', indigo: 'Gece', amber: 'Amber', rose: 'Gül' },
     },
     today: {
       prayersTitle: '5 Vakit Namaz',
@@ -267,11 +386,58 @@ export const STRINGS: Record<LangKey, Strings> = {
       qadaTitle: 'Kaza Çetelesi',
       witr: 'Vitir',
       qadaAddDays: 'Toplu ekle:',
+      qadaBulkRemove: 'Toplu azalt:',
+      qadaBulkHint: 'Toplu işlemler beş vakit içindir; Vitir yalnızca tek tek değişir.',
+      qadaHistoryTitle: 'Kaza Geçmişi',
+      qadaHistoryEmpty: 'Henüz kaza kaydı yok.',
       chartLink: 'Çizelge',
       meaningToggle: 'Anlamı',
       monthsThree: { recep: 'Recep', saban: 'Şaban', ramazan: 'Ramazan' },
       threeMonthsTab: 'Üç Aylar',
       daySuffix: '. Gün',
+      pendingQadaTitle: 'Kaza Önerisi',
+      pendingQadaDesc: 'Dün {name} vakit işaretlenmedi. Kaza defterine eklemek ister misin?',
+      pendingQadaAdd: 'Kaza defterine ekle',
+      pendingQadaOpen: 'Günü aç',
+    },
+    ramadan: {
+      title: 'Ramazan',
+      sahur: 'Sahur',
+      imsak: 'İmsak',
+      iftar: 'İftar',
+      countdownIftar: 'İftara kalan',
+      countdownSahur: 'İmsaka kalan',
+      countdownNextSahur: 'Yarınki imsaka kalan',
+      terawih: 'Teravih namazı kıldım',
+      terawihCount: 'Bu Ramazan {name} gece teravih kılındı',
+      kadirTitle: 'Kadir Gecesi',
+      kadirDesc:
+        'Bin aydan hayırlı olan bu geceyi ibadetle, dua ve tövbeyle geçirmeye gayret et.',
+      kadirDua: 'Allâhümme inneke afüvvün kerîmün tuhibbul-afve fa’fu annî.',
+    },
+    hatim: {
+      title: 'Hatim Takibi',
+      pageLabel: 'sayfa',
+      juzLabel: 'Cüz',
+      etaLabel: 'Tahmini bitiş',
+      etaDays: '{name} gün',
+      completedBadge: '{name} hatim tamamlandı',
+      completeTitle: 'Hatim tamamlandı, tebrikler!',
+      startNew: 'Yeni Hatim Başlat',
+      juzGridLabel: '30 Cüz cetveli',
+      juzAria: '{name}. cüzü işaretle',
+    },
+    dayDetail: {
+      title: 'Gün Detayı',
+      editHint: 'Bu günün kayıtlarını inceleyip düzenleyebilirsin.',
+      restDay: 'Mola günü',
+      restDayActive: 'Mola günü açık',
+      restDayHint: 'Bu gün serini kırmaz.',
+      questsTitle: 'Günlük Zikirler',
+      tesbihatTitle: 'Tesbihat',
+      missedTitle: 'Eksik Vakitler',
+      missedDesc: '{name} vakit işaretlenmemiş.',
+      missedAdd: 'Kaza defterine ekle',
     },
     journey: {
       eyebrow: 'Yolculuk',
@@ -288,6 +454,8 @@ export const STRINGS: Record<LangKey, Strings> = {
       backupDesc: 'Verilerin yalnızca bu cihazda saklanır. İstediğin zaman JSON olarak indirip başka cihaza aktarabilirsin.',
       exportJson: 'Yedeği indir (JSON)',
       importJson: 'Yedekten geri yükle',
+      calendarTitle: 'Takvim / Geçmiş',
+      calendarHint: 'Bir güne dokunarak o günün kayıtlarını görüntüle ve düzenle.',
     },
     tesbih: {
       continue: 'Devam Et',
@@ -345,6 +513,52 @@ export const STRINGS: Record<LangKey, Strings> = {
       confirmDelete: 'Sil?',
       minutesShort: 'dk',
       hoursShort: 'sa',
+      prevMonth: 'Önceki ay',
+      nextMonth: 'Sonraki ay',
+      prevYear: 'Önceki yıl',
+      nextYear: 'Sonraki yıl',
+      todayLabel: 'Bugün',
+      toastQadaAdded: '{name} vakit kaza defterine eklendi',
+      loading: 'Yükleniyor…',
+      searchAsmaPlaceholder: 'İsim veya anlam ara…',
+      virdDuasTab: 'Dualar',
+      virdAsmaTab: 'Esmâü’l-Hüsnâ',
+      arabicShort: 'Arapça',
+      hatimRemoveMark: 'İşareti kaldır',
+      hatimCompleteJuz: 'Cüzü tamamla',
+      journeyLastWeek: 'Geçen hafta: {name}',
+      findNearestCity: 'Konumdan bul',
+      geoUnsupported: 'Konum desteklenmiyor.',
+      geoDenied: 'Konum izni verilmedi.',
+      highLatExplainSeventh:
+        'Gece 7 eşit parçaya bölünür; yatsı ilk 1/7’de, imsak son 1/7’de hesaplanır (Norveç/IRN standardı).',
+      highLatExplainMiddle:
+        'Yatsı ve imsak, güneşin batışı ile doğuşu arasındaki gecenin tam ortasına göre sınırlanır.',
+      highLatExplainAngle:
+        'Gece süresi, seçili hesaplama yönteminin açı oranına (ör. 18°/60) göre paylaştırılır.',
+      toastImportInvalid: 'Geçersiz veya bozuk yedek dosyası',
+      toastImportSuccess: 'Yedek başarıyla yüklendi',
+      updateAvailable: 'Yeni sürüm hazır',
+      updateNow: 'Güncelle',
+      storageQuotaWarning: 'Cihaz depolama alanı doldu; son değişiklikler kaydedilemedi.',
+      downloadBackup: 'Yedek İndir',
+      dismiss: 'Kapat',
+      errorTitle: 'Beklenmeyen bir hata oluştu',
+      errorDesc: 'Verilerin güvende. Aşağıdan tekrar deneyebilir veya yedeğini indirebilirsin.',
+      errorRetry: 'Tekrar Dene',
+      errorReload: 'Sayfayı Yenile',
+    },
+    qibla: {
+      title: 'Kıble Pusulası',
+      cardinals: ['K', 'D', 'G', 'B'] as const,
+      enable: 'Canlı Pusulayı Aç',
+      active: 'Telefonu yatay tutup döndür',
+      aligned: 'Kıble yönündesin',
+      denied: 'Sensör izni verilmedi. Safari ayarlarından izin verip tekrar dene.',
+      retry: 'Tekrar Dene',
+      calibrate: 'Hassasiyet düşükse telefonla havada 8 çizerek kalibre et.',
+      unsupported: 'Cihazında canlı pusula sensörü yok. Sabit kıble açısı gösteriliyor.',
+      desc: 'Kuzeyden saat yönünde kıble açısı',
     },
     content: {
       goals: {
@@ -403,7 +617,6 @@ export const STRINGS: Record<LangKey, Strings> = {
       title: 'Innstillinger',
       language: 'Språk',
       theme: 'Tema og farger',
-      accent: 'Aksentfarge',
       typography: 'Typografi',
       fontSize: 'Skriftstørrelse',
       prayerTimes: 'Bønnetider',
@@ -426,9 +639,21 @@ export const STRINGS: Record<LangKey, Strings> = {
       dangerWarn: 'Denne handlingen kan ikke angres. Skriv svaret for å bekrefte:',
       dangerConfirm: 'Slett permanent',
       dangerCancel: 'Avbryt',
+      hijriTitle: 'Hijri-kalender',
+      hijriOffsetLabel: 'Hijri datojustering',
+      hijriOffsetMinus: '−1 dag',
+      hijriOffsetNone: 'Standard',
+      hijriOffsetPlus: '+1 dag',
+      hijriHint: 'Tre måneder- og Ramadan-mål beregnes ut fra denne datoen.',
+      highLatRule: 'Høybredde-regel',
+      highLatSeventh: '1/7 av natten',
+      highLatMiddle: 'Midt på natten',
+      highLatAngle: 'Skumringsvinkel',
+      timeOffsets: 'Tidsjusteringer (minutter)',
+      timeOffsetsHint: 'Juster hver bønn mellom −30 og +30 minutter.',
+      resetOffsets: 'Nullstill justeringer',
       fonts: { sans: 'Moderne', display: 'Rund', serif: 'Bok' },
       scales: { sm: 'Liten', md: 'Normal', lg: 'Stor' },
-      accents: { fjord: 'Fjord', sage: 'Salvie', indigo: 'Natt', amber: 'Rav', rose: 'Rose' },
     },
     today: {
       prayersTitle: '5 daglige bønner',
@@ -451,11 +676,58 @@ export const STRINGS: Record<LangKey, Strings> = {
       qadaTitle: 'Qada-oversikt',
       witr: 'Witr',
       qadaAddDays: 'Legg til:',
+      qadaBulkRemove: 'Fjern:',
+      qadaBulkHint: 'Massehandlinger gjelder de fem bønnene; Witr endres enkeltvis.',
+      qadaHistoryTitle: 'Qada-historikk',
+      qadaHistoryEmpty: 'Ingen qada-registreringer ennå.',
       chartLink: 'Oversikt',
       meaningToggle: 'Betydning',
       monthsThree: { recep: 'Rajab', saban: 'Shaban', ramazan: 'Ramadan' },
       threeMonthsTab: 'Tre måneder',
       daySuffix: '. dag',
+      pendingQadaTitle: 'Qada-forslag',
+      pendingQadaDesc: 'I går ble {name} bønn(er) ikke markert. Vil du legge dem til qada-oversikten?',
+      pendingQadaAdd: 'Legg til i qada',
+      pendingQadaOpen: 'Åpne dagen',
+    },
+    ramadan: {
+      title: 'Ramadan',
+      sahur: 'Sahur',
+      imsak: 'Imsak',
+      iftar: 'Iftar',
+      countdownIftar: 'Tid til iftar',
+      countdownSahur: 'Tid til imsak',
+      countdownNextSahur: 'Tid til morgendagens imsak',
+      terawih: 'Jeg ba tarawih',
+      terawihCount: 'Tarawih bedt {name} kvelder denne Ramadan',
+      kadirTitle: 'Kadir-natten',
+      kadirDesc:
+        'Prøv å tilbringe denne natten, som er bedre enn tusen måneder, i bønn, dua og anger.',
+      kadirDua: 'Allahumme inneke afuvvun kerimun tuhibbul-afve fa’fu anni.',
+    },
+    hatim: {
+      title: 'Hatim-sporing',
+      pageLabel: 'sider',
+      juzLabel: 'Juz',
+      etaLabel: 'Estimert ferdig',
+      etaDays: '{name} dager',
+      completedBadge: '{name} hatim fullført',
+      completeTitle: 'Hatim fullført, gratulerer!',
+      startNew: 'Start ny Hatim',
+      juzGridLabel: '30 Juz oversikt',
+      juzAria: 'Marker juz {name}',
+    },
+    dayDetail: {
+      title: 'Daglige detaljer',
+      editHint: 'Du kan se og redigere denne dagens registreringer.',
+      restDay: 'Pause-dag',
+      restDayActive: 'Pause-dag på',
+      restDayHint: 'Denne dagen bryter ikke rekken din.',
+      questsTitle: 'Daglige dhikr',
+      tesbihatTitle: 'Tasbih',
+      missedTitle: 'Manglende bønner',
+      missedDesc: '{name} bønn(er) er ikke markert.',
+      missedAdd: 'Legg til i qada',
     },
     journey: {
       eyebrow: 'Reise',
@@ -472,6 +744,8 @@ export const STRINGS: Record<LangKey, Strings> = {
       backupDesc: 'Dataene dine lagres kun på denne enheten. Du kan når som helst eksportere eller gjenopprette en JSON-fil.',
       exportJson: 'Last ned (JSON)',
       importJson: 'Gjenopprett',
+      calendarTitle: 'Kalender / Historikk',
+      calendarHint: 'Trykk på en dag for å se og redigere registreringene.',
     },
     tesbih: {
       continue: 'Neste',
@@ -529,6 +803,52 @@ export const STRINGS: Record<LangKey, Strings> = {
       confirmDelete: 'Slett?',
       minutesShort: 'min',
       hoursShort: 't',
+      prevMonth: 'Forrige måned',
+      nextMonth: 'Neste måned',
+      prevYear: 'Forrige år',
+      nextYear: 'Neste år',
+      todayLabel: 'I dag',
+      toastQadaAdded: '{name} bønn(er) lagt til qada',
+      loading: 'Laster…',
+      searchAsmaPlaceholder: 'Søk i navn…',
+      virdDuasTab: 'Duaer',
+      virdAsmaTab: 'Asma ul-Husna',
+      arabicShort: 'Arabisk',
+      hatimRemoveMark: 'Fjern markering',
+      hatimCompleteJuz: 'Fullfør hele juz',
+      journeyLastWeek: 'Forrige: {name}',
+      findNearestCity: 'Finn nærmeste by',
+      geoUnsupported: 'Posisjon støttes ikke.',
+      geoDenied: 'Posisjonstilgang nektet.',
+      highLatExplainSeventh:
+        'Natten deles i 7 deler; Isha i første 1/7 og Fajr i siste 1/7 (IRN-standard).',
+      highLatExplainMiddle:
+        'Isha og Fajr begrenses til midten av natten mellom solnedgang og soloppgang.',
+      highLatExplainAngle:
+        'Natten fordeles proporsjonalt etter valgt beregningsvinkel (f.eks. 18°/60).',
+      toastImportInvalid: 'Ugyldig eller skadet sikkerhetskopi',
+      toastImportSuccess: 'Sikkerhetskopi gjenopprettet',
+      updateAvailable: 'Ny versjon er klar',
+      updateNow: 'Oppdater',
+      storageQuotaWarning: 'Lagringsplassen er full; siste endringer kunne ikke lagres.',
+      downloadBackup: 'Last ned kopi',
+      dismiss: 'Lukk',
+      errorTitle: 'Noe gikk galt',
+      errorDesc: 'Dataene dine er trygge. Du kan prøve igjen eller laste ned en sikkerhetskopi.',
+      errorRetry: 'Prøv igjen',
+      errorReload: 'Last inn på nytt',
+    },
+    qibla: {
+      title: 'Qibla-kompass',
+      cardinals: ['N', 'Ø', 'S', 'V'] as const,
+      enable: 'Aktiver live kompass',
+      active: 'Hold telefonen flatt og roter',
+      aligned: 'Du peker mot Qibla',
+      denied: 'Tilgang nektet. Aktiver i nettleserinnstillinger og prøv igjen.',
+      retry: 'Prøv igjen',
+      calibrate: 'Tegn et 8-tall i luften med telefonen for å kalibrere.',
+      unsupported: 'Ingen kompassensor funnet. Viser fast vinkel.',
+      desc: 'Grader med klokken fra nord',
     },
     content: {
       goals: {
@@ -587,7 +907,6 @@ export const STRINGS: Record<LangKey, Strings> = {
       title: 'الإعدادات',
       language: 'اللغة',
       theme: 'المظهر والألوان',
-      accent: 'لون التمييز',
       typography: 'الخط والقراءة',
       fontSize: 'حجم الخط',
       prayerTimes: 'مواقيت الصلاة',
@@ -610,9 +929,21 @@ export const STRINGS: Record<LangKey, Strings> = {
       dangerWarn: 'لا يمكن التراجع عن هذا الإجراء. اكتب النتيجة للتأكيد:',
       dangerConfirm: 'حذف نهائي',
       dangerCancel: 'إلغاء',
+      hijriTitle: 'التقويم الهجري',
+      hijriOffsetLabel: 'إزاحة التاريخ الهجري',
+      hijriOffsetMinus: '−١ يوم',
+      hijriOffsetNone: 'افتراضي',
+      hijriOffsetPlus: '+١ يوم',
+      hijriHint: 'تُحسب مهام الأشهر الثلاثة ورمضان وفق هذا التاريخ.',
+      highLatRule: 'قاعدة خطوط العرض العالية',
+      highLatSeventh: 'سُبع الليل',
+      highLatMiddle: 'منتصف الليل',
+      highLatAngle: 'زاوية الشفق',
+      timeOffsets: 'تعديل المواقيت (دقائق)',
+      timeOffsetsHint: 'عدّل كل صلاة بين −٣٠ و +٣٠ دقيقة.',
+      resetOffsets: 'إعادة ضبط التعديلات',
       fonts: { sans: 'عصري', display: 'مستدير', serif: 'كتاب' },
       scales: { sm: 'صغير', md: 'عادي', lg: 'كبير' },
-      accents: { fjord: 'أزرق', sage: 'مريمية', indigo: 'ليلي', amber: 'كهرمان', rose: 'وردي' },
     },
     today: {
       prayersTitle: 'الصلوات الخمس',
@@ -635,11 +966,57 @@ export const STRINGS: Record<LangKey, Strings> = {
       qadaTitle: 'سجل القضاء',
       witr: 'الوتر',
       qadaAddDays: 'إضافة أيام:',
+      qadaBulkRemove: 'إنقاص:',
+      qadaBulkHint: 'العمليات الجماعية للصلوات الخمس فقط؛ الوتر يُعدّل يدوياً.',
+      qadaHistoryTitle: 'سجل القضاء',
+      qadaHistoryEmpty: 'لا توجد سجلات قضاء بعد.',
       chartLink: 'الجدول',
       meaningToggle: 'المعنى',
       monthsThree: { recep: 'رجب', saban: 'شعبان', ramazan: 'رمضان' },
       threeMonthsTab: 'الأشهر الثلاثة',
       daySuffix: ' يوم',
+      pendingQadaTitle: 'اقتراح قضاء',
+      pendingQadaDesc: 'لم يُسجَّل {name} صلاة أمس. هل تريد إضافتها إلى سجل القضاء؟',
+      pendingQadaAdd: 'أضف إلى سجل القضاء',
+      pendingQadaOpen: 'افتح اليوم',
+    },
+    ramadan: {
+      title: 'رمضان',
+      sahur: 'السحور',
+      imsak: 'الإمساك',
+      iftar: 'الإفطار',
+      countdownIftar: 'المتبقي للإفطار',
+      countdownSahur: 'المتبقي للإمساك',
+      countdownNextSahur: 'المتبقي لإمساك الغد',
+      terawih: 'صليت التراويح',
+      terawihCount: 'صليت التراويح {name} ليلة هذا الرمضان',
+      kadirTitle: 'ليلة القدر',
+      kadirDesc: 'اجتهد في إحياء هذه الليلة الخير من ألف شهر بالعبادة والدعاء والتوبة.',
+      kadirDua: 'اللَّهُمَّ إِنَّكَ عَفُوٌّ كَرِيمٌ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي',
+    },
+    hatim: {
+      title: 'متابعة الختمة',
+      pageLabel: 'صفحة',
+      juzLabel: 'جزء',
+      etaLabel: 'الإنهاء المتوقع',
+      etaDays: '{name} يوم',
+      completedBadge: 'أتممت {name} ختمة',
+      completeTitle: 'تمت الختمة، مبارك!',
+      startNew: 'ابدأ ختمة جديدة',
+      juzGridLabel: 'جدول ٣٠ جزءاً',
+      juzAria: 'تحديد الجزء {name}',
+    },
+    dayDetail: {
+      title: 'تفاصيل اليوم',
+      editHint: 'يمكنك عرض سجلات هذا اليوم وتعديلها.',
+      restDay: 'يوم استراحة',
+      restDayActive: 'يوم استراحة مفعّل',
+      restDayHint: 'هذا اليوم يحفظ سلسلتك دون انقطاع.',
+      questsTitle: 'الأذكار اليومية',
+      tesbihatTitle: 'التسبيح',
+      missedTitle: 'الصلوات الناقصة',
+      missedDesc: 'لم يُسجَّل {name} صلاة.',
+      missedAdd: 'أضف إلى سجل القضاء',
     },
     journey: {
       eyebrow: 'رحلتي',
@@ -656,6 +1033,8 @@ export const STRINGS: Record<LangKey, Strings> = {
       backupDesc: 'تُحفظ بياناتك على هذا الجهاز فقط. يمكنك تنزيل نسخة JSON أو استعادتها في أي وقت.',
       exportJson: 'تنزيل (JSON)',
       importJson: 'استعادة',
+      calendarTitle: 'التقويم / السجل',
+      calendarHint: 'اضغط على أي يوم لعرض سجلاته وتعديلها.',
     },
     tesbih: {
       continue: 'التالي',
@@ -713,6 +1092,52 @@ export const STRINGS: Record<LangKey, Strings> = {
       confirmDelete: 'حذف؟',
       minutesShort: 'د',
       hoursShort: 'س',
+      prevMonth: 'الشهر السابق',
+      nextMonth: 'الشهر التالي',
+      prevYear: 'السنة السابقة',
+      nextYear: 'السنة التالية',
+      todayLabel: 'اليوم',
+      toastQadaAdded: 'تمت إضافة {name} صلاة إلى سجل القضاء',
+      loading: 'جارٍ التحميل…',
+      searchAsmaPlaceholder: 'ابحث…',
+      virdDuasTab: 'الأدعية',
+      virdAsmaTab: 'الأسماء',
+      arabicShort: 'عربي',
+      hatimRemoveMark: 'إلغاء الإتمام',
+      hatimCompleteJuz: 'إتمام الجزء',
+      journeyLastWeek: 'السابق: {name}',
+      findNearestCity: 'تحديد أقرب مدينة',
+      geoUnsupported: 'الموقع غير مدعوم.',
+      geoDenied: 'تم رفض إذن الموقع.',
+      highLatExplainSeventh:
+        'يُقسم الليل إلى 7 أجزاء؛ العشاء في السُبع الأول والفجر في السُبع الأخير.',
+      highLatExplainMiddle:
+        'يُحسب العشاء والفجر بالاعتماد على منتصف الليل بين الغروب والشروق.',
+      highLatExplainAngle:
+        'تُوزّع مدة الليل بنسبة الزاوية المعتمدة في طريقة الحساب.',
+      toastImportInvalid: 'ملف النسخة الاحتياطية غير صالح',
+      toastImportSuccess: 'تم استيراد النسخة الاحتياطية بنجاح',
+      updateAvailable: 'يتوفر إصدار جديد',
+      updateNow: 'تحديث',
+      storageQuotaWarning: 'مساحة التخزين ممتلئة؛ تعذّر حفظ آخر التغييرات.',
+      downloadBackup: 'تنزيل نسخة',
+      dismiss: 'إغلاق',
+      errorTitle: 'حدث خطأ غير متوقع',
+      errorDesc: 'بياناتك بأمان. يمكنك المحاولة مرة أخرى أو تنزيل نسخة احتياطية.',
+      errorRetry: 'أعد المحاولة',
+      errorReload: 'إعادة التحميل',
+    },
+    qibla: {
+      title: 'بوصلة القبلة',
+      cardinals: ['ش', 'شر', 'ج', 'غ'] as const,
+      enable: 'تفعيل البوصلة المباشرة',
+      active: 'أمسك الهاتف أفقياً وأدره',
+      aligned: 'أنت باتجاه القبلة',
+      denied: 'تم رفض الإذن. فعّله من الإعدادات ثم أعد المحاولة.',
+      retry: 'أعد المحاولة',
+      calibrate: 'لمعايرة البوصلة حرّك الهاتف في الهواء على شكل رقم 8.',
+      unsupported: 'لا يوجد مستشعر بوصلة. يتم عرض الزاوية الثابتة.',
+      desc: 'درجة باتجاه عقارب الساعة من الشمال',
     },
     content: {
       goals: {

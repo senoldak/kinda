@@ -1,4 +1,6 @@
 {
+  "id": "/",
+  "scope": "/",
   "name": "Virdly — Bønn, Wird og Tasbih",
   "short_name": "Virdly",
   "description": "En enkel dagbok uten innlogging for bønn, tasbih, wird og gode gjerninger for ungdom og barn.",
@@ -10,10 +12,73 @@
   "dir": "ltr",
   "icons": [
     {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
       "src": "/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Tasbih & Teller",
+      "short_name": "Tasbih",
+      "description": "Åpne tasbih og dhikr-teller",
+      "url": "/?tab=tesbih",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Wird & Khatm",
+      "short_name": "Wird",
+      "description": "Daglige wird-mål og khatm-fremgang",
+      "url": "/?tab=vird",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Qibla-kompass",
+      "short_name": "Qibla",
+      "description": "Finn Qibla-retning og vinkel",
+      "url": "/?tab=qibla",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/mobile-today.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Virdly mobilvisning for bønn og wird"
+    },
+    {
+      "src": "/screenshots/desktop-today.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Virdly skrivebordsvisning for daglig oppfølging"
     }
   ]
 }

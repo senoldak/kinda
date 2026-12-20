@@ -230,6 +230,59 @@ export function buildThreeMonthsLogKey(
   return `${hijriYear}-${periodId}-${clamped}`;
 }
 
+export interface ParsedThreeMonthsLogKey {
+  hijriYear: number;
+  periodId: ThreeMonthsPeriodId;
+  dayInPeriod: number;
+}
+
+export function parseThreeMonthsLogKey(logKey: string): ParsedThreeMonthsLogKey | null {
+  const parts = logKey.split('-');
+  if (parts.length < 4) return null;
+  const hijriYear = Number(parts[0]);
+  const dayInPeriod = Number(parts[parts.length - 1]);
+  const periodId = parts.slice(1, -1).join('-') as ThreeMonthsPeriodId;
+  if (!Number.isFinite(hijriYear)) return null;
+  if (!Number.isInteger(dayInPeriod) || dayInPeriod < 1 || dayInPeriod > 10) return null;
+  if (!THREE_MONTHS_PERIODS.some((p) => p.id === periodId)) return null;
+  return { hijriYear, periodId, dayInPeriod };
+}
+
+/** Converts a 10-day period cell to the Hijri day of the month (1..30). */
+export function getThreeMonthsDayOfMonth(
+  periodId: ThreeMonthsPeriodId,
+  dayInPeriod: number,
+): number {
+  const period = THREE_MONTHS_PERIODS.find((p) => p.id === periodId);
+  const periodIndex = period?.periodIndex ?? 1;
+  const clamped = Math.max(1, Math.min(10, Math.round(dayInPeriod)));
+  return (periodIndex - 1) * 10 + clamped;
+}
+
+export function isThreeMonthsCellFuture(
+  today: HijriInfo,
+  hijriYear: number,
+  periodId: ThreeMonthsPeriodId,
+  dayInPeriod: number,
+): boolean {
+  const period = THREE_MONTHS_PERIODS.find((p) => p.id === periodId);
+  if (!period) return false;
+  if (hijriYear !== today.year) return hijriYear > today.year;
+  if (period.month !== today.month) return period.month > today.month;
+  return getThreeMonthsDayOfMonth(periodId, dayInPeriod) > today.day;
+}
+
+export function isThreeMonthsLogKeyFuture(today: HijriInfo, logKey: string): boolean {
+  const parsed = parseThreeMonthsLogKey(logKey);
+  if (!parsed) return false;
+  return isThreeMonthsCellFuture(
+    today,
+    parsed.hijriYear,
+    parsed.periodId,
+    parsed.dayInPeriod,
+  );
+}
+
 export function getActiveThreeMonthsSlot(hijri: HijriInfo): ActiveThreeMonthsSlot | null {
   if (!hijri.isThreeMonths) return null;
   const month = hijri.month as ThreeMonthsMonth;

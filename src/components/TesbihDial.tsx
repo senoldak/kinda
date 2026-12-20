@@ -2,10 +2,11 @@ import { useEffect, useState } from 'preact/hooks';
 import { TESBIHAT_SET } from '../lib/defaults';
 import { isHapticsPrompted, markHapticsPrompted, triggerHaptic } from '../lib/haptics';
 import { localizeDefault, STRINGS } from '../lib/i18n';
-import type { CustomZikir, DayRecord, KindaState, TesbihatKey } from '../lib/types';
+import { playSoftClick } from '../lib/sound';
+import type { CustomZikir, DayRecord, VirdlyState, TesbihatKey } from '../lib/types';
 
 interface TesbihDialProps {
-  state: KindaState;
+  state: VirdlyState;
   day: DayRecord;
   onIncrementTesbihat: (key: TesbihatKey) => void;
   onResetTesbihat: () => void;
@@ -19,29 +20,6 @@ interface TesbihDialProps {
 type ActiveTarget =
   | { kind: 'standard'; key: TesbihatKey }
   | { kind: 'custom'; zikir: CustomZikir };
-
-function playSoftClick() {
-  if (typeof window === 'undefined') return;
-  try {
-    const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.value = 520;
-    gain.gain.setValueAtTime(0.05, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.045);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.045);
-  } catch {
-    // Ignore audio errors
-  }
-}
 
 export function TesbihDial({
   state,

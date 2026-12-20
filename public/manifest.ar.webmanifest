@@ -1,4 +1,6 @@
 {
+  "id": "/",
+  "scope": "/",
   "name": "Virdly — دفتر الصلاة والورد والتسبيح",
   "short_name": "Virdly",
   "description": "دفتر بسيط بلا تسجيل دخول لمتابعة الصلاة والتسبيح والورد والأعمال الصالحة للشباب والأطفال.",
@@ -10,10 +12,73 @@
   "dir": "rtl",
   "icons": [
     {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
       "src": "/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "التسبيح والعدّاد",
+      "short_name": "التسبيح",
+      "description": "افتح أذكار ما بعد الصلاة وعدّاد التسبيح",
+      "url": "/?tab=tesbih",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "الورد والختمة",
+      "short_name": "الورد",
+      "description": "أهداف الورد اليومي ومتابعة الختمة",
+      "url": "/?tab=vird",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "بوصلة القبلة",
+      "short_name": "القبلة",
+      "description": "معرفة اتجاه القبلة وزاويتها",
+      "url": "/?tab=qibla",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/mobile-today.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "واجهة Virdly اليومية على الهاتف"
+    },
+    {
+      "src": "/screenshots/desktop-today.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "واجهة Virdly اليومية على سطح المكتب"
     }
   ]
 }

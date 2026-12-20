@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { PRAYERS } from '../lib/defaults';
+import { formatDateKey, getMissedPrayers, PRAYERS } from '../lib/defaults';
 import {
   countCompletedPrayers,
   getLevelTitle,
@@ -7,7 +7,16 @@ import {
 } from '../lib/gamification';
 import { formatHijriDate, getHijriDate } from '../lib/hijri';
 import { fmt, STRINGS } from '../lib/i18n';
-import { getCityById } from '../lib/norwayCities';
+import { getCityById, resolveCityById, type CityOption } from '../lib/norwayCities';
+import { getQadaStats, QADA_KEYS } from '../lib/qada';
+import {
+  countTerawihDays,
+  formatCountdown,
+  getFastingProgressPercent,
+  getRamadanCountdown,
+  isKadirGecesiActive,
+  KADIR_DUASI_ARABIC,
+} from '../lib/ramadan';
 import {
   countThreeMonthsCompleted,
   getActiveThreeMonthsSlot,
@@ -15,13 +24,15 @@ import {
 } from '../lib/threeMonthsData';
 import {
   fetchDiyanetPrayerTimes,
+  formatTimeInZone,
   getNextPrayerInfo,
+  getPrayerDateTimesForCity,
   getPrayerTimesForCity,
   type FormattedPrayerTimes,
 } from '../lib/prayerTimes';
 import type {
   DayRecord,
-  KindaState,
+  VirdlyState,
   LevelInfo,
   PrayerKey,
   PrayerStatus,
@@ -30,8 +41,9 @@ import type {
 import { IconCheck, IconPrayer, IconSpark } from './Icons';
 
 interface TodayViewProps {
-  state: KindaState;
+  state: VirdlyState;
   day: DayRecord;
+  todayKey: string;
   todayLabel: string;
   level: LevelInfo;
   totalXp: number;
@@ -40,33 +52,62 @@ interface TodayViewProps {
   onIncrementDailyQuest: (id: string, delta: number) => void;
   onUpdateQada: (key: QadaKey, delta: number) => void;
   onBulkAddQada: (days: number) => void;
+  onBulkRemoveQada: (days: number) => void;
+  onOpenDay: (dateKey: string) => void;
+  onAddMissedToQada: (dateKey: string) => void;
+  onToggleTerawih: () => void;
   onOpenThreeMonthsChart: () => void;
 }
 
 export function TodayView({
   state,
   day,
+  todayKey,
   todayLabel,
   level,
   onSetPrayer,
   onIncrementDailyQuest,
   onUpdateQada,
+  onBulkAddQada,
+  onBulkRemoveQada,
+  onOpenDay,
+  onAddMissedToQada,
+  onToggleTerawih,
   onOpenThreeMonthsChart,
 }: TodayViewProps) {
   const [nowTick, setNowTick] = useState(() => new Date());
   const [liveDiyanet, setLiveDiyanet] = useState<FormattedPrayerTimes | null>(null);
+  const [liveDiyanetTomorrow, setLiveDiyanetTomorrow] =
+    useState<FormattedPrayerTimes | null>(null);
   const [showQada, setShowQada] = useState(false);
 
+  const hijriOffset = state.settings.hijriOffset ?? 0;
+  const hijri = getHijriDate(nowTick, hijriOffset);
+  const viewDateKey = formatDateKey(nowTick);
+
   useEffect(() => {
-    const id = window.setInterval(() => setNowTick(new Date()), 30000);
+    const id = window.setInterval(
+      () => setNowTick(new Date()),
+      hijri.isRamadan ? 1000 : 30000,
+    );
     return () => window.clearInterval(id);
-  }, []);
-
-
+  }, [hijri.isRamadan]);
 
   const lang = state.settings.lang ?? 'tr';
   const t = STRINGS[lang];
-  const selectedCity = getCityById(state.settings.cityId);
+  const [selectedCity, setSelectedCity] = useState<CityOption>(() =>
+    getCityById(state.settings.cityId),
+  );
+
+  useEffect(() => {
+    let alive = true;
+    resolveCityById(state.settings.cityId).then((found) => {
+      if (alive) setSelectedCity(found);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [state.settings.cityId]);
   const calcMethod = state.settings.calcMethod ?? 'mwl_hanafi';
   const asrSchool = state.settings.asrSchool ?? 'hanafi';
 
@@ -74,28 +115,79 @@ export function TodayView({
     let cancelled = false;
     if (calcMethod !== 'diyanet') {
       setLiveDiyanet(null);
+      setLiveDiyanetTomorrow(null);
       return;
     }
     fetchDiyanetPrayerTimes(selectedCity, new Date(), asrSchool).then((res) => {
       if (!cancelled && res) setLiveDiyanet(res);
     });
+    if (hijri.isRamadan) {
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      fetchDiyanetPrayerTimes(selectedCity, tomorrow, asrSchool).then((res) => {
+        if (!cancelled && res) setLiveDiyanetTomorrow(res);
+      });
+    }
     return () => {
       cancelled = true;
     };
-  }, [selectedCity.id, calcMethod, asrSchool]);
+  }, [selectedCity.id, calcMethod, asrSchool, hijri.isRamadan, viewDateKey]);
 
-  const prayerTimes =
-    calcMethod === 'diyanet' && liveDiyanet
-      ? liveDiyanet
-      : getPrayerTimesForCity(selectedCity, nowTick, calcMethod, asrSchool);
+  const highLatRule = state.settings.highLatRule ?? 'seventh';
+  const timeOffsets = state.settings.timeOffsets ?? {};
+  const overrideTimes = calcMethod === 'diyanet' ? liveDiyanet : null;
+  const prayerTimes = getPrayerTimesForCity(selectedCity, nowTick, calcMethod, asrSchool, {
+    lang,
+    highLatRule,
+    offsets: timeOffsets,
+    overrideTimes,
+  });
   const nextPrayer = getNextPrayerInfo(
     selectedCity,
     nowTick,
     calcMethod,
     asrSchool,
-    calcMethod === 'diyanet' ? liveDiyanet : null,
+    overrideTimes,
     lang,
+    highLatRule,
+    timeOffsets,
   );
+  const prayerDates = getPrayerDateTimesForCity(selectedCity, nowTick, calcMethod, asrSchool, {
+    highLatRule,
+    offsets: timeOffsets,
+    overrideTimes,
+  });
+  const tomorrowDate = new Date(
+    nowTick.getFullYear(),
+    nowTick.getMonth(),
+    nowTick.getDate() + 1,
+    12,
+    0,
+    0,
+  );
+  const tomorrowOverride = calcMethod === 'diyanet' ? liveDiyanetTomorrow : null;
+  const tomorrowDates = getPrayerDateTimesForCity(
+    selectedCity,
+    tomorrowDate,
+    calcMethod,
+    asrSchool,
+    {
+      highLatRule,
+      offsets: timeOffsets,
+      overrideTimes: tomorrowOverride,
+    },
+  );
+  const ramadanCountdown = hijri.isRamadan
+    ? getRamadanCountdown(nowTick, prayerDates.fajr, prayerDates.maghrib, tomorrowDates.fajr)
+    : null;
+  const fastingPct = hijri.isRamadan
+    ? getFastingProgressPercent(nowTick, prayerDates.fajr, prayerDates.maghrib)
+    : 0;
+  const terawihCount = hijri.isRamadan
+    ? countTerawihDays(state, hijri.year, hijriOffset)
+    : 0;
+  const kadirActive =
+    hijri.isRamadan && isKadirGecesiActive(hijri, nowTick, prayerDates.maghrib);
 
   const completedPrayers = countCompletedPrayers(day);
   const completedVirds = state.virdGoals.filter(
@@ -104,10 +196,28 @@ export function TodayView({
   const tesbihatDone = isTesbihatComplete(day) ? 1 : 0;
 
   const gamificationOn = state.settings.gamification !== false;
-  const hijri = getHijriDate(nowTick);
+  const qadaStats = getQadaStats(state);
+  const qadaTotal = Object.values(state.qada ?? {}).reduce((a, b) => a + b, 0);
+  const qadaLabels: Record<QadaKey, string> = {
+    fajr: t.prayers.fajr,
+    dhuhr: t.prayers.dhuhr,
+    asr: t.prayers.asr,
+    maghrib: t.prayers.maghrib,
+    isha: t.prayers.isha,
+    witr: t.today.witr,
+  };
   const hijriLabel = formatHijriDate(hijri, lang);
   const activeThreeMonths = getActiveThreeMonthsSlot(hijri);
   const threeMonthsTotalDone = countThreeMonthsCompleted(state.threeMonthsLog, hijri.year);
+
+  const yesterdayDate = new Date(
+    nowTick.getFullYear(),
+    nowTick.getMonth(),
+    nowTick.getDate() - 1,
+  );
+  const yesterdayKey = formatDateKey(yesterdayDate);
+  const pendingMissed = yesterdayKey < todayKey ? getMissedPrayers(state.days[yesterdayKey]) : [];
+  const pendingMissedLabels = pendingMissed.map((k) => t.prayers[k]).join(', ');
 
   const dailyQuests: {
     id: string;
@@ -145,9 +255,19 @@ export function TodayView({
     (q) => (day.customZikirCounts[q.id] ?? 0) >= q.target,
   ).length;
   const totalTasks =
-    5 + dailyQuests.length + state.virdGoals.length + 1 + state.habits.length;
+    5 +
+    dailyQuests.length +
+    state.virdGoals.length +
+    1 +
+    state.habits.length +
+    (hijri.isRamadan ? 1 : 0);
   const doneTasks =
-    completedPrayers + completedQuestsCount + completedVirds + tesbihatDone + day.habitsDone.length;
+    completedPrayers +
+    completedQuestsCount +
+    completedVirds +
+    tesbihatDone +
+    day.habitsDone.length +
+    (hijri.isRamadan && day.terawihDone ? 1 : 0);
   const dailyPct = Math.min(100, Math.round((doneTasks / Math.max(1, totalTasks)) * 100));
   const ramadanQuest = dailyQuests.find((q) => q.id === 'af-duasi');
 
@@ -175,6 +295,112 @@ export function TodayView({
           <div class="progress-fill" style={{ width: `${dailyPct}%` }} />
         </div>
       </section>
+
+      {hijri.isRamadan && ramadanCountdown && (
+        <section class="today-section ramadan-card" aria-label={t.ramadan.title}>
+          <div class="dq-card-head">
+            <h3 class="dq-card-title">
+              <IconSpark />
+              {t.ramadan.title}
+            </h3>
+            <span class="prayer-hint tabular">
+              {hijri.day}
+              {t.today.daySuffix}
+            </span>
+          </div>
+
+          <div class="ramadan-countdown">
+            <span class="ramadan-countdown-label">
+              {ramadanCountdown.phase === 'sahur'
+                ? t.ramadan.countdownSahur
+                : ramadanCountdown.phase === 'fasting'
+                  ? t.ramadan.countdownIftar
+                  : t.ramadan.countdownNextSahur}
+            </span>
+            <span class="ramadan-countdown-time tabular">
+              {formatCountdown(ramadanCountdown.remainingSeconds)}
+            </span>
+          </div>
+
+          <div class="progress-track" style={{ height: '4px' }}>
+            <div class="progress-fill" style={{ width: `${fastingPct}%` }} />
+          </div>
+
+          <div class="ramadan-times">
+            <div class="ramadan-time-item">
+              <span class="ramadan-time-label">
+                {t.ramadan.sahur} · {t.ramadan.imsak}
+              </span>
+              <span class="ramadan-time-value tabular">
+                {formatTimeInZone(prayerDates.fajr, selectedCity.timeZone, lang)}
+              </span>
+            </div>
+            <div class="ramadan-time-item">
+              <span class="ramadan-time-label">{t.ramadan.iftar}</span>
+              <span class="ramadan-time-value tabular">
+                {formatTimeInZone(prayerDates.maghrib, selectedCity.timeZone, lang)}
+              </span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class={`ramadan-terawih-btn ${day.terawihDone ? 'active' : ''}`}
+            aria-pressed={Boolean(day.terawihDone)}
+            onClick={onToggleTerawih}
+          >
+            <span class="habit-check" aria-hidden="true">
+              {day.terawihDone && <IconCheck />}
+            </span>
+            <span>{t.ramadan.terawih}</span>
+          </button>
+          <p class="prayer-hint tabular">
+            {fmt(t.ramadan.terawihCount, String(terawihCount))}
+          </p>
+
+          {kadirActive && (
+            <div class="kadir-banner">
+              <p class="kadir-title">{t.ramadan.kadirTitle}</p>
+              <p class="prayer-hint">{t.ramadan.kadirDesc}</p>
+              {Boolean(state.settings.showArabic) && lang !== 'ar' && (
+                <p class="kadir-arabic arabic">{KADIR_DUASI_ARABIC}</p>
+              )}
+              <p class="kadir-dua">{t.ramadan.kadirDua}</p>
+            </div>
+          )}
+        </section>
+      )}
+
+      {pendingMissed.length > 0 && (
+        <section class="today-section pending-qada" aria-label={t.today.pendingQadaTitle}>
+          <div class="dq-card-head">
+            <h3 class="dq-card-title">
+              <IconSpark />
+              {t.today.pendingQadaTitle}
+            </h3>
+            <span class="prayer-hint tabular">{pendingMissed.length}/5</span>
+          </div>
+          <p class="prayer-hint" style={{ color: 'var(--ink)', fontWeight: 600 }}>
+            {fmt(t.today.pendingQadaDesc, pendingMissedLabels)}
+          </p>
+          <div class="pending-qada-actions">
+            <button
+              type="button"
+              class="set-opt active"
+              onClick={() => onAddMissedToQada(yesterdayKey)}
+            >
+              {t.today.pendingQadaAdd}
+            </button>
+            <button
+              type="button"
+              class="set-opt"
+              onClick={() => onOpenDay(yesterdayKey)}
+            >
+              {t.today.pendingQadaOpen}
+            </button>
+          </div>
+        </section>
+      )}
 
       <section class="today-section dq-section" aria-label={t.today.dailyQuestBadge}>
         <div class="dq-card-head">
@@ -272,59 +498,128 @@ export function TodayView({
               {t.today.qadaBtn}
             </button>
           </div>
-          {showQada && (
-            <span class="hero-pct-plain tabular">
-              {Object.values(state.qada ?? {}).reduce((a, b) => a + b, 0)}
-            </span>
-          )}
+          {showQada && <span class="hero-pct-plain tabular">{qadaTotal}</span>}
         </div>
 
         {showQada ? (
-          <div class="prayer-list">
-            {(
-              [
-                { key: 'fajr', label: t.prayers.fajr },
-                { key: 'dhuhr', label: t.prayers.dhuhr },
-                { key: 'asr', label: t.prayers.asr },
-                { key: 'maghrib', label: t.prayers.maghrib },
-                { key: 'isha', label: t.prayers.isha },
-                { key: 'witr', label: t.today.witr },
-              ] as { key: QadaKey; label: string }[]
-            ).map((item) => {
-              const count = state.qada?.[item.key] ?? 0;
-              return (
-                <div class={`prayer-item qada-row ${count === 0 ? 'is-zero' : ''}`} key={item.key}>
-                  <div class="prayer-left">
-                    <span class="prayer-icon">
-                      {item.key === 'witr' ? <IconSpark /> : <IconPrayer prayer={item.key} />}
-                    </span>
-                    <span class="prayer-name">{item.label}</span>
+          <div class="qada-panel">
+            <div class="qada-bulk-row">
+              <span class="prayer-hint">{t.today.qadaAddDays}</span>
+              <div class="qada-bulk-links">
+                {[1, 7, 30].map((d) => (
+                  <button
+                    key={`qada-add-${d}`}
+                    type="button"
+                    class="qada-bulk-link tabular"
+                    onClick={() => onBulkAddQada(d)}
+                    aria-label={`${t.today.qadaAddDays} +${d}`}
+                  >
+                    +{d}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div class="qada-bulk-row">
+              <span class="prayer-hint">{t.today.qadaBulkRemove}</span>
+              <div class="qada-bulk-links">
+                {[1, 7, 30].map((d) => (
+                  <button
+                    key={`qada-remove-${d}`}
+                    type="button"
+                    class="qada-bulk-link tabular"
+                    disabled={qadaTotal === 0}
+                    onClick={() => onBulkRemoveQada(d)}
+                    aria-label={`${t.today.qadaBulkRemove} −${d}`}
+                  >
+                    −{d}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p class="prayer-hint qada-bulk-hint">{t.today.qadaBulkHint}</p>
+
+            <div class="prayer-list">
+              {QADA_KEYS.map((key) => {
+                const label = qadaLabels[key];
+                const count = state.qada?.[key] ?? 0;
+                const paid = qadaStats.paidByPrayer[key];
+                const doneTotal = paid + count;
+                const progressPct =
+                  doneTotal > 0 ? Math.min(100, Math.round((paid / doneTotal) * 100)) : 0;
+                return (
+                  <div class={`prayer-item qada-row ${count === 0 ? 'is-zero' : ''}`} key={key}>
+                    {progressPct > 0 && (
+                      <span
+                        class="qada-progress-fill"
+                        style={{ width: `${progressPct}%` }}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <div class="prayer-left">
+                      <span class="prayer-icon">
+                        {key === 'witr' ? <IconSpark /> : <IconPrayer prayer={key} />}
+                      </span>
+                      <div class="qada-progress-label">
+                        <span class="prayer-name">{label}</span>
+                        {doneTotal > 0 && (
+                          <span class="qada-progress-meta tabular">
+                            {paid} {t.ui.qadaDone} · {count} {t.ui.qadaLeft}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div class="qada-stepper">
+                      <button
+                        type="button"
+                        class="qada-step-btn"
+                        disabled={count <= 0}
+                        onClick={() => onUpdateQada(key, -1)}
+                        aria-label={fmt(t.ui.qadaPrayed, label)}
+                      >
+                        −
+                      </button>
+                      <span class={`qada-count tabular ${count === 0 ? 'is-zero' : ''}`}>
+                        {count}
+                      </span>
+                      <button
+                        type="button"
+                        class="qada-step-btn"
+                        onClick={() => onUpdateQada(key, 1)}
+                        aria-label={fmt(t.ui.qadaAdd, label)}
+                      >
+                        +
+                      </button>
+                    </div>
                   </div>
-                  <div class="qada-stepper">
-                    <button
-                      type="button"
-                      class="qada-step-btn"
-                      disabled={count <= 0}
-                      onClick={() => onUpdateQada(item.key, -1)}
-                      aria-label={fmt(t.ui.qadaPrayed, item.label)}
-                    >
-                      −
-                    </button>
-                    <span class={`qada-count tabular ${count === 0 ? 'is-zero' : ''}`}>
-                      {count}
-                    </span>
-                    <button
-                      type="button"
-                      class="qada-step-btn"
-                      onClick={() => onUpdateQada(item.key, 1)}
-                      aria-label={fmt(t.ui.qadaAdd, item.label)}
-                    >
-                      +
-                    </button>
-                  </div>
+                );
+              })}
+            </div>
+
+            <div class="qada-history">
+              <div class="dq-card-head">
+                <h3 class="dq-card-title">{t.today.qadaHistoryTitle}</h3>
+                <span class="prayer-hint tabular">{qadaStats.paidTotal}</span>
+              </div>
+              {qadaStats.history.length === 0 ? (
+                <p class="prayer-hint">{t.today.qadaHistoryEmpty}</p>
+              ) : (
+                <div class="qada-history-list">
+                  {qadaStats.history.slice(0, 7).map((entry) => (
+                    <div class="qada-history-row" key={entry.date}>
+                      <span class="qada-history-date tabular">{entry.date}</span>
+                      {!entry.legacyOnly && (
+                        <span class="qada-history-breakdown tabular">
+                          {QADA_KEYS.filter((k) => (entry.byPrayer[k] ?? 0) > 0)
+                            .map((k) => `${qadaLabels[k]} ${entry.byPrayer[k]}`)
+                            .join(' · ')}
+                        </span>
+                      )}
+                      <span class="qada-history-total tabular">+{entry.total}</span>
+                    </div>
+                  ))}
                 </div>
-              );
-            })}
+              )}
+            </div>
           </div>
         ) : (
           <div class="prayer-list">

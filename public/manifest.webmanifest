@@ -1,4 +1,6 @@
 {
+  "id": "/",
+  "scope": "/",
   "name": "Virdly — İbadet & Vird Defteri",
   "short_name": "Virdly",
   "description": "Gençler ve çocuklar için namaz, tesbihat, vird ve iyilik takip defteri.",
@@ -7,12 +9,76 @@
   "background_color": "#F7F7F5",
   "theme_color": "#F7F7F5",
   "lang": "tr",
+  "dir": "ltr",
   "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
     {
       "src": "/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Tesbih & Zikirmatik",
+      "short_name": "Tesbih",
+      "description": "Namaz tesbihatı ve zikirmatik ekranını aç",
+      "url": "/?tab=tesbih",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Vird & Hatim",
+      "short_name": "Vird",
+      "description": "Günlük vird hedefleri ve hatim takibi",
+      "url": "/?tab=vird",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Kıble Pusulası",
+      "short_name": "Kıble",
+      "description": "Kıble yönünü ve açısını görüntüle",
+      "url": "/?tab=qibla",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/mobile-today.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Virdly mobil günlük namaz ve vird görünümü"
+    },
+    {
+      "src": "/screenshots/desktop-today.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Virdly masaüstü günlük takip görünümü"
     }
   ]
 }

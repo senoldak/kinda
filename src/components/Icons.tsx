@@ -159,3 +159,91 @@ export function IconPrayer({ prayer }: { prayer: PrayerKey }) {
     </svg>
   );
 }
+
+export function IconBadge({ id }: { id: string }) {
+  switch (id) {
+    case 'first-full-day':
+      return (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8" />
+          <path d="M8.5 12.2L10.8 14.5L15.8 9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      );
+    case 'streak-7':
+      return <IconFlame />;
+    case 'tesbih-master':
+      return (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="5.5" r="1.8" stroke="currentColor" stroke-width="1.6" />
+          <circle cx="17.2" cy="8.5" r="1.8" stroke="currentColor" stroke-width="1.6" />
+          <circle cx="17.2" cy="14.5" r="1.8" stroke="currentColor" stroke-width="1.6" />
+          <circle cx="12" cy="17.5" r="1.8" stroke="currentColor" stroke-width="1.6" />
+          <circle cx="6.8" cy="14.5" r="1.8" stroke="currentColor" stroke-width="1.6" />
+          <circle cx="6.8" cy="8.5" r="1.8" stroke="currentColor" stroke-width="1.6" />
+          <path d="M12 19.3V21.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+      );
+    case 'fajr-hero':
+      return (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 17H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          <path d="M7.5 17C7.5 14.5 9.5 12.5 12 12.5C14.5 12.5 16.5 14.5 16.5 17" stroke="currentColor" stroke-width="1.8" />
+          <path d="M12 6V9M6.5 9.5L8.2 11.2M17.5 9.5L15.8 11.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+      );
+    case 'kind-heart':
+      return (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M12 19.5C12 19.5 4.5 14.8 4.5 9.4C4.5 7 6.3 5.2 8.6 5.2C10 5.2 11.3 5.9 12 7C12.7 5.9 14 5.2 15.4 5.2C17.7 5.2 19.5 7 19.5 9.4C19.5 14.8 12 19.5 12 19.5Z"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+        </svg>
+      );
+    case 'vird-keeper':
+      return (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M4.5 6.5C7 5.5 9.8 5.5 12 7C14.2 5.5 17 5.5 19.5 6.5V18C17 17 14.2 17 12 18.5C9.8 17 7 17 4.5 18V6.5Z"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+          <path d="M12 7V18.5" stroke="currentColor" stroke-width="1.6" />
+        </svg>
+      );
+    case 'three-months-10':
+      return (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="4.5" y="6" width="15" height="13.5" rx="2.5" stroke="currentColor" stroke-width="1.8" />
+          <path d="M8.5 4V7.5M15.5 4V7.5M4.5 10.5H19.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+      );
+    case 'recep-done':
+    case 'saban-done':
+    case 'ramazan-done':
+      return (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M17.2 14.5A6 6 0 0 1 9.5 6.8A6.5 6.5 0 1 0 17.2 14.5Z"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+          <path d="M16.5 5.5L17.2 7.2L19 7.5L17.6 8.8L18 10.5L16.5 9.6L15 10.5L15.4 8.8L14 7.5L15.8 7.2L16.5 5.5Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+        </svg>
+      );
+    case 'qada-keeper':
+      return (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4.5 12A7.5 7.5 0 1 0 6.7 6.7L4.5 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M4.5 5.2V9H8.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M12 8.5V12.2L14.5 13.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+      );
+    default:
+      return <IconSpark />;
+  }
+}

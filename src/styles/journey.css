@@ -1,0 +1,429 @@
+/* Journey: Heatmap, Badges, Quests */
+.heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 5px;
+}
+
+.heatmap-col {
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  gap: 5px;
+}
+
+.heatmap-cell {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: var(--paper-tint);
+}
+
+.heatmap-cell.lvl-1 {
+  background: var(--accent-soft);
+}
+
+.heatmap-cell.lvl-2 {
+  background: var(--accent-mid);
+}
+
+.heatmap-cell.lvl-3 {
+  background: var(--accent);
+}
+
+.badge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 0.75rem;
+}
+
+.stats-strip-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65rem;
+}
+
+.stat-mini {
+  padding: 0.9rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.15rem;
+}
+
+.stat-mini-bare {
+  padding: 0.8rem 0.65rem;
+  border-radius: var(--radius-md);
+  background: var(--paper-elevated);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.15rem;
+}
+
+.tm-summary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.2rem;
+}
+
+.tm-summary-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.58rem 0.78rem;
+  border-radius: var(--radius-sm);
+  background: var(--paper-elevated);
+}
+
+.tm-summary-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tm-summary-name {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.quest-row-bare {
+  padding: 0.75rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--paper-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.quest-row-bare.done {
+  background: var(--accent-soft);
+}
+
+.heatmap-wrap-bare {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0.85rem;
+  border-radius: var(--radius-md);
+  background: var(--paper-elevated);
+  overflow-x: auto;
+}
+
+.heatmap-tab-link {
+  font-size: 0.88rem;
+}
+
+.heatmap-grid.is-wide {
+  gap: 3px;
+}
+
+.heatmap-grid.is-wide .heatmap-col {
+  gap: 3px;
+}
+
+.badge-card-bare {
+  padding: 0.85rem 0.9rem;
+  border-radius: var(--radius-md);
+  background: var(--paper-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.badge-card-bare.unlocked {
+  background: var(--accent-soft);
+}
+
+.badge-card-bare.locked {
+  opacity: 0.46;
+}
+
+.badge-icon-bare {
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 0.15rem;
+}
+
+.stat-mini-icon {
+  color: var(--accent);
+  margin-bottom: 0.1rem;
+}
+
+.stat-mini-val {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.badge-card {
+  padding: 1rem;
+  border-radius: 14px;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.badge-card.unlocked {
+  background: var(--sand-soft);
+  border-color: var(--sand);
+}
+
+.badge-card.locked {
+  opacity: 0.55;
+}
+
+.badge-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--paper-elevated);
+  color: var(--sand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.25rem;
+}
+
+.badge-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.96rem;
+}
+
+.badge-desc {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.quest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.quest-card {
+  padding: 0.95rem 1rem;
+  border-radius: 14px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.quest-card.done {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.quest-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.toast {
+  position: fixed;
+  top: 1.1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--paper-elevated);
+  padding: 0.65rem 1.2rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.88rem;
+  font-weight: 700;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+  z-index: 60;
+}
+
+/* Floating Sayaç Bubble (Desktop only — mobile uses centered dock button) */
+.fab-sayac {
+  display: none;
+  position: fixed;
+  right: 1.75rem;
+  bottom: 1.75rem;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.72rem 1.1rem;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--paper-elevated);
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  box-shadow: 0 8px 22px rgba(28, 31, 34, 0.22);
+  z-index: 45;
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+.fab-sayac:hover {
+  background: var(--accent-dark);
+}
+
+.fab-sayac:active {
+  transform: scale(0.96);
+}
+
+@media (min-width: 820px) {
+  .fab-sayac {
+    display: inline-flex;
+  }
+}
+
+/* Modal Sheet for Floating Sayaç — zero scroll, single clean surface */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(28, 31, 34, 0.36);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.9rem;
+  z-index: 55;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.modal-sheet {
+  width: 100%;
+  max-width: 390px;
+  background: var(--paper-elevated);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  padding: 1rem;
+  box-shadow: 0 20px 50px rgba(28, 31, 34, 0.22);
+  touch-action: manipulation;
+}
+
+/* Clean Dial Layout */
+.dial-modal-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.dial-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dial-segment {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+}
+
+.dial-seg-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.08rem;
+  padding: 0.42rem 0.2rem;
+  border-radius: 10px;
+  color: var(--ink-muted);
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.dial-seg-btn.active {
+  background: var(--ink);
+  color: var(--paper-elevated);
+}
+
+.dial-seg-name {
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.dial-seg-num {
+  font-size: 0.68rem;
+  font-weight: 600;
+  opacity: 0.78;
+}
+
+.dial-close {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  font-size: 1.25rem;
+}
+
+.dial-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.35rem 0;
+}
+
+.tesbih-dial.is-compact {
+  width: 210px;
+  height: 210px;
+}
+
+.dial-caption {
+  text-align: center;
+  min-height: 1.4rem;
+}
+
+.dial-arabic {
+  font-size: 1.6rem;
+  color: var(--accent-dark);
+  margin-bottom: 0.15rem;
+}
+
+.dial-meaning {
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+.dial-footer {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.35rem;
+}
+
+.dial-chip {
+  min-height: 36px;
+  padding: 0.3rem 0.35rem;
+  border-radius: 10px;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.dial-chip.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+

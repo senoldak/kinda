@@ -6,11 +6,57 @@ import {
   Madhab,
   PrayerTimes,
 } from 'adhan';
-import { STRINGS } from './i18n';
+import { getLocale, STRINGS } from './i18n';
 import type { CityOption } from './norwayCities';
-import type { AsrSchool, CalcMethod, LangKey, PrayerKey } from './types';
+import type { AsrSchool, CalcMethod, HighLatRule, LangKey, PrayerKey } from './types';
 
 export type FormattedPrayerTimes = Record<PrayerKey, string>;
+
+export const PRAYER_ORDER: PrayerKey[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+export const MAX_TIME_OFFSET = 30;
+
+const HIGH_LAT_RULES: Record<HighLatRule, CalculationParameters['highLatitudeRule']> = {
+  seventh: HighLatitudeRule.SeventhOfTheNight,
+  middle: HighLatitudeRule.MiddleOfTheNight,
+  angle: HighLatitudeRule.TwilightAngle,
+};
+
+/** Latin-digit 24h clock used internally to align HH:MM overrides with a date. */
+function formatClock24(date: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(date);
+}
+
+export function formatTimeInZone(date: Date, timeZone: string, lang: LangKey = 'tr'): string {
+  return new Intl.DateTimeFormat(getLocale(lang), {
+    timeZone,
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: lang === 'ar',
+    numberingSystem: 'latn',
+  }).format(date);
+}
+
+export function clampTimeOffset(value: unknown): number {
+  const n = typeof value === 'number' && Number.isFinite(value) ? Math.round(value) : 0;
+  return Math.max(-MAX_TIME_OFFSET, Math.min(MAX_TIME_OFFSET, n));
+}
+
+export function normalizeTimeOffsets(
+  offsets?: Partial<Record<PrayerKey, number>> | null,
+): Record<PrayerKey, number> {
+  return {
+    fajr: clampTimeOffset(offsets?.fajr),
+    dhuhr: clampTimeOffset(offsets?.dhuhr),
+    asr: clampTimeOffset(offsets?.asr),
+    maghrib: clampTimeOffset(offsets?.maghrib),
+    isha: clampTimeOffset(offsets?.isha),
+  };
+}
 
 export interface NextPrayerInfo {
   nextKey: PrayerKey;
@@ -19,15 +65,6 @@ export interface NextPrayerInfo {
   remainingMinutes: number;
   remainingLabel: string;
   percent: number;
-}
-
-function formatTimeInZone(date: Date, timeZone: string): string {
-  return new Intl.DateTimeFormat('tr-TR', {
-    timeZone,
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).format(date);
 }
 
 function isSummerDhuhrOffset(date: Date): boolean {
@@ -45,7 +82,12 @@ function isSummerDhuhrOffset(date: Date): boolean {
  *   (Fajr 16°, Isha 15°, Maghrib +5 min, Dhuhr +10 min Mar 21–Sep 20 else +5 min)
  * - 'diyanet' (Standart): CalculationMethod.Turkey()
  */
-function buildParams(method: CalcMethod, asrSchool: AsrSchool, date: Date): CalculationParameters {
+function buildParams(
+  method: CalcMethod,
+  asrSchool: AsrSchool,
+  date: Date,
+  highLatRule: HighLatRule = 'seventh',
+): CalculationParameters {
   let params: CalculationParameters;
 
   if (method === 'diyanet') {
@@ -57,8 +99,70 @@ function buildParams(method: CalcMethod, asrSchool: AsrSchool, date: Date): Calc
   }
 
   params.madhab = asrSchool === 'shafi' ? Madhab.Shafi : Madhab.Hanafi;
-  params.highLatitudeRule = HighLatitudeRule.SeventhOfTheNight;
+  params.highLatitudeRule = HIGH_LAT_RULES[highLatRule] ?? HighLatitudeRule.SeventhOfTheNight;
   return params;
+}
+
+function applyOffset(date: Date, minutes: number): Date {
+  return minutes ? new Date(date.getTime() + minutes * 60000) : date;
+}
+
+function parseTimeInZone(hhmm: string | undefined, fallback: Date, timeZone: string): Date {
+  if (!hhmm) return fallback;
+  const [hStr, mStr] = hhmm.split(':');
+  const h = Number(hStr);
+  const m = Number(mStr);
+  if (!Number.isFinite(h) || !Number.isFinite(m)) return fallback;
+  const [fhStr, fmStr] = formatClock24(fallback, timeZone).split(':');
+  const diffMin = h * 60 + m - (Number(fhStr) * 60 + Number(fmStr));
+  return new Date(fallback.getTime() + diffMin * 60000);
+}
+
+export interface PrayerTimeOptions {
+  lang?: LangKey;
+  highLatRule?: HighLatRule;
+  offsets?: Partial<Record<PrayerKey, number>> | null;
+  overrideTimes?: FormattedPrayerTimes | null;
+}
+
+function getDayPrayerDates(
+  city: CityOption,
+  date: Date,
+  method: CalcMethod,
+  asrSchool: AsrSchool,
+  options: PrayerTimeOptions = {},
+): Record<PrayerKey, Date> {
+  const coords = new Coordinates(city.lat, city.lon);
+  const times = new PrayerTimes(
+    coords,
+    date,
+    buildParams(method, asrSchool, date, options.highLatRule),
+  );
+  const offsets = normalizeTimeOffsets(options.offsets);
+  const base: Record<PrayerKey, Date> = {
+    fajr: times.fajr,
+    dhuhr: times.dhuhr,
+    asr: times.asr,
+    maghrib: times.maghrib,
+    isha: times.isha,
+  };
+  const result = {} as Record<PrayerKey, Date>;
+  for (const key of PRAYER_ORDER) {
+    const override = options.overrideTimes?.[key];
+    const reference = override ? parseTimeInZone(override, base[key], city.timeZone) : base[key];
+    result[key] = applyOffset(reference, offsets[key]);
+  }
+  return result;
+}
+
+export function getPrayerDateTimesForCity(
+  city: CityOption,
+  date: Date = new Date(),
+  method: CalcMethod = 'mwl_hanafi',
+  asrSchool: AsrSchool = 'hanafi',
+  options: PrayerTimeOptions = {},
+): Record<PrayerKey, Date> {
+  return getDayPrayerDates(city, date, method, asrSchool, options);
 }
 
 export function getPrayerTimesForCity(
@@ -66,16 +170,16 @@ export function getPrayerTimesForCity(
   date: Date = new Date(),
   method: CalcMethod = 'mwl_hanafi',
   asrSchool: AsrSchool = 'hanafi',
+  options: PrayerTimeOptions = {},
 ): FormattedPrayerTimes {
-  const coords = new Coordinates(city.lat, city.lon);
-  const times = new PrayerTimes(coords, date, buildParams(method, asrSchool, date));
-
+  const lang = options.lang ?? 'tr';
+  const dates = getDayPrayerDates(city, date, method, asrSchool, options);
   return {
-    fajr: formatTimeInZone(times.fajr, city.timeZone),
-    dhuhr: formatTimeInZone(times.dhuhr, city.timeZone),
-    asr: formatTimeInZone(times.asr, city.timeZone),
-    maghrib: formatTimeInZone(times.maghrib, city.timeZone),
-    isha: formatTimeInZone(times.isha, city.timeZone),
+    fajr: formatTimeInZone(dates.fajr, city.timeZone, lang),
+    dhuhr: formatTimeInZone(dates.dhuhr, city.timeZone, lang),
+    asr: formatTimeInZone(dates.asr, city.timeZone, lang),
+    maghrib: formatTimeInZone(dates.maghrib, city.timeZone, lang),
+    isha: formatTimeInZone(dates.isha, city.timeZone, lang),
   };
 }
 
@@ -108,10 +212,13 @@ export async function fetchDiyanetPrayerTimes(
     }
   }
 
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timeoutId = controller ? setTimeout(() => controller.abort(), 8000) : null;
+
   try {
     const school = asrSchool === 'shafi' ? 0 : 1;
     const url = `https://api.aladhan.com/v1/timings/${dd}-${mm}-${yyyy}?latitude=${city.lat}&longitude=${city.lon}&method=13&school=${school}`;
-    const res = await fetch(url);
+    const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
     if (!res.ok) return null;
     const json = (await res.json()) as {
       data?: { timings?: Record<string, string> };
@@ -137,6 +244,8 @@ export async function fetchDiyanetPrayerTimes(
     return formatted;
   } catch {
     return null;
+  } finally {
+    if (timeoutId !== null) clearTimeout(timeoutId);
   }
 }
 
@@ -157,31 +266,15 @@ export function getNextPrayerInfo(
   asrSchool: AsrSchool = 'hanafi',
   overrideTimes?: FormattedPrayerTimes | null,
   lang: LangKey = 'tr',
+  highLatRule: HighLatRule = 'seventh',
+  offsets?: Partial<Record<PrayerKey, number>> | null,
 ): NextPrayerInfo {
-  const coords = new Coordinates(city.lat, city.lon);
-  const today = new PrayerTimes(coords, now, buildParams(method, asrSchool, now));
-
-  const parseOverride = (hhmm: string | undefined, fallback: Date): Date => {
-    if (!hhmm) return fallback;
-    const [hStr, mStr] = hhmm.split(':');
-    const h = Number(hStr);
-    const m = Number(mStr);
-    if (!Number.isFinite(h) || !Number.isFinite(m)) return fallback;
-    const d = new Date(fallback);
-    const currentFormatted = formatTimeInZone(fallback, city.timeZone);
-    const [fhStr, fmStr] = currentFormatted.split(':');
-    const diffMin = h * 60 + m - (Number(fhStr) * 60 + Number(fmStr));
-    d.setTime(d.getTime() + diffMin * 60000);
-    return d;
-  };
-
-  const ordered: { key: PrayerKey; time: Date }[] = [
-    { key: 'fajr', time: parseOverride(overrideTimes?.fajr, today.fajr) },
-    { key: 'dhuhr', time: parseOverride(overrideTimes?.dhuhr, today.dhuhr) },
-    { key: 'asr', time: parseOverride(overrideTimes?.asr, today.asr) },
-    { key: 'maghrib', time: parseOverride(overrideTimes?.maghrib, today.maghrib) },
-    { key: 'isha', time: parseOverride(overrideTimes?.isha, today.isha) },
-  ];
+  const todayDates = getDayPrayerDates(city, now, method, asrSchool, {
+    highLatRule,
+    offsets,
+    overrideTimes,
+  });
+  const ordered = PRAYER_ORDER.map((key) => ({ key, time: todayDates[key] }));
 
   const nowMs = now.getTime();
   const nextIdx = ordered.findIndex((p) => p.time.getTime() > nowMs);
@@ -192,24 +285,22 @@ export function getNextPrayerInfo(
 
   if (nextIdx === -1) {
     const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-    const tomorrowTimes = new PrayerTimes(
-      coords,
-      tomorrow,
-      buildParams(method, asrSchool, tomorrow),
-    );
-    prevTime = today.isha;
+    const tomorrowDates = getDayPrayerDates(city, tomorrow, method, asrSchool, {
+      highLatRule,
+      offsets,
+    });
+    prevTime = todayDates.isha;
     nextKey = 'fajr';
-    nextTimeDate = tomorrowTimes.fajr;
+    nextTimeDate = tomorrowDates.fajr;
   } else if (nextIdx === 0) {
     const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-    const yesterdayTimes = new PrayerTimes(
-      coords,
-      yesterday,
-      buildParams(method, asrSchool, yesterday),
-    );
-    prevTime = yesterdayTimes.isha;
-    nextKey = ordered[0]!.key;
-    nextTimeDate = ordered[0]!.time;
+    const yesterdayDates = getDayPrayerDates(city, yesterday, method, asrSchool, {
+      highLatRule,
+      offsets,
+    });
+    prevTime = yesterdayDates.isha;
+    nextKey = 'fajr';
+    nextTimeDate = todayDates.fajr;
   } else {
     prevTime = ordered[nextIdx - 1]!.time;
     nextKey = ordered[nextIdx]!.key;
@@ -224,7 +315,7 @@ export function getNextPrayerInfo(
   return {
     nextKey,
     nextTodayIndex: nextIdx,
-    nextTime: formatTimeInZone(nextTimeDate, city.timeZone),
+    nextTime: formatTimeInZone(nextTimeDate, city.timeZone, lang),
     remainingMinutes,
     remainingLabel: formatRemaining(remainingMinutes, lang),
     percent,

@@ -15,14 +15,21 @@ describe('gamification engine', () => {
   it('calculates daily XP across prayers, tesbihat, vird, and habits', () => {
     const state = createInitialState();
     const day = createEmptyDay('2026-12-20');
-    day.prayers.fajr = 'congregation'; // 30
+    day.prayers.fajr = 'on_time'; // 20
     day.prayers.dhuhr = 'on_time'; // 20
-    day.prayers.asr = 'qada'; // 12
     day.tesbihat = { subhanallah: 33, alhamdulillah: 33, allahuakbar: 33 }; // 20
     day.virdProgress['quran-pages'] = 2; // 20
     day.habitsDone = ['parents', 'charity']; // 20
 
-    expect(calculateDayXp(day, state)).toBe(122);
+    expect(calculateDayXp(day, state)).toBe(100);
+  });
+
+  it('awards +15 XP for terawih on a Ramadan night', () => {
+    const state = createInitialState();
+    const day = createEmptyDay('2027-02-08');
+    expect(calculateDayXp(day, state)).toBe(0);
+    day.terawihDone = true;
+    expect(calculateDayXp(day, state)).toBe(15);
   });
 
   it('levels up progressively according to XP curve', () => {

@@ -1,8 +1,9 @@
+import { getLocale } from './i18n';
 import type {
   CustomZikir,
   DayRecord,
   HabitItem,
-  KindaState,
+  VirdlyState,
   PrayerKey,
   TesbihatKey,
   VirdGoal,
@@ -66,6 +67,15 @@ export const DEFAULT_CUSTOM_ZIKIRS: CustomZikir[] = [
   { id: 'af-duasi', title: 'Af Duası (Ramazan)', target: 100 },
 ];
 
+/** Unmarked prayers of a past day that were not yet moved to the qada ledger. */
+export function getMissedPrayers(day: DayRecord | undefined): PrayerKey[] {
+  if (!day) return [];
+  const added = new Set(day.qadaAdded ?? []);
+  return PRAYERS.filter((p) => day.prayers[p.key] === 'none' && !added.has(p.key)).map(
+    (p) => p.key,
+  );
+}
+
 export function createEmptyDay(date: string): DayRecord {
   return {
     date,
@@ -87,9 +97,9 @@ export function createEmptyDay(date: string): DayRecord {
   };
 }
 
-export function createInitialState(): KindaState {
+export function createInitialState(): VirdlyState {
   return {
-    version: 1,
+    version: 2,
     settings: {
       haptics: true,
       sound: false,
@@ -98,11 +108,12 @@ export function createInitialState(): KindaState {
       cityId: 'NO3103',
       calcMethod: 'mwl_hanafi',
       asrSchool: 'hanafi',
+      hijriOffset: 0,
+      highLatRule: 'seventh',
+      timeOffsets: {},
       theme: 'light',
-      accent: 'fjord',
       font: 'sans',
       fontScale: 'md',
-      displayName: '',
     },
     virdGoals: DEFAULT_VIRD_GOALS.map((g) => ({ ...g })),
     habits: DEFAULT_HABITS.map((h) => ({ ...h })),
@@ -123,8 +134,7 @@ export function formatLocalizedDate(
   date: Date = new Date(),
   lang: 'tr' | 'nb' | 'ar' = 'tr',
 ): string {
-  const locale = lang === 'nb' ? 'nb-NO' : lang === 'ar' ? 'ar-SA' : 'tr-TR';
-  return new Intl.DateTimeFormat(locale, {
+  return new Intl.DateTimeFormat(getLocale(lang), {
     weekday: 'long',
     day: 'numeric',
     month: 'long',

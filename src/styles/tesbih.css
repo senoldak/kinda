@@ -1,0 +1,533 @@
+/* Tesbihat Reading Steps */
+.tesbihat-step {
+  width: 100%;
+  text-align: left;
+  padding: 0.95rem 1.05rem;
+  border-radius: 14px;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.tesbihat-step.done {
+  background: var(--accent-soft);
+  border-color: rgba(59, 91, 109, 0.35);
+}
+
+.tesbihat-step.done .habit-check {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper-elevated);
+}
+
+.tesbihat-step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.tesbihat-step-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+
+.tesbihat-step-arabic {
+  font-size: 1.45rem;
+  color: var(--accent-dark);
+}
+
+.tesbihat-step-tr {
+  font-size: 0.9rem;
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+/* Focused Step-by-Step Tesbihat Reader (Frameless Editorial) */
+.tesbih-tabs-bare {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.7rem 0.95rem;
+  padding: 0.1rem 0;
+}
+
+.tesbih-tab-link {
+  font-size: 0.96rem;
+}
+
+.reader-bare {
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0.1rem 0;
+}
+
+.reader-ghost-text {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-faint);
+  padding: 0.2rem 0.35rem;
+  border-radius: 7px;
+  transition: color 0.14s ease, background-color 0.14s ease;
+}
+
+.reader-ghost-text:hover {
+  color: var(--ink-muted);
+  background: var(--paper-tint);
+}
+
+.reader-ghost-text.active {
+  color: var(--accent);
+}
+
+.reader-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.reader-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.6rem;
+}
+
+.reader-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+}
+
+.reader-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.reader-title {
+  font-size: 1.35rem;
+  text-align: center;
+}
+
+.reader-arabic {
+  width: 100%;
+  font-size: clamp(1.55rem, 4.2vw, 2.05rem);
+  line-height: 2.05;
+  color: var(--accent-dark);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  padding: 1.15rem 1.25rem;
+  text-align: center;
+}
+
+.reader-turkish {
+  font-size: 1.02rem;
+  line-height: 1.65;
+  color: var(--ink);
+  font-weight: 500;
+  text-align: center;
+  max-width: 62ch;
+}
+
+.esma-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.45rem;
+}
+
+@media (min-width: 640px) {
+  .esma-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.esma-pill {
+  padding: 0.52rem 0.65rem;
+  border-radius: var(--radius-sm);
+  background: var(--paper-elevated);
+  border: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: center;
+}
+
+.subhaneke-list {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.subhaneke-bismillah {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-align: center;
+  margin-bottom: 0.15rem;
+}
+
+.subhaneke-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.16rem;
+  padding: 0.62rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--paper-elevated);
+  text-align: center;
+}
+
+.subhaneke-lead {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+.subhaneke-refrain {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+
+.reader-dial {
+  position: relative;
+  margin-top: 0.4rem;
+  width: 156px;
+  height: 156px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 0 5px 0 var(--rule-strong), 0 12px 24px rgba(28, 31, 34, 0.06);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.reader-dial:active {
+  transform: translateY(3px) scale(0.98);
+  box-shadow: 0 2px 0 var(--rule-strong);
+}
+
+.reader-dial-num {
+  font-family: var(--font-display);
+  font-size: 2.35rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.reader-dial-sub {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-top: 0.15rem;
+}
+
+.reader-next-pill {
+  margin-top: 0.4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.78rem 1.55rem;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--paper-elevated);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(28, 31, 34, 0.14);
+  transition: transform 0.1s ease, background-color 0.15s ease;
+}
+
+.reader-next-pill:hover {
+  background: var(--accent-dark);
+}
+
+.reader-next-pill:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.reader-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.85rem;
+  padding: 2rem 1rem;
+}
+
+.reader-done-badge {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--sand-soft);
+  color: var(--sand-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Tesbih 33-Bead Tactile Stage (Nordic) */
+.tesbih-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.15rem;
+  padding: 0.4rem 0;
+}
+
+.tesbih-pills {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.tesbih-pill {
+  padding: 0.42rem 0.85rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.tesbih-pill.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper-elevated);
+}
+
+.tesbih-phrase {
+  text-align: center;
+  max-width: 380px;
+}
+
+.tesbih-arabic {
+  font-size: 1.85rem;
+  color: var(--accent-dark);
+}
+
+.tesbih-tr {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+
+.tesbih-meaning {
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+}
+
+.tesbih-dial {
+  position: relative;
+  width: 248px;
+  height: 248px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 0 6px 0 var(--rule-strong), 0 14px 28px rgba(28, 31, 34, 0.06);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.tesbih-dial:active {
+  transform: translateY(4px) scale(0.985);
+  box-shadow: 0 2px 0 var(--rule-strong), 0 6px 12px rgba(28, 31, 34, 0.06);
+}
+
+.tesbih-beads-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.tesbih-count {
+  font-family: var(--font-display);
+  font-size: 3.6rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.tesbih-target {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-top: 0.2rem;
+}
+
+/* Vird Cards */
+.vird-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+}
+
+@media (min-width: 720px) {
+  .vird-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.vird-card {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.vird-card.done {
+  background: var(--sand-soft);
+  border-color: var(--sand);
+}
+
+.vird-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.vird-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Progress Bar */
+.progress-track {
+  width: 100%;
+  height: 8px;
+  background: var(--paper-tint);
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: var(--radius-pill);
+  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.progress-fill.saffron {
+  background: var(--sand);
+}
+
+/* Buttons & Inputs */
+.btn {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.5rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper-elevated);
+  font-size: 0.88rem;
+  font-weight: 700;
+  box-shadow: 0 2px 0 var(--rule-strong);
+  transition: transform 0.08s ease, background-color 0.14s ease;
+}
+
+.btn:hover {
+  background: var(--paper-tint);
+}
+
+.btn:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent-dark);
+  color: var(--paper-elevated);
+  box-shadow: var(--shadow-tactile-accent);
+}
+
+.btn-primary:hover {
+  background: var(--accent-mid);
+}
+
+.btn-danger {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+  box-shadow: none;
+}
+
+.btn-danger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.danger-card {
+  border-color: rgba(176, 74, 66, 0.35);
+}
+
+.icon-btn {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper-elevated);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.icon-btn:hover {
+  background: var(--paper-tint);
+}
+
+.input {
+  min-height: 42px;
+  padding: 0.5rem 0.85rem;
+  border-radius: 12px;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  font-size: 0.9rem;
+  width: 100%;
+}
+

@@ -1,9 +1,12 @@
 import { useRef, useState } from 'preact/hooks';
+import { formatDateKey } from '../lib/defaults';
 import {
   buildHeatmap,
+  calculateDayXp,
   calculateStreak,
   calculateTotalXp,
   getBadges,
+  getLastWeekQuestSummary,
   getLevelInfo,
   getLevelTitle,
   getThreeMonthsSummary,
@@ -11,23 +14,38 @@ import {
   getWeeklyQuests,
 } from '../lib/gamification';
 import { getHijriDate } from '../lib/hijri';
-import { STRINGS } from '../lib/i18n';
+import { fmt, getLocale, STRINGS } from '../lib/i18n';
 import { exportStateJson, parseImportedState } from '../lib/storage';
 import { countThreeMonthsCompleted } from '../lib/threeMonthsData';
-import type { KindaState } from '../lib/types';
-import { IconCheck, IconFlame, IconSpark } from './Icons';
+import type { VirdlyState } from '../lib/types';
+import { IconBadge, IconCheck, IconFlame, IconSpark } from './Icons';
 
 interface JourneyViewProps {
-  state: KindaState;
-  onImportState: (next: KindaState) => void;
+  state: VirdlyState;
+  onImportState: (next: VirdlyState) => void;
   onNotify: (message: string) => void;
+  onOpenDay: (dateKey: string) => void;
 }
 
-export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps) {
+function heatLevel(xp: number): 0 | 1 | 2 | 3 {
+  if (xp >= 110) return 3;
+  if (xp >= 55) return 2;
+  if (xp >= 15) return 1;
+  return 0;
+}
+
+export function JourneyView({ state, onImportState, onNotify, onOpenDay }: JourneyViewProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [rangeWeeks, setRangeWeeks] = useState<12 | 26 | 52>(12);
+  const now = new Date();
+  const [calYear, setCalYear] = useState(now.getFullYear());
+  const [calMonth, setCalMonth] = useState(now.getMonth());
   const lang = state.settings.lang ?? 'tr';
   const t = STRINGS[lang];
+  const locale = getLocale(lang);
+  const todayKey = formatDateKey(now);
+  const todayYear = now.getFullYear();
+  const todayMonth = now.getMonth();
 
   const totalXp = calculateTotalXp(state);
   const level = getLevelInfo(totalXp);
@@ -35,12 +53,9 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
   const totalZikir = getTotalZikirCount(state);
   const badges = getBadges(state);
   const quests = getWeeklyQuests(state);
+  const lastWeekSummary = getLastWeekQuestSummary(state);
   const tmSummary = getThreeMonthsSummary(state);
   const heatmap = buildHeatmap(state, new Date(), rangeWeeks);
-
-  const weeks = Array.from({ length: rangeWeeks }, (_, colIdx) =>
-    heatmap.slice(colIdx * 7, colIdx * 7 + 7),
-  );
 
   const rangeLabels: { weeks: 12 | 26 | 52; label: string }[] = [
     { weeks: 12, label: t.ui.range12w },
@@ -66,14 +81,40 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
     if (!file) return;
     const text = await file.text();
     const parsed = parseImportedState(text);
-    if (!parsed) return;
-    onImportState(parsed);
     input.value = '';
+    if (!parsed) {
+      onNotify(t.ui.toastImportInvalid);
+      return;
+    }
+    onImportState(parsed);
+    onNotify(t.ui.toastImportSuccess);
   };
+
+  const goToMonth = (delta: number) => {
+    const next = new Date(calYear, calMonth + delta, 1);
+    if (next > new Date(todayYear, todayMonth, 1)) return;
+    setCalYear(next.getFullYear());
+    setCalMonth(next.getMonth());
+  };
+
+  const firstWeekday = (new Date(calYear, calMonth, 1).getDay() + 6) % 7; // Monday = 0
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const calendarCells: (number | null)[] = [
+    ...Array.from({ length: firstWeekday }, () => null),
+    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+  ];
+  const monthLabel = new Intl.DateTimeFormat(locale, {
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(calYear, calMonth, 1));
+  const weekdayLabels = Array.from({ length: 7 }, (_, i) =>
+    new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(new Date(2024, 0, 1 + i)),
+  );
+  const canGoNextMonth = calYear < todayYear || (calYear === todayYear && calMonth < todayMonth);
 
   const unlockedCount = badges.filter((b) => b.unlocked).length;
   const gamificationOn = state.settings.gamification !== false;
-  const hijri = getHijriDate();
+  const hijri = getHijriDate(now, state.settings.hijriOffset ?? 0);
   const log = state.threeMonthsLog ?? {};
   const tmPrefix = `${hijri.year}-`;
   const tmTotal = countThreeMonthsCompleted(log, hijri.year);
@@ -136,6 +177,68 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
           <span class="prayer-hint">{t.journey.badgesOpen}</span>
         </div>
       </div>
+
+      <section class="today-section" aria-labelledby="calendar-heading">
+        <div class="dq-card-head">
+          <h2 id="calendar-heading" class="dq-card-title">
+            {t.journey.calendarTitle}
+          </h2>
+          <div class="cal-month-nav">
+            <button
+              type="button"
+              class="qada-step-btn"
+              onClick={() => goToMonth(-1)}
+              aria-label={t.ui.prevMonth}
+              title={t.ui.prevMonth}
+            >
+              ‹
+            </button>
+            <span class="cal-month-label tabular">{monthLabel}</span>
+            <button
+              type="button"
+              class="qada-step-btn"
+              disabled={!canGoNextMonth}
+              onClick={() => goToMonth(1)}
+              aria-label={t.ui.nextMonth}
+              title={t.ui.nextMonth}
+            >
+              ›
+            </button>
+          </div>
+        </div>
+        <p class="prayer-hint">{t.journey.calendarHint}</p>
+        <div class="cal-grid" role="grid" aria-label={monthLabel}>
+          {weekdayLabels.map((label, idx) => (
+            <span class="cal-weekday" key={`wd-${idx}`} role="columnheader">
+              {label}
+            </span>
+          ))}
+          {calendarCells.map((dayNum, idx) => {
+            if (dayNum === null) {
+              return <span class="cal-empty" key={`empty-${idx}`} aria-hidden="true" />;
+            }
+            const cellDate = new Date(calYear, calMonth, dayNum);
+            const dateKey = formatDateKey(cellDate);
+            const isFuture = dateKey > todayKey;
+            const isToday = dateKey === todayKey;
+            const rec = state.days[dateKey];
+            const level = rec ? heatLevel(calculateDayXp(rec, state)) : 0;
+            return (
+              <button
+                key={dateKey}
+                type="button"
+                class={`cal-day tabular ${level > 0 ? `lvl-${level}` : ''} ${isToday ? 'is-today' : ''} ${isFuture ? 'is-future' : ''}`}
+                disabled={isFuture}
+                aria-label={`${dayNum} ${monthLabel}${isToday ? ` · ${t.ui.todayLabel}` : ''}`}
+                aria-current={isToday ? 'date' : undefined}
+                onClick={() => onOpenDay(dateKey)}
+              >
+                {dayNum}
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       <section class="today-section" aria-label={t.today.threeMonthsTab}>
         <div class="dq-card-head">
@@ -221,7 +324,13 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
             <h2 id="quests-heading" class="dq-card-title">
               {t.journey.weeklyQuests}
             </h2>
-            <span class="prayer-hint">{t.journey.everyMonday}</span>
+            <span class="prayer-hint tabular">
+              {t.journey.everyMonday} ·{' '}
+              {fmt(
+                t.ui.journeyLastWeek,
+                `${lastWeekSummary.completed}/${lastWeekSummary.total}`,
+              )}
+            </span>
           </div>
 
           <div class="quest-list">
@@ -234,7 +343,9 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
                       {quest.completed && <IconCheck />}
                       {quest.title}
                     </span>
-                    <span class="dq-chart-link tabular">+{quest.xp} SP</span>
+                    <span class="dq-chart-link tabular" style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>
+                      +{quest.xp} SP
+                    </span>
                   </div>
                   <div class="progress-track" style={{ height: '5px' }}>
                     <div
@@ -251,7 +362,11 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
           </div>
         </section>
 
-        <section class="today-section" aria-label={t.journey.last12Weeks}>
+        <section
+          class="today-section"
+          aria-label={t.journey.last12Weeks}
+          style={{ display: 'flex', flexDirection: 'column', height: '100%' }}
+        >
           <div class="dq-card-head">
             <div class="card-tabs-text" role="tablist" aria-label={t.journey.last12Weeks}>
               {rangeLabels.map((opt) => (
@@ -269,27 +384,35 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
             </div>
           </div>
 
-          <div class="heatmap-wrap-bare">
+          <div class="heatmap-wrap-bare" style={{ flex: 1, display: 'flex' }}>
             <div
-              class={`heatmap-grid ${rangeWeeks > 12 ? 'is-wide' : ''}`}
-              style={
-                rangeWeeks > 12
-                  ? { gridTemplateColumns: `repeat(${rangeWeeks}, minmax(10px, 1fr))` }
-                  : undefined
-              }
-              role="img"
+              class="heatmap-grid"
+              style={{
+                width: '100%',
+                height: '100%',
+                display: 'grid',
+                gridTemplateColumns:
+                  rangeWeeks === 52
+                    ? 'repeat(26, minmax(0, 1fr))'
+                    : rangeWeeks === 26
+                      ? 'repeat(20, minmax(0, 1fr))'
+                      : 'repeat(12, minmax(0, 1fr))',
+                gridAutoRows: '1fr',
+                gap: rangeWeeks === 52 ? '3px' : rangeWeeks === 26 ? '4px' : '5px',
+              }}
+              role="group"
               aria-label={t.journey.last12Weeks}
             >
-              {weeks.map((week, idx) => (
-                <div class="heatmap-col" key={idx}>
-                  {week.map((cell) => (
-                    <div
-                      key={cell.date}
-                      class={`heatmap-cell ${cell.level > 0 ? `lvl-${cell.level}` : ''}`}
-                      title={`${cell.date}: ${cell.score} SP`}
-                    />
-                  ))}
-                </div>
+              {heatmap.map((cell) => (
+                <button
+                  key={cell.date}
+                  type="button"
+                  class={`heatmap-cell ${cell.level > 0 ? `lvl-${cell.level}` : ''}`}
+                  style={{ width: '100%', height: '100%', minHeight: 0 }}
+                  title={`${cell.date}: ${cell.score} SP`}
+                  aria-label={`${cell.date}: ${cell.score} SP`}
+                  onClick={() => onOpenDay(cell.date)}
+                />
               ))}
             </div>
           </div>
@@ -308,18 +431,34 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
           </div>
 
           <div class="badge-grid">
-            {badges.map((badge) => (
-              <div
-                key={badge.id}
-                class={`badge-card-bare ${badge.unlocked ? 'unlocked' : 'locked'}`}
-              >
-                <span class="badge-icon-bare">
-                  <IconSpark />
-                </span>
-                <span class="badge-name">{badge.title}</span>
-                <span class="badge-desc">{badge.description}</span>
-              </div>
-            ))}
+            {badges.map((badge) => {
+              const hasProgress = !badge.unlocked && typeof badge.target === 'number' && badge.target > 0;
+              const current = badge.current ?? 0;
+              const target = badge.target ?? 1;
+              const pct = hasProgress ? Math.min(100, Math.round((current / target) * 100)) : 0;
+              return (
+                <div
+                  key={badge.id}
+                  class={`badge-card-bare ${badge.unlocked ? 'unlocked badge-unlock-anim' : 'locked'}`}
+                >
+                  <span class="badge-icon-bare">
+                    <IconBadge id={badge.id} />
+                  </span>
+                  <span class="badge-name">{badge.title}</span>
+                  <span class="badge-desc">{badge.description}</span>
+                  {hasProgress && (
+                    <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '0.2rem', marginTop: '0.25rem' }}>
+                      <div class="progress-track" style={{ height: '4px' }}>
+                        <div class="progress-fill" style={{ width: `${pct}%` }} />
+                      </div>
+                      <span class="prayer-hint tabular" style={{ fontSize: '0.7rem', margin: 0 }}>
+                        {current}/{target}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </section>
       )}

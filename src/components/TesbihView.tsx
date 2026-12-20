@@ -1,15 +1,43 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { PRAYERS } from '../lib/defaults';
 import { triggerHaptic } from '../lib/haptics';
 import { fmt, STRINGS } from '../lib/i18n';
-import { BUYUK_TESBIHAT, type TesbihatStep } from '../lib/tesbihatData';
-import { getTesbihatMeaning, getTesbihatTitle } from '../lib/tesbihatI18n';
-import type { DayRecord, KindaState, PrayerKey, TesbihatKey } from '../lib/types';
+import { playSoftClick } from '../lib/sound';
+import type { TesbihatStep } from '../lib/tesbihatData';
+import type { DayRecord, VirdlyState, LangKey, PrayerKey, TesbihatKey } from '../lib/types';
+import { useWakeLock } from '../lib/useWakeLock';
 import { IconCheck } from './Icons';
 import { TesbihDial } from './TesbihDial';
 
+interface TesbihatBundle {
+  BUYUK_TESBIHAT: Record<PrayerKey, { steps: TesbihatStep[] }>;
+  getTesbihatMeaning: (lang: LangKey, meaning?: string) => string | undefined;
+  getTesbihatTitle: (lang: LangKey, title: string) => string;
+}
+
+let cachedTesbihatBundle: TesbihatBundle | null = null;
+let tesbihatBundlePromise: Promise<TesbihatBundle> | null = null;
+
+function loadTesbihatBundle(): Promise<TesbihatBundle> {
+  if (cachedTesbihatBundle) return Promise.resolve(cachedTesbihatBundle);
+  if (!tesbihatBundlePromise) {
+    tesbihatBundlePromise = Promise.all([
+      import('../lib/tesbihatData'),
+      import('../lib/tesbihatI18n'),
+    ]).then(([dataMod, i18nMod]) => {
+      cachedTesbihatBundle = {
+        BUYUK_TESBIHAT: dataMod.BUYUK_TESBIHAT,
+        getTesbihatMeaning: i18nMod.getTesbihatMeaning,
+        getTesbihatTitle: i18nMod.getTesbihatTitle,
+      };
+      return cachedTesbihatBundle;
+    });
+  }
+  return tesbihatBundlePromise;
+}
+
 interface TesbihViewProps {
-  state: KindaState;
+  state: VirdlyState;
   day: DayRecord;
   onIncrementTesbihat: (key: TesbihatKey) => void;
   onResetTesbihat: () => void;
@@ -163,13 +191,29 @@ export function TesbihView({
 
   const [newTitle, setNewTitle] = useState('');
   const [newTarget, setNewTarget] = useState('33');
+  const [bundle, setBundle] = useState<TesbihatBundle | null>(() => cachedTesbihatBundle);
 
   const isPrayerTab = activeTab !== 'zikirmatik';
-  const steps: TesbihatStep[] = isPrayerTab ? BUYUK_TESBIHAT[activeTab].steps : [];
+
+  useEffect(() => {
+    if (!isPrayerTab || bundle) return;
+    let alive = true;
+    loadTesbihatBundle().then((loaded) => {
+      if (alive) setBundle(loaded);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [isPrayerTab, bundle]);
+
+  const steps: TesbihatStep[] =
+    isPrayerTab && bundle ? bundle.BUYUK_TESBIHAT[activeTab].steps : [];
   const currentStep = steps[Math.min(stepIndex, Math.max(0, steps.length - 1))];
   const showArabicText = Boolean(state.settings.showArabic) || lang === 'ar';
-  const currentMeaning = getTesbihatMeaning(lang, currentStep?.meaning);
-  const currentTitle = currentStep ? getTesbihatTitle(lang, currentStep.title) : '';
+  const currentMeaning = bundle ? bundle.getTesbihatMeaning(lang, currentStep?.meaning) : undefined;
+  const currentTitle = currentStep && bundle ? bundle.getTesbihatTitle(lang, currentStep.title) : '';
+
+  useWakeLock(isPrayerTab && Boolean(currentStep) && !finished);
 
   const resetReader = () => {
     setStepIndex(0);
@@ -198,6 +242,9 @@ export function TesbihView({
     if (!currentStep) return;
     if (state.settings.haptics) {
       triggerHaptic(stepCount + 1 >= currentStep.repeat ? 'complete' : 'tap');
+    }
+    if (state.settings.sound) {
+      playSoftClick();
     }
 
     if (currentStep.repeat <= 1) {
@@ -283,9 +330,11 @@ export function TesbihView({
                 {t.settings.arabic}
               </button>
               <span class="prayer-hint tabular">
-                {finished
-                  ? '✓'
-                  : `${stepIndex + 1} / ${steps.length}`}
+                {!bundle
+                  ? t.ui.loading
+                  : finished
+                    ? '✓'
+                    : `${stepIndex + 1} / ${steps.length}`}
               </span>
             </div>
 

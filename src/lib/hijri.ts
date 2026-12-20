@@ -53,12 +53,24 @@ const HIJRI_MONTHS: Record<LangKey, string[]> = {
   ],
 };
 
-export function getHijriDate(date: Date = new Date()): HijriInfo {
+export const HIJRI_OFFSETS = [-1, 0, 1] as const;
+
+export function clampHijriOffset(value: unknown): -1 | 0 | 1 {
+  const n = typeof value === 'number' && Number.isFinite(value) ? Math.round(value) : 0;
+  return (n < 0 ? -1 : n > 0 ? 1 : 0) as -1 | 0 | 1;
+}
+
+export function getHijriDate(date: Date = new Date(), offsetDays: number = 0): HijriInfo {
+  const adjusted = new Date(date);
+  const safeOffset = clampHijriOffset(offsetDays);
+  if (safeOffset !== 0) {
+    adjusted.setDate(adjusted.getDate() + safeOffset);
+  }
   const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
     day: 'numeric',
     month: 'numeric',
     year: 'numeric',
-  }).formatToParts(date);
+  }).formatToParts(adjusted);
 
   const day = Number(parts.find((p) => p.type === 'day')?.value ?? 1);
   const month = Number(parts.find((p) => p.type === 'month')?.value ?? 1);

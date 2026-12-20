@@ -1,6 +1,45 @@
 ---
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-ext-400.css';
+import '@fontsource/inter/latin-500.css';
+import '@fontsource/inter/latin-ext-500.css';
+import '@fontsource/inter/latin-600.css';
+import '@fontsource/inter/latin-ext-600.css';
+import '@fontsource/inter/latin-700.css';
+import '@fontsource/inter/latin-ext-700.css';
+import '@fontsource/inter/latin-800.css';
+import '@fontsource/inter/latin-ext-800.css';
+import '@fontsource/nunito/latin-500.css';
+import '@fontsource/nunito/latin-ext-500.css';
+import '@fontsource/nunito/latin-600.css';
+import '@fontsource/nunito/latin-ext-600.css';
+import '@fontsource/nunito/latin-700.css';
+import '@fontsource/nunito/latin-ext-700.css';
+import '@fontsource/nunito/latin-800.css';
+import '@fontsource/nunito/latin-ext-800.css';
+import '@fontsource/lora/latin-400.css';
+import '@fontsource/lora/latin-ext-400.css';
+import '@fontsource/lora/latin-500.css';
+import '@fontsource/lora/latin-ext-500.css';
+import '@fontsource/lora/latin-600.css';
+import '@fontsource/lora/latin-ext-600.css';
+import '@fontsource/lora/latin-700.css';
+import '@fontsource/lora/latin-ext-700.css';
+import '@fontsource/chakra-petch/latin-600.css';
+import '@fontsource/chakra-petch/latin-ext-600.css';
+import '@fontsource/chakra-petch/latin-700.css';
+import '@fontsource/chakra-petch/latin-ext-700.css';
+import '@fontsource/amiri/arabic-400.css';
+import '@fontsource/amiri/latin-400.css';
+import '@fontsource/amiri/arabic-700.css';
+import '@fontsource/amiri/latin-700.css';
 import '../styles/tokens.css';
-import '../styles/global.css';
+import '../styles/layout.css';
+import '../styles/today.css';
+import '../styles/tesbih.css';
+import '../styles/journey.css';
+import '../styles/settings.css';
+import '../styles/overlays.css';
 
 interface Props {
   title?: string;
@@ -25,34 +64,12 @@ const {
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Virdly" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Lora:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
     <title>{title}</title>
   </head>
   <body>
     <slot />
-    <script is:inline>
-      if ('serviceWorker' in navigator) {
-        const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-        if (isLocal) {
-          navigator.serviceWorker.getRegistrations().then((regs) => {
-            regs.forEach((r) => r.unregister());
-          });
-          if ('caches' in window) {
-            caches.keys().then((keys) => keys.forEach((k) => caches.delete(k)));
-          }
-        } else {
-          window.addEventListener('load', () => {
-            navigator.serviceWorker.register('/sw.js').catch(() => {});
-          });
-        }
-      }
-    </script>
+    <script src="/sw-register.js" defer></script>
   </body>
 </html>

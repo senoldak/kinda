@@ -1,4 +1,3 @@
-import { EXTRA_NORWAY_CITIES } from './norwayAllCities';
 import type { LangKey } from './types';
 
 export interface CityOption {
@@ -91,15 +90,40 @@ export const CITIES: CityOption[] = [
   { id: 'TR-IST', name: 'İstanbul', country: 'Türkiye', lat: 41.0082, lon: 28.9784, timeZone: 'Europe/Istanbul' },
   { id: 'TR-ANK', name: 'Ankara', country: 'Türkiye', lat: 39.9334, lon: 32.8597, timeZone: 'Europe/Istanbul' },
   { id: 'TR-IZM', name: 'İzmir', country: 'Türkiye', lat: 38.4237, lon: 27.1428, timeZone: 'Europe/Istanbul' },
-  ...EXTRA_NORWAY_CITIES,
 ];
 
+let cachedAllCities: CityOption[] | null = null;
+let loadAllCitiesPromise: Promise<CityOption[]> | null = null;
+
+export async function loadAllCities(): Promise<CityOption[]> {
+  if (cachedAllCities) return cachedAllCities;
+  if (!loadAllCitiesPromise) {
+    loadAllCitiesPromise = import('./norwayAllCities').then(({ EXTRA_NORWAY_CITIES }) => {
+      cachedAllCities = [...CITIES, ...EXTRA_NORWAY_CITIES];
+      return cachedAllCities;
+    });
+  }
+  return loadAllCitiesPromise;
+}
+
 export function getCityById(id: string | undefined): CityOption {
+  const pool = cachedAllCities ?? CITIES;
   return (
-    CITIES.find((c) => c.id === id) ??
+    pool.find((c) => c.id === id) ??
     CITIES.find((c) => c.id === DEFAULT_CITY_ID) ??
     CITIES[0]!
   );
+}
+
+export function isFeaturedCityId(id: string | undefined): boolean {
+  if (!id) return true;
+  return CITIES.some((c) => c.id === id);
+}
+
+export async function resolveCityById(id: string | undefined): Promise<CityOption> {
+  if (!id || isFeaturedCityId(id)) return getCityById(id);
+  const all = await loadAllCities();
+  return all.find((c) => c.id === id) ?? getCityById(DEFAULT_CITY_ID);
 }
 
 const COUNTRY_NAMES: Record<string, Record<LangKey, string>> = {
@@ -213,4 +237,39 @@ export function getLocalizedCityName(
 ): string {
   if (lang === 'tr') return city.name;
   return CITY_NAMES[city.id]?.[lang] ?? city.name;
+}
+
+function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+export function findNearestCity(
+  lat: number,
+  lon: number,
+  pool: CityOption[] = cachedAllCities ?? CITIES,
+): { city: CityOption; distanceKm: number } {
+  let best = pool[0]!;
+  let bestDist = Infinity;
+  for (const city of pool) {
+    const d = haversineKm(lat, lon, city.lat, city.lon);
+    if (d < bestDist) {
+      bestDist = d;
+      best = city;
+    }
+  }
+  return { city: best, distanceKm: Math.round(bestDist) };
+}
+
+export async function findNearestCityAsync(
+  lat: number,
+  lon: number,
+): Promise<{ city: CityOption; distanceKm: number }> {
+  const all = await loadAllCities();
+  return findNearestCity(lat, lon, all);
 }

@@ -5,6 +5,10 @@ import {
   countThreeMonthsCompleted,
   getActiveThreeMonthsSlot,
   getPeriodsByMonth,
+  getThreeMonthsDayOfMonth,
+  isThreeMonthsCellFuture,
+  isThreeMonthsLogKeyFuture,
+  parseThreeMonthsLogKey,
   THREE_MONTHS_PERIODS,
 } from '../threeMonthsData';
 
@@ -78,5 +82,35 @@ describe('THREE_MONTHS_PERIODS (PDF Page 2)', () => {
     expect(countThreeMonthsCompleted(log, 1448)).toBe(2);
     expect(countThreeMonthsCompleted(log, 1447)).toBe(1);
     expect(countThreeMonthsCompleted(undefined, 1448)).toBe(0);
+  });
+
+  it('parses log keys and maps cells to Hijri days of month', () => {
+    const key = buildThreeMonthsLogKey(1448, 'recep-2', 5);
+    expect(parseThreeMonthsLogKey(key)).toEqual({
+      hijriYear: 1448,
+      periodId: 'recep-2',
+      dayInPeriod: 5,
+    });
+    expect(parseThreeMonthsLogKey('1448-unknown-1')).toBeNull();
+    expect(parseThreeMonthsLogKey('1448-recep-2-11')).toBeNull();
+    expect(parseThreeMonthsLogKey('garbage')).toBeNull();
+
+    expect(getThreeMonthsDayOfMonth('recep-1', 1)).toBe(1);
+    expect(getThreeMonthsDayOfMonth('recep-2', 1)).toBe(11);
+    expect(getThreeMonthsDayOfMonth('ramazan-3', 10)).toBe(30);
+  });
+
+  it('detects future cells and log keys against today Hijri date', () => {
+    const today = makeHijri(7, 15, 1448);
+    expect(isThreeMonthsCellFuture(today, 1448, 'recep-1', 5)).toBe(false);
+    expect(isThreeMonthsCellFuture(today, 1448, 'recep-2', 5)).toBe(false);
+    expect(isThreeMonthsCellFuture(today, 1448, 'recep-2', 6)).toBe(true);
+    expect(isThreeMonthsCellFuture(today, 1448, 'saban-1', 1)).toBe(true);
+    expect(isThreeMonthsCellFuture(today, 1447, 'ramazan-3', 10)).toBe(false);
+    expect(isThreeMonthsCellFuture(today, 1449, 'recep-1', 1)).toBe(true);
+
+    expect(isThreeMonthsLogKeyFuture(today, buildThreeMonthsLogKey(1448, 'recep-2', 5))).toBe(false);
+    expect(isThreeMonthsLogKeyFuture(today, buildThreeMonthsLogKey(1448, 'recep-2', 6))).toBe(true);
+    expect(isThreeMonthsLogKeyFuture(today, 'invalid')).toBe(false);
   });
 });

@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'preact/hooks';
 import { fmt, localizeDefault, localizeGoal, STRINGS } from '../lib/i18n';
-import type { DayRecord, HabitItem, KindaState, VirdGoal } from '../lib/types';
+import type { DayRecord, HabitItem, VirdlyState, VirdGoal } from '../lib/types';
+import { DuaLibraryView } from './DuaLibraryView';
+import { HatimCard } from './HatimCard';
 import { IconCheck } from './Icons';
 import { ThreeMonthsChart } from './ThreeMonthsChart';
 
 interface VirdViewProps {
-  state: KindaState;
+  state: VirdlyState;
   day: DayRecord;
-  initialSubTab?: 'vird' | 'threeMonths';
-  onSubTabChange?: (tab: 'vird' | 'threeMonths') => void;
+  initialSubTab?: 'vird' | 'threeMonths' | 'duas' | 'asma';
+  onSubTabChange?: (tab: 'vird' | 'threeMonths' | 'duas' | 'asma') => void;
   onUpdateVirdProgress: (goalId: string, delta: number) => void;
   onAddVirdGoal: (title: string, unit: string, target: number) => void;
   onRemoveVirdGoal: (goalId: string) => void;
@@ -16,6 +18,10 @@ interface VirdViewProps {
   onAddHabit: (title: string) => void;
   onRemoveHabit: (habitId: string) => void;
   onToggleThreeMonthsDay: (logKey: string) => void;
+  onAdvanceHatimPages: (delta: number) => void;
+  onSetHatimPage: (page: number) => void;
+  onToggleHatimJuz: (juz: number) => void;
+  onResetHatim: () => void;
 }
 
 export function VirdView({
@@ -30,8 +36,12 @@ export function VirdView({
   onAddHabit,
   onRemoveHabit,
   onToggleThreeMonthsDay,
+  onAdvanceHatimPages,
+  onSetHatimPage,
+  onToggleHatimJuz,
+  onResetHatim,
 }: VirdViewProps) {
-  const [subTab, setSubTab] = useState<'vird' | 'threeMonths'>(initialSubTab);
+  const [subTab, setSubTab] = useState<'vird' | 'threeMonths' | 'duas' | 'asma'>(initialSubTab);
   const [title, setTitle] = useState('');
   const [unit, setUnit] = useState(
     () => STRINGS[state.settings.lang ?? 'tr'].content.goals['quran-pages']!.unit,
@@ -40,12 +50,13 @@ export function VirdView({
   const [showAdd, setShowAdd] = useState(false);
   const [newHabit, setNewHabit] = useState('');
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
+  const [duaShowArabic, setDuaShowArabic] = useState(() => Boolean(state.settings.showArabic));
 
   useEffect(() => {
     setSubTab(initialSubTab);
   }, [initialSubTab]);
 
-  const switchSubTab = (next: 'vird' | 'threeMonths') => {
+  const switchSubTab = (next: 'vird' | 'threeMonths' | 'duas' | 'asma') => {
     setSubTab(next);
     onSubTabChange?.(next);
   };
@@ -100,6 +111,24 @@ export function VirdView({
           >
             {t.today.threeMonthsTab}
           </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subTab === 'duas'}
+            class={`card-tab-link ${subTab === 'duas' ? 'active' : ''}`}
+            onClick={() => switchSubTab('duas')}
+          >
+            {t.ui.virdDuasTab}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subTab === 'asma'}
+            class={`card-tab-link ${subTab === 'asma' ? 'active' : ''}`}
+            onClick={() => switchSubTab('asma')}
+          >
+            {t.ui.virdAsmaTab}
+          </button>
         </div>
         {subTab === 'vird' && (
           <button
@@ -110,10 +139,22 @@ export function VirdView({
             {showAdd ? '×' : `+ ${t.today.add}`}
           </button>
         )}
+        {(subTab === 'duas' || subTab === 'asma') && (
+          <button
+            type="button"
+            class="dq-chart-link"
+            aria-pressed={duaShowArabic}
+            onClick={() => setDuaShowArabic((v) => !v)}
+          >
+            {t.ui.arabicShort}
+          </button>
+        )}
       </div>
 
       {subTab === 'threeMonths' ? (
         <ThreeMonthsChart state={state} onToggleDay={onToggleThreeMonthsDay} />
+      ) : subTab === 'duas' || subTab === 'asma' ? (
+        <DuaLibraryView mode={subTab} lang={lang} showArabic={duaShowArabic} />
       ) : (
         <>
           <div class="progress-track" style={{ height: '5px' }}>
@@ -238,6 +279,16 @@ export function VirdView({
               );
             })}
           </div>
+
+          <HatimCard
+            lang={lang}
+            hatim={state.hatim}
+            dailyQuranTarget={state.virdGoals.find((g) => g.id === 'quran-pages')?.target ?? 2}
+            onAdvancePages={onAdvanceHatimPages}
+            onSetPage={onSetHatimPage}
+            onToggleJuz={onToggleHatimJuz}
+            onResetHatim={onResetHatim}
+          />
 
           <section class="today-section" aria-labelledby="habits-heading">
             <div class="dq-card-head">

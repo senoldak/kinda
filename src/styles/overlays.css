@@ -1,0 +1,557 @@
+/* Clickable heatmap cells */
+button.heatmap-cell {
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  display: block;
+  width: 100%;
+  font: inherit;
+  transition: box-shadow 0.12s ease, transform 0.1s ease;
+}
+
+button.heatmap-cell:hover {
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+button.heatmap-cell:active {
+  transform: scale(0.9);
+}
+
+button.heatmap-cell:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Three Months year navigation + future guard */
+.tm-year-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+}
+
+.tm-year-label {
+  min-width: 3.4rem;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.tm-day-cell.is-future,
+.tm-day-cell:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+.tm-day-cell.is-future:hover {
+  color: var(--ink-muted);
+}
+
+.tm-day-cell.is-future:active {
+  transform: none;
+}
+
+/* Journey calendar */
+.cal-month-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.cal-month-label {
+  min-width: 6.5rem;
+  text-align: center;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.25rem;
+}
+
+.cal-weekday {
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--ink-faint);
+  padding: 0.15rem 0;
+}
+
+.cal-empty {
+  aspect-ratio: 1;
+}
+
+.cal-day {
+  aspect-ratio: 1;
+  min-height: 34px;
+  border: none;
+  border-radius: 10px;
+  background: var(--paper-elevated);
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease, transform 0.1s ease;
+}
+
+.cal-day:hover:not(:disabled) {
+  background: var(--paper-tint);
+  color: var(--ink);
+}
+
+.cal-day:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.cal-day:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.cal-day.lvl-1 {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.cal-day.lvl-2 {
+  background: var(--accent-mid);
+  color: var(--ink);
+}
+
+.cal-day.lvl-3 {
+  background: var(--accent);
+  color: var(--paper-elevated);
+}
+
+.cal-day.is-today {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.cal-day.is-today.lvl-3 {
+  box-shadow: inset 0 0 0 2px var(--paper-elevated);
+}
+
+.cal-day.is-future,
+.cal-day:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+/* Pending qada suggestion banner */
+.pending-qada {
+  padding: 0.8rem 0.9rem;
+  border-radius: var(--radius-md);
+  background: var(--paper-elevated);
+  box-shadow: inset 0 0 0 1.5px var(--accent-soft);
+}
+
+.pending-qada-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+/* Day detail modal */
+.day-modal-sheet {
+  max-width: 460px;
+  max-height: 86vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  touch-action: pan-y;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.day-modal-sheet button {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.day-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.day-modal-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.day-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.day-missed {
+  padding: 0.75rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: var(--paper-tint);
+}
+
+.day-stepper-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.day-stepper-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--radius-sm);
+  background: var(--paper-elevated);
+}
+
+.day-stepper-row.is-done {
+  background: var(--accent-soft);
+}
+
+.day-stepper-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+  flex: 1 1 8rem;
+}
+
+.day-stepper-name {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.day-stepper-row .qada-count {
+  min-width: 4.2rem;
+  font-size: 0.82rem;
+}
+
+.day-plus10 {
+  padding: 0.2rem 0.4rem;
+  border-radius: 6px;
+  background: var(--paper-tint);
+  color: var(--ink-muted);
+  font-size: 0.7rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.day-plus10:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.day-habit-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.day-habit-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.38rem 0.62rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--rule);
+  background: var(--paper-elevated);
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.day-habit-chip.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.day-habit-chip .habit-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+}
+
+.day-habit-chip.active .habit-check {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper-elevated);
+}
+
+.day-habit-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Settings: prayer offsets */
+.set-offsets-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.set-offset-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.set-offset-row {
+  min-height: 40px;
+  padding-block: 0.3rem;
+}
+
+.set-offset-row .qada-count {
+  min-width: 4.2rem;
+  font-size: 0.82rem;
+}
+
+/* Ramadan mode */
+.ramadan-card {
+  padding: 0.85rem 0.9rem;
+  border-radius: var(--radius-md);
+  background: var(--paper-elevated);
+  box-shadow: inset 0 0 0 1.5px var(--accent-soft);
+}
+
+.ramadan-countdown {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.ramadan-countdown-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.ramadan-countdown-time {
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.ramadan-times {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.ramadan-time-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: var(--radius-sm);
+  background: var(--paper-tint);
+}
+
+.ramadan-time-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.ramadan-time-value {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.ramadan-terawih-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  align-self: flex-start;
+  min-height: 40px;
+  padding: 0.42rem 0.75rem;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--rule);
+  background: var(--paper-elevated);
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.ramadan-terawih-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.ramadan-terawih-btn.active .habit-check {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper-elevated);
+}
+
+.ramadan-terawih-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.kadir-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.75rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+}
+
+.kadir-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.kadir-arabic {
+  font-size: 1.15rem;
+  color: var(--ink);
+  text-align: right;
+}
+
+.kadir-dua {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+@keyframes badgeUnlock {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.94);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.badge-unlock-anim {
+  animation: badgeUnlock 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge-unlock-anim {
+    animation: none;
+  }
+}
+
+
+/* System Banners (SW Update & Storage Quota Warning) */
+.system-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.65rem 0.9rem;
+  margin-bottom: 0.75rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--rule-strong);
+  background: var(--paper-elevated);
+  color: var(--ink);
+  font-size: 0.88rem;
+}
+
+.system-banner-info {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.system-banner-warn {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.system-banner-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.btn-sm {
+  min-height: 32px;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.8rem;
+}
+
+/* Error Boundary & Lazy Loading Fallback */
+.error-boundary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin: 1.5rem auto;
+  max-width: 480px;
+  padding: 1.25rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--rule-strong);
+  background: var(--paper-elevated);
+  box-shadow: var(--shadow-card);
+}
+
+.error-boundary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.lazy-fallback {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+}
+
+/* Arabic RTL polish */
+[dir='rtl'] .qada-step-btn svg,
+[dir='rtl'] .set-back-btn svg {
+  transform: scaleX(-1);
+}
+
+[dir='rtl'] .toast {
+  direction: rtl;
+}
+

@@ -262,35 +262,6 @@
   --font-display: 'Chakra Petch', 'Inter', sans-serif;
 }
 
-/* Curated Nordic Accents */
-:root[data-accent='sage'] {
-  --accent: #4e6b5c;
-  --accent-mid: #5d7e6d;
-  --accent-dark: #384f43;
-  --accent-soft: #e9f0ec;
-}
-
-:root[data-accent='indigo'] {
-  --accent: #3d4e7a;
-  --accent-mid: #4d6194;
-  --accent-dark: #2c3959;
-  --accent-soft: #eaedf5;
-}
-
-:root[data-accent='amber'] {
-  --accent: #b37d3b;
-  --accent-mid: #c6904d;
-  --accent-dark: #8a5e27;
-  --accent-soft: #f7efe2;
-}
-
-:root[data-accent='rose'] {
-  --accent: #8f5560;
-  --accent-mid: #a46772;
-  --accent-dark: #6b3d46;
-  --accent-soft: #f5ebed;
-}
-
 /* Typography & Scale — user choice overrides both body and display */
 :root[data-font='display'] {
   --font-sans: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;

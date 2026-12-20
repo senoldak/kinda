@@ -1,0 +1,1096 @@
+/* Nordic Summary Strip (replaces heavy dark green hero) */
+.nordic-strip {
+  background: var(--paper-elevated);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  padding: 1.1rem 1.35rem;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+}
+
+.nordic-strip.is-compact {
+  padding: 0.8rem 1.1rem;
+  gap: 0.65rem;
+}
+
+/* Clean Editorial Today Strip (no redundant box) */
+.today-hero-bare {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  padding: 0.1rem 0.1rem 0;
+}
+
+.today-quote-strip {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  padding: 0.12rem 0 0;
+  background: transparent;
+  border: none;
+  text-align: left;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  line-height: 1.35;
+  font-style: italic;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.today-quote-strip:hover {
+  color: var(--ink);
+}
+
+.today-quote-strip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.today-quote-text {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quote-modal-sheet {
+  max-width: 440px;
+  padding: 1.35rem 1.4rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.quote-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.quote-modal-source {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.quote-modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--ink-soft);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.14s ease, background-color 0.14s ease;
+}
+
+.quote-modal-close:hover {
+  color: var(--ink);
+  background: var(--paper-tint);
+}
+
+.quote-modal-body {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.72;
+  color: var(--ink);
+  font-weight: 400;
+  max-height: 52vh;
+  overflow-y: auto;
+}
+
+.quote-modal-link {
+  align-self: flex-start;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color 0.14s ease;
+}
+
+.quote-modal-link:hover {
+  color: var(--accent);
+}
+
+.quote-modal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.35rem;
+}
+
+.quote-nav-btn {
+  min-width: 40px;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  font-size: 1.35rem;
+  line-height: 1;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: color 0.14s ease, background-color 0.14s ease;
+}
+
+.quote-nav-btn:hover {
+  color: var(--accent);
+  background: var(--paper-tint);
+}
+
+.quote-nav-counter {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.today-hero-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.today-hero-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+/* Frameless Editorial Home Sections */
+.today-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.25rem 0 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.today-section .card-head {
+  margin-bottom: 0.1rem;
+}
+
+.qada-row {
+  cursor: default;
+  min-height: 36px;
+  padding: 0.28rem 0.6rem;
+}
+
+.qada-row.is-zero {
+  opacity: 0.78;
+}
+
+.qada-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.qada-count {
+  min-width: 2rem;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.qada-count.is-zero {
+  font-weight: 600;
+  color: var(--ink-faint);
+}
+
+.qada-step-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  min-height: 30px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 1.15rem;
+  font-weight: 600;
+  transition: color 0.12s ease, background-color 0.12s ease, transform 0.1s ease;
+}
+
+.qada-step-btn:hover:not(:disabled) {
+  color: var(--accent);
+  background: var(--paper-tint);
+}
+
+.qada-step-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.qada-step-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.qada-step-btn:disabled {
+  opacity: 0.22;
+  cursor: not-allowed;
+}
+
+/* Unified Single-Card Daily Quests */
+.dq-card {
+  padding: 0.8rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.dq-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.dq-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.hero-pct-plain {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.dq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.dq-tile {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: var(--paper-elevated);
+  transition: background-color 0.14s ease;
+}
+
+.dq-tile:hover {
+  background: var(--paper-tint);
+}
+
+.dq-tile.done {
+  background: var(--accent-soft);
+  background: color-mix(in srgb, var(--accent) 22%, var(--paper-elevated));
+}
+
+.dq-tile-body {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  min-height: 41px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.36rem 0.65rem;
+  text-align: left;
+  border-radius: var(--radius-sm);
+}
+
+.dq-tile-body:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.dq-tile-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.dq-tile-count {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.dq-tile.done .dq-tile-count {
+  color: var(--accent);
+}
+
+.dq-tile-plus10 {
+  position: relative;
+  z-index: 1;
+  min-width: 42px;
+  min-height: 31px;
+  margin-inline-end: 0.26rem;
+  padding: 0 0.46rem;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 800;
+  transition: background-color 0.12s ease, color 0.12s ease, transform 0.1s ease;
+}
+
+.dq-tile-plus10:hover {
+  background: var(--accent);
+  color: var(--paper-elevated);
+}
+
+.dq-tile-plus10:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.dq-tile-plus10:active {
+  transform: scale(0.94);
+}
+
+.dq-chart-link {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 0.15rem 0.25rem;
+  border-radius: 6px;
+  transition: opacity 0.14s ease;
+}
+
+.dq-chart-link:hover {
+  opacity: 0.78;
+}
+
+/* Vird Sub-tabs & Three Months 9x10 Chart */
+.vird-subtabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.1rem 0.1rem 0;
+}
+
+.vird-add-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--paper-elevated);
+}
+
+.tm-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.tm-month-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tm-period-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.tm-period {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  padding: 0.85rem 0.9rem;
+  border-radius: var(--radius-md);
+  background: var(--paper-elevated);
+}
+
+.tm-period.is-current {
+  box-shadow: inset 0 0 0 1.5px var(--accent-soft);
+}
+
+.tm-period-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tm-period-range {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.tm-period-phrase {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.tm-period-ar {
+  font-size: 1.25rem;
+  color: var(--accent);
+  margin-top: 0.1rem;
+}
+
+.tm-period-meaning {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+
+.tm-days-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 0.25rem;
+  margin-top: 0.4rem;
+}
+
+.tm-day-cell {
+  aspect-ratio: 1;
+  min-height: 28px;
+  border-radius: 8px;
+  background: var(--paper-tint);
+  color: var(--ink-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.12s ease, color 0.12s ease, transform 0.1s ease;
+}
+
+.tm-day-cell:hover {
+  color: var(--accent);
+}
+
+.tm-day-cell:active {
+  transform: scale(0.92);
+}
+
+.tm-day-cell.is-today:not(.done) {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  color: var(--accent);
+}
+
+.tm-day-cell.done {
+  background: var(--accent);
+  color: var(--paper-elevated);
+}
+
+.qada-bulk-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.2rem 0.1rem;
+}
+
+.qada-bulk-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.qada-bulk-link {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  min-height: 32px;
+  padding: 0.2rem 0.48rem;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.qada-bulk-link:hover {
+  background: var(--paper-tint);
+  color: var(--accent);
+}
+
+.qada-bulk-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.qada-bulk-link:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.qada-bulk-hint {
+  margin: 0 0.2rem 0.35rem;
+  font-size: 0.74rem;
+}
+
+.qada-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.qada-progress-fill {
+  position: absolute;
+  bottom: 0;
+  inset-inline-start: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  pointer-events: none;
+  transition: width 0.3s ease;
+}
+
+.qada-progress-label {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.05rem;
+}
+
+[dir='rtl'] .qada-progress-label {
+  align-items: flex-end;
+}
+
+.qada-progress-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.qada-history {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.65rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--rule);
+}
+
+.qada-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.qada-history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: var(--radius-sm);
+  background: var(--paper-tint);
+  font-size: 0.78rem;
+}
+
+.qada-history-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.qada-history-total {
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.qada-history-breakdown {
+  color: var(--ink-muted);
+  font-size: 0.74rem;
+  text-align: end;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dq-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.dq-tab.active {
+  background: var(--accent);
+  border-color: var(--accent-dark);
+  color: #ffffff;
+}
+
+.daily-quest-dua {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--rule);
+}
+
+.strip-date {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.strip-title {
+  font-size: clamp(1.22rem, 2.4vw, 1.55rem);
+  margin-top: 0.08rem;
+}
+
+.hero-level-line {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.hero-level-tag {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--accent);
+}
+
+.strip-progress {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 220px;
+  flex: 1;
+  max-width: 340px;
+}
+
+/* Bento Grid */
+.bento-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.bento-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.85rem;
+  align-items: start;
+}
+
+@media (min-width: 820px) {
+  .bento-stack {
+    gap: 1.65rem;
+  }
+
+  .bento-grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+    gap: 1.15rem;
+  }
+}
+
+/* Cards */
+.card {
+  background: var(--paper-elevated);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  box-shadow: var(--shadow-card);
+}
+
+@media (min-width: 820px) {
+  .card {
+    padding: 1.35rem;
+  }
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.05rem;
+}
+
+.card-title {
+  font-size: 1.15rem;
+}
+
+.card-tabs-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.72rem;
+}
+
+.card-tab-link {
+  font-family: var(--font-display);
+  font-size: 1.04rem;
+  font-weight: 700;
+  color: var(--ink-faint);
+  padding: 0.12rem 0.08rem;
+  transition: color 0.14s ease;
+}
+
+.card-tab-link:hover {
+  color: var(--ink-muted);
+}
+
+.card-tab-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.card-tab-link.active {
+  color: var(--ink);
+}
+
+.card-tab-sep {
+  color: var(--rule-strong);
+  font-weight: 400;
+  user-select: none;
+}
+
+.card-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.card-badge.saffron {
+  background: var(--sand-soft);
+  color: var(--sand);
+}
+
+.city-select {
+  padding: 0.25rem 0.55rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Prayer Rows — zero divider lines, pure tonal separation */
+.prayer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.prayer-item {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  min-height: 43px;
+  padding: 0.5rem 0.68rem;
+  border-radius: var(--radius-sm);
+  background: var(--paper-elevated);
+  border: none;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.prayer-item:not(:disabled):hover {
+  background: var(--paper-tint);
+}
+
+.prayer-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.prayer-item.is-current {
+  background: var(--paper-elevated);
+}
+
+.prayer-item.sealed {
+  background: var(--accent-soft);
+  background: color-mix(in srgb, var(--accent) 22%, var(--paper-elevated));
+}
+
+.prayer-item.sealed .habit-check {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper-elevated);
+}
+
+.next-prayer-bar {
+  margin-top: 0.9rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.next-prayer-bar.is-top {
+  margin-top: 0;
+  margin-bottom: 0.85rem;
+  padding-top: 0;
+  padding-bottom: 0.8rem;
+  border-top: none;
+  border-bottom: 1px solid var(--rule);
+}
+
+.prayer-inline {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+.prayer-sep {
+  color: var(--ink-faint);
+  font-weight: 700;
+}
+
+.prayer-item.is-passed {
+  min-height: 37px;
+  padding: 0.34rem 0.68rem;
+  opacity: 0.5;
+}
+
+.prayer-item.is-passed:hover {
+  opacity: 0.85;
+}
+
+.prayer-item.is-passed.sealed {
+  opacity: 0.45;
+}
+
+.prayer-item.is-passed .prayer-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+
+.prayer-item.is-passed .prayer-name {
+  font-size: 0.86rem;
+}
+
+.prayer-item.is-passed .prayer-hint {
+  font-size: 0.77rem;
+}
+
+.prayer-item.is-next {
+  background: var(--paper-tint);
+  box-shadow: none;
+  cursor: default;
+}
+
+.prayer-item.is-future {
+  opacity: 0.36;
+  cursor: default;
+}
+
+.prayer-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: 0;
+  background: var(--accent-soft);
+  background: color-mix(in srgb, var(--accent) 22%, var(--paper-elevated));
+  pointer-events: none;
+  transition: width 0.35s ease;
+}
+
+.prayer-rem {
+  position: relative;
+  z-index: 1;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.next-prayer-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.next-prayer-rem {
+  color: var(--accent-dark);
+}
+
+.prayer-left {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.prayer-icon {
+  width: 25px;
+  height: 25px;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.prayer-item.sealed .prayer-icon {
+  background: var(--accent);
+  border-color: var(--accent-dark);
+  color: var(--paper-elevated);
+}
+
+.prayer-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.93rem;
+}
+
+.prayer-hint {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.prayer-chips {
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.chip {
+  min-height: 34px;
+  padding: 0.32rem 0.68rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--rule-strong);
+  background: var(--paper-elevated);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  transition: transform 0.08s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.chip:active {
+  transform: translateY(1px);
+}
+
+.chip.active-on_time {
+  background: var(--accent);
+  border-color: var(--accent-dark);
+  color: var(--paper-elevated);
+}
+
+/* Habits */
+.habit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.habit-row {
+  display: flex;
+  gap: 0.4rem;
+  align-items: stretch;
+}
+
+.habit-btn {
+  flex: 1;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-align: left;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.habit-btn.done {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.habit-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1.5px solid var(--rule-strong);
+  background: var(--paper-elevated);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.habit-btn.done .habit-check {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper-elevated);
+}
+
