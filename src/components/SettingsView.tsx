@@ -1,3 +1,4 @@
+import { STRINGS } from '../lib/i18n';
 import { CITIES, getCityById } from '../lib/norwayCities';
 import type {
   AccentKey,
@@ -5,6 +6,7 @@ import type {
   FontKey,
   FontScale,
   KindaState,
+  LangKey,
   ThemeMode,
 } from '../lib/types';
 
@@ -14,10 +16,19 @@ interface SettingsViewProps {
   onBack: () => void;
 }
 
-const THEMES: { key: ThemeMode; label: string; bg: string; fg: string }[] = [
-  { key: 'light', label: 'Açık', bg: '#F7F7F5', fg: '#1C1F22' },
-  { key: 'sepia', label: 'Sepya', bg: '#F2E9D8', fg: '#2C241B' },
-  { key: 'dark', label: 'Koyu', bg: '#131619', fg: '#ECEEF0' },
+const LANGS: { key: LangKey; label: string }[] = [
+  { key: 'tr', label: 'Türkçe' },
+  { key: 'nb', label: 'Norsk' },
+  { key: 'ar', label: 'العربية' },
+];
+
+const THEMES: { key: ThemeMode; bg: string; fg: string }[] = [
+  { key: 'light', bg: '#F7F7F5', fg: '#1C1F22' },
+  { key: 'sepia', bg: '#F2E9D8', fg: '#2C241B' },
+  { key: 'dark', bg: '#131619', fg: '#ECEEF0' },
+  { key: 'pop', bg: '#18141A', fg: '#F472B6' },
+  { key: 'block', bg: '#EEF2E6', fg: '#36592B' },
+  { key: 'arcade', bg: '#F0F4FF', fg: '#2563EB' },
 ];
 
 const ACCENTS: { key: AccentKey; label: string; color: string }[] = [
@@ -42,6 +53,8 @@ const SCALES: { key: FontScale; label: string }[] = [
 
 export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewProps) {
   const s = state.settings;
+  const lang: LangKey = s.lang ?? 'tr';
+  const t = STRINGS[lang];
   const theme = s.theme ?? 'light';
   const accent = s.accent ?? 'fjord';
   const font = s.font ?? 'sans';
@@ -69,27 +82,48 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
             />
           </svg>
         </button>
-        <h2 style={{ fontSize: '1.35rem' }}>Ayarlar</h2>
+        <h2 style={{ fontSize: '1.35rem' }}>{t.settings.title}</h2>
       </div>
+
+      <section class="card" aria-labelledby="set-lang">
+        <div class="card-head">
+          <h3 id="set-lang" class="card-title">
+            {t.settings.language}
+          </h3>
+        </div>
+        <div class="settings-pill-grid">
+          {LANGS.map((l) => (
+            <button
+              key={l.key}
+              type="button"
+              class={`tesbih-pill ${lang === l.key ? 'active' : ''}`}
+              aria-pressed={lang === l.key}
+              onClick={() => onUpdateSettings({ lang: l.key })}
+            >
+              {l.label}
+            </button>
+          ))}
+        </div>
+      </section>
 
       <section class="card" aria-labelledby="set-theme">
         <div class="card-head">
           <h3 id="set-theme" class="card-title">
-            Tema & Renk
+            {t.settings.theme}
           </h3>
         </div>
 
         <div class="settings-theme-grid">
-          {THEMES.map((t) => (
+          {THEMES.map((th) => (
             <button
-              key={t.key}
+              key={th.key}
               type="button"
-              class={`theme-swatch ${theme === t.key ? 'active' : ''}`}
-              style={{ background: t.bg, color: t.fg }}
-              aria-pressed={theme === t.key}
-              onClick={() => onUpdateSettings({ theme: t.key })}
+              class={`theme-swatch ${theme === th.key ? 'active' : ''}`}
+              style={{ background: th.bg, color: th.fg }}
+              aria-pressed={theme === th.key}
+              onClick={() => onUpdateSettings({ theme: th.key })}
             >
-              {t.label}
+              {t.themes[th.key]}
             </button>
           ))}
         </div>

@@ -10,8 +10,9 @@ import {
   getDayRecord,
   getLevelInfo,
 } from '../lib/gamification';
+import { detectBrowserLang, STRINGS } from '../lib/i18n';
 import { loadState, saveState } from '../lib/storage';
-import type { KindaState, PrayerKey, PrayerStatus, TesbihatKey } from '../lib/types';
+import type { KindaState, LangKey, PrayerKey, PrayerStatus, TesbihatKey } from '../lib/types';
 import { IconBrand, IconFlame, IconNav, IconSettings, IconSpark } from './Icons';
 import { JourneyView } from './JourneyView';
 import { SettingsView } from './SettingsView';
@@ -41,7 +42,11 @@ export function KindaApp() {
   const todayLabel = formatTurkishDate();
 
   useEffect(() => {
-    setState(loadState());
+    const loaded = loadState();
+    if (!loaded.settings.lang) {
+      loaded.settings.lang = detectBrowserLang();
+    }
+    setState(loaded);
     setHydrated(true);
   }, []);
 
@@ -49,11 +54,14 @@ export function KindaApp() {
     if (hydrated) {
       saveState(state);
     }
+    const lang: LangKey = state.settings.lang ?? 'tr';
     const root = document.documentElement;
     root.dataset.theme = state.settings.theme ?? 'light';
     root.dataset.accent = state.settings.accent ?? 'fjord';
     root.dataset.font = state.settings.font ?? 'sans';
     root.dataset.scale = state.settings.fontScale ?? 'md';
+    root.lang = lang;
+    root.dir = lang === 'ar' ? 'rtl' : 'ltr';
   }, [state, hydrated]);
 
   const notify = (message: string) => {
@@ -211,6 +219,8 @@ export function KindaApp() {
   const totalXp = calculateTotalXp(state);
   const level = getLevelInfo(totalXp);
   const streak = calculateStreak(state);
+  const lang: LangKey = state.settings.lang ?? 'tr';
+  const t = STRINGS[lang];
 
   return (
     <div class="virdly-shell">
@@ -238,7 +248,7 @@ export function KindaApp() {
               onClick={() => setActiveTab(tab.key)}
             >
               <IconNav tab={tab.key} />
-              <span>{tab.label}</span>
+              <span>{t.nav[tab.key]}</span>
             </button>
           ))}
         </nav>
@@ -341,7 +351,7 @@ export function KindaApp() {
             onClick={() => setActiveTab(tab.key)}
           >
             <IconNav tab={tab.key} />
-            <span>{tab.label}</span>
+            <span>{t.nav[tab.key]}</span>
           </button>
         ))}
       </nav>
@@ -355,7 +365,7 @@ export function KindaApp() {
           title="Sayaç"
         >
           <IconNav tab="tesbih" />
-          <span>Sayaç</span>
+          <span>{t.today.sayac}</span>
         </button>
       )}
 

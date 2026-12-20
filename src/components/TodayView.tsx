@@ -5,6 +5,7 @@ import {
   countCompletedPrayers,
   isTesbihatComplete,
 } from '../lib/gamification';
+import { STRINGS } from '../lib/i18n';
 import { getCityById } from '../lib/norwayCities';
 import { getPrayerTimesForCity } from '../lib/prayerTimes';
 import type {
@@ -42,6 +43,8 @@ export function TodayView({
   onRemoveHabit,
 }: TodayViewProps) {
   const [newHabit, setNewHabit] = useState('');
+  const lang = state.settings.lang ?? 'tr';
+  const t = STRINGS[lang];
   const selectedCity = getCityById(state.settings.cityId);
   const prayerTimes = getPrayerTimesForCity(
     selectedCity,
@@ -109,7 +112,7 @@ export function TodayView({
         <section class="card" aria-labelledby="prayers-heading">
             <div class="card-head">
               <h2 id="prayers-heading" class="card-title">
-                5 Vakit Namaz
+                {t.today.prayersTitle}
               </h2>
               <span class="card-badge tabular">
                 {selectedCity.name} · {completedPrayers}/5
@@ -136,10 +139,10 @@ export function TodayView({
                         <IconPrayer prayer={prayer.key} />
                       </span>
                       <div>
-                        <p class="prayer-name">{prayer.label}</p>
+                        <p class="prayer-name">{t.prayers[prayer.key]}</p>
                         <p class="prayer-hint tabular">
                           {time}
-                          {prayer.key === 'asr' ? ' · Hanefi' : ''}
+                          {prayer.key === 'asr' ? ` · ${t.today.hanafi}` : ''}
                         </p>
                       </div>
                     </div>
@@ -155,7 +158,7 @@ export function TodayView({
           <section class="card" aria-labelledby="habits-heading">
             <div class="card-head">
               <h2 id="habits-heading" class="card-title">
-                İyilik & Sünnet
+                {t.today.habitsTitle}
               </h2>
               <span class="card-badge tabular">
                 {day.habitsDone.length}/{state.habits.length}
@@ -203,11 +206,11 @@ export function TodayView({
                 class="input"
                 value={newHabit}
                 onInput={(e) => setNewHabit((e.target as HTMLInputElement).value)}
-                placeholder="Yeni iyilik veya sünnet..."
+                placeholder={t.today.addHabitPlaceholder}
                 maxLength={60}
               />
               <button type="submit" class="btn btn-primary">
-                Ekle
+                {t.today.add}
               </button>
             </form>
         </section>

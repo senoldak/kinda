@@ -31,11 +31,12 @@ export interface DayRecord {
   habitsDone: string[];
 }
 
-export type ThemeMode = 'light' | 'sepia' | 'dark';
+export type ThemeMode = 'light' | 'sepia' | 'dark' | 'pop' | 'block' | 'arcade';
 export type AccentKey = 'fjord' | 'sage' | 'indigo' | 'amber' | 'rose';
 export type FontKey = 'sans' | 'display' | 'serif';
 export type FontScale = 'sm' | 'md' | 'lg';
 export type CalcMethod = 'mwl_hanafi' | 'diyanet';
+export type LangKey = 'tr' | 'nb' | 'ar';
 
 export interface KindaSettings {
   haptics: boolean;
@@ -43,6 +44,7 @@ export interface KindaSettings {
   showArabic?: boolean;
   cityId?: string;
   calcMethod?: CalcMethod;
+  lang?: LangKey;
   theme?: ThemeMode;
   accent?: AccentKey;
   font?: FontKey;

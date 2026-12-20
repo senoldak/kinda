@@ -71,6 +71,65 @@
   --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.28);
 }
 
+/* Playful Kid / Gen-Z Themes (no trademarked names) */
+:root[data-theme='pop'] {
+  --paper: #18141a;
+  --paper-elevated: #231d26;
+  --paper-tint: #2f2634;
+  --ink: #fdf2f8;
+  --ink-muted: #d4a6be;
+  --ink-faint: #9e748b;
+  --rule: #3a2d40;
+  --rule-strong: #513f59;
+  --accent: #f472b6;
+  --accent-mid: #f9a8d4;
+  --accent-dark: #db2777;
+  --accent-soft: rgba(244, 114, 182, 0.18);
+  --sand: #fbbf24;
+  --sand-dark: #d97706;
+  --sand-soft: rgba(251, 191, 36, 0.16);
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.32);
+}
+
+:root[data-theme='block'] {
+  --paper: #eef2e6;
+  --paper-elevated: #f9fbf5;
+  --paper-tint: #dfe7d1;
+  --ink: #2b2620;
+  --ink-muted: #5c5749;
+  --ink-faint: #84806f;
+  --rule: #ccd4be;
+  --rule-strong: #aeb89c;
+  --accent: #4d7c3f;
+  --accent-mid: #5e944e;
+  --accent-dark: #36592b;
+  --accent-soft: #e2eedc;
+  --sand: #a67c52;
+  --sand-dark: #7d5936;
+  --sand-soft: #f2e8dc;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
+
+:root[data-theme='arcade'] {
+  --paper: #f0f4ff;
+  --paper-elevated: #ffffff;
+  --paper-tint: #e1e9fc;
+  --ink: #182033;
+  --ink-muted: #566380;
+  --ink-faint: #8492b0;
+  --rule: #d5def5;
+  --rule-strong: #bcc8e8;
+  --accent: #2563eb;
+  --accent-mid: #3b82f6;
+  --accent-dark: #1d4ed8;
+  --accent-soft: #e6efff;
+  --sand: #ef4444;
+  --sand-dark: #b91c1c;
+  --sand-soft: #fee8e8;
+}
+
 /* Curated Nordic Accents */
 :root[data-accent='sage'] {
   --accent: #4e6b5c;
