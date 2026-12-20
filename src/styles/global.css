@@ -527,29 +527,34 @@ input:focus-visible {
 .reader-body {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  text-align: center;
   gap: 1rem;
 }
 
 .reader-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
 }
 
 .reader-title {
-  font-size: 1.3rem;
+  font-size: 1.35rem;
+  text-align: center;
 }
 
 .reader-arabic {
+  width: 100%;
   font-size: clamp(1.55rem, 4.2vw, 2.05rem);
   line-height: 2.05;
   color: var(--accent-dark);
   background: var(--paper);
   border: 1px solid var(--rule);
   border-radius: 16px;
-  padding: 1.1rem 1.25rem;
-  text-align: right;
+  padding: 1.15rem 1.25rem;
+  text-align: center;
 }
 
 .reader-turkish {
@@ -557,6 +562,8 @@ input:focus-visible {
   line-height: 1.65;
   color: var(--ink);
   font-weight: 500;
+  text-align: center;
+  max-width: 62ch;
 }
 
 .reader-cta {
