@@ -30,6 +30,10 @@ export interface Strings {
     arabic: string;
     haptics: string;
     sound: string;
+    searchCity: string;
+    fonts: { sans: string; display: string; serif: string };
+    scales: { sm: string; md: string; lg: string };
+    accents: { fjord: string; sage: string; indigo: string; amber: string; rose: string };
   };
   today: {
     prayersTitle: string;
@@ -113,6 +117,10 @@ export const STRINGS: Record<LangKey, Strings> = {
       arabic: 'ع Arapça',
       haptics: 'Titreşim',
       sound: 'Ses',
+      searchCity: 'Şehir veya ülke ara...',
+      fonts: { sans: 'Modern', display: 'Yuvarlak', serif: 'Kitap' },
+      scales: { sm: 'Küçük', md: 'Normal', lg: 'Büyük' },
+      accents: { fjord: 'Fiyort', sage: 'Adaçayı', indigo: 'Gece', amber: 'Amber', rose: 'Gül' },
     },
     today: {
       prayersTitle: '5 Vakit Namaz',
@@ -194,6 +202,10 @@ export const STRINGS: Record<LangKey, Strings> = {
       arabic: 'ع Arabisk',
       haptics: 'Vibrasjon',
       sound: 'Lyd',
+      searchCity: 'Søk etter by eller land...',
+      fonts: { sans: 'Moderne', display: 'Rund', serif: 'Bok' },
+      scales: { sm: 'Liten', md: 'Normal', lg: 'Stor' },
+      accents: { fjord: 'Fjord', sage: 'Salvie', indigo: 'Natt', amber: 'Rav', rose: 'Rose' },
     },
     today: {
       prayersTitle: '5 daglige bønner',
@@ -275,6 +287,10 @@ export const STRINGS: Record<LangKey, Strings> = {
       arabic: 'ع عربي',
       haptics: 'الاهتزاز',
       sound: 'الصوت',
+      searchCity: 'ابحث عن مدينة أو دولة...',
+      fonts: { sans: 'عصري', display: 'مستدير', serif: 'كتاب' },
+      scales: { sm: 'صغير', md: 'عادي', lg: 'كبير' },
+      accents: { fjord: 'أزرق', sage: 'مريمية', indigo: 'ليلي', amber: 'كهرمان', rose: 'وردي' },
     },
     today: {
       prayersTitle: 'الصلوات الخمس',

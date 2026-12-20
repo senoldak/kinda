@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'preact/hooks';
 import { STRINGS } from '../lib/i18n';
 import { CITIES, getCityById } from '../lib/norwayCities';
 import type {
@@ -58,6 +59,7 @@ const SCALES: { key: FontScale; label: string }[] = [
 ];
 
 export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewProps) {
+  const [cityQuery, setCityQuery] = useState('');
   const s = state.settings;
   const lang: LangKey = s.lang ?? 'tr';
   const t = STRINGS[lang];
@@ -67,6 +69,13 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
   const fontScale = s.fontScale ?? 'md';
   const calcMethod: CalcMethod = s.calcMethod ?? 'mwl_hanafi';
   const city = getCityById(s.cityId);
+
+  const sortedCities = useMemo(() => {
+    const q = cityQuery.trim().toLowerCase();
+    return [...CITIES]
+      .sort((a, b) => a.name.localeCompare(b.name, 'tr'))
+      .filter((c) => !q || c.name.toLowerCase().includes(q) || c.country.toLowerCase().includes(q));
+  }, [cityQuery]);
 
   return (
     <div class="bento-stack">
@@ -147,7 +156,7 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
               onClick={() => onUpdateSettings({ accent: a.key })}
             >
               <span class="accent-swatch" style={{ background: a.color }} />
-              <span>{a.label}</span>
+              <span>{t.settings.accents[a.key]}</span>
             </button>
           ))}
         </div>
@@ -170,7 +179,7 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
               aria-pressed={font === f.key}
               onClick={() => onUpdateSettings({ font: f.key })}
             >
-              {f.label}
+              {t.settings.fonts[f.key]}
             </button>
           ))}
         </div>
@@ -187,7 +196,7 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
               aria-pressed={fontScale === sc.key}
               onClick={() => onUpdateSettings({ fontScale: sc.key })}
             >
-              {sc.label}
+              {t.settings.scales[sc.key]}
             </button>
           ))}
         </div>
@@ -200,22 +209,39 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
           </h3>
         </div>
 
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', marginBottom: '0.9rem' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '0.9rem' }}>
           <span class="prayer-hint" style={{ fontWeight: 700 }}>
-            {t.settings.city}
+            {t.settings.city}: <strong style={{ color: 'var(--ink)' }}>{city.name} ({city.country})</strong>
           </span>
-          <select
+          <input
+            type="search"
             class="input"
-            value={city.id}
-            onChange={(e) => onUpdateSettings({ cityId: (e.target as HTMLSelectElement).value })}
-          >
-            {CITIES.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name} — {c.country}
-              </option>
-            ))}
-          </select>
-        </label>
+            value={cityQuery}
+            onInput={(e) => setCityQuery((e.target as HTMLInputElement).value)}
+            placeholder={t.settings.searchCity}
+          />
+          <div class="city-picker-list" role="listbox" aria-label={t.settings.city}>
+            {sortedCities.map((c) => {
+              const active = c.id === city.id;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  role="option"
+                  aria-selected={active}
+                  class={`city-picker-item ${active ? 'active' : ''}`}
+                  onClick={() => {
+                    onUpdateSettings({ cityId: c.id });
+                    setCityQuery('');
+                  }}
+                >
+                  <span>{c.name}</span>
+                  <span class="city-picker-country">{c.country}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
         <p class="prayer-hint" style={{ marginBottom: '0.5rem', fontWeight: 700 }}>
           {t.settings.method}
