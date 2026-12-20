@@ -51,6 +51,20 @@ export function IconSettings() {
   );
 }
 
+export function IconCompass() {
+  return (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.9" />
+      <path
+        d="M16.2 7.8L14 14L7.8 16.2L10 10L16.2 7.8Z"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function IconCheck() {
   return (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">

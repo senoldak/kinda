@@ -13,8 +13,9 @@ import {
 import { detectBrowserLang, STRINGS } from '../lib/i18n';
 import { loadState, saveState } from '../lib/storage';
 import type { KindaState, LangKey, PrayerKey, PrayerStatus, TesbihatKey } from '../lib/types';
-import { IconBrand, IconFlame, IconNav, IconSettings, IconSpark } from './Icons';
+import { IconBrand, IconCompass, IconFlame, IconNav, IconSettings, IconSpark } from './Icons';
 import { JourneyView } from './JourneyView';
+import { QiblaView } from './QiblaView';
 import { SettingsView } from './SettingsView';
 import { TesbihDial } from './TesbihDial';
 import { TesbihView } from './TesbihView';
@@ -22,7 +23,7 @@ import { TodayView } from './TodayView';
 import { VirdView } from './VirdView';
 
 type NavTabKey = 'today' | 'tesbih' | 'vird' | 'journey';
-type TabKey = NavTabKey | 'settings';
+type TabKey = NavTabKey | 'settings' | 'qibla';
 
 const TABS: { key: NavTabKey; label: string }[] = [
   { key: 'today', label: 'Bugün' },
@@ -274,6 +275,16 @@ export function KindaApp() {
           </button>
           <button
             type="button"
+            class={`stat-pill ${activeTab === 'qibla' ? 'saffron' : ''}`}
+            style={{ padding: '0.42rem' }}
+            onClick={() => setActiveTab(activeTab === 'qibla' ? 'today' : 'qibla')}
+            aria-label="Kıble"
+            title="Kıble"
+          >
+            <IconCompass />
+          </button>
+          <button
+            type="button"
             class={`stat-pill ${activeTab === 'settings' ? 'saffron' : ''}`}
             style={{ padding: '0.42rem' }}
             onClick={() => setActiveTab(activeTab === 'settings' ? 'today' : 'settings')}
@@ -295,9 +306,6 @@ export function KindaApp() {
             totalXp={totalXp}
             streak={streak}
             onSetPrayer={handleSetPrayer}
-            onToggleHabit={handleToggleHabit}
-            onAddHabit={handleAddHabit}
-            onRemoveHabit={handleRemoveHabit}
           />
         )}
 
@@ -336,6 +344,13 @@ export function KindaApp() {
           <SettingsView
             state={state}
             onUpdateSettings={handleUpdateSettings}
+            onBack={() => setActiveTab('today')}
+          />
+        )}
+
+        {activeTab === 'qibla' && (
+          <QiblaView
+            state={state}
             onBack={() => setActiveTab('today')}
           />
         )}
