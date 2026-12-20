@@ -3,11 +3,69 @@ import type { PrayerKey } from './types';
 export interface TesbihatStep {
   id: string;
   title: string;
-  repeat: number; // 1 = tek okuma, >1 = dokunarak sayma
+  repeat: number; // 1 = tek okuma, >1 = dairesel sayaçla sayma
   arabic: string;
   turkish: string;
   meaning?: string;
 }
+
+const ISTIGHFAR_3: TesbihatStep = {
+  id: 'istighfar-3',
+  title: 'İstiğfar',
+  repeat: 3,
+  arabic: 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ',
+  turkish: 'Estağfirullâhel-azîm.',
+  meaning: 'Farz namazdan selam verince 3 defa okunur.',
+};
+
+const ENTESSELAM: TesbihatStep = {
+  id: 'entesselam',
+  title: 'Allâhümme Entes-Selâm',
+  repeat: 1,
+  arabic: 'اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ',
+  turkish: 'Allâhümme entes-selâmü ve minkes-selâm, tebârekte yâ zel-celâli vel-ikrâm.',
+  meaning: 'Allah’ım! Selâm sensin, esenlik sendendir. Ey celâl ve ikram sahibi, sen yücesin.',
+};
+
+const SALAVAT: TesbihatStep = {
+  id: 'salavat',
+  title: 'Salavat-ı Şerife',
+  repeat: 1,
+  arabic: 'اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ',
+  turkish: 'Allâhümme salli alâ seyyidinâ Muhammedin ve alâ âli seyyidinâ Muhammed.',
+  meaning: 'Allah’ım, Efendimiz Muhammed’e ve ailesine salât eyle.',
+};
+
+const SALATEN_TUNCINA_PARTS: TesbihatStep[] = [
+  {
+    id: 'tuncina-1',
+    title: 'Salâten Tüncînâ (1/2)',
+    repeat: 1,
+    arabic:
+      'اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ، صَلَاةً تُنْجِينَا بِهَا مِنْ جَمِيعِ الْأَهْوَالِ وَالْآفَاتِ، وَتَقْضِي لَنَا بِهَا جَمِيعَ الْحَاجَاتِ، وَتُطَهِّرُنَا بِهَا مِنْ جَمِيعِ السَّيِّئَاتِ',
+    turkish:
+      'Allâhümme salli alâ seyyidinâ Muhammedin ve alâ âli seyyidinâ Muhammed. Salâten tüncînâ bihâ min cemîil-ehvâli vel-âfât. Ve takdî lenâ bihâ cemîal-hâcât. Ve tütahhirunâ bihâ min cemîis-seyyiât.',
+  },
+  {
+    id: 'tuncina-2',
+    title: 'Salâten Tüncînâ (2/2)',
+    repeat: 1,
+    arabic:
+      'وَتَرْفَعُنَا بِهَا عِنْدَكَ أَعْلَى الدَّرَجَاتِ، وَتُبَلِّغُنَا بِهَا أَقْصَى الْغَايَاتِ مِنْ جَمِيعِ الْخَيْرَاتِ فِي الْحَيَاةِ وَبَعْدَ الْمَمَاتِ، آمِينَ يَا مُجِيبَ الدَّعَوَاتِ وَالْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ',
+    turkish:
+      'Ve terfeunâ bihâ indeke a’led-derecât. Ve tübelliğunâ bihâ aksal-ğâyâti min cemîil-hayrâti fil-hayâti ve ba’del-memât. Âmîn yâ mücîbed-deavât, vel-hamdü lillâhi rabbil-âlemîn.',
+  },
+];
+
+const TENZIH: TesbihatStep = {
+  id: 'tenzih',
+  title: 'Sübhânallâhi vel-Hamdü Lillâh',
+  repeat: 1,
+  arabic:
+    'سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلَا إِلَٰهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ',
+  turkish:
+    'Sübhânallâhi vel-hamdü lillâhi ve lâ ilâhe illallâhü vallâhü ekber, ve lâ havle ve lâ kuvvete illâ billâhil-aliyyil-azîm.',
+};
 
 const AYETEL_KURSI_PARTS: TesbihatStep[] = [
   {
@@ -39,33 +97,6 @@ const AYETEL_KURSI_PARTS: TesbihatStep[] = [
       'Vesia kürsiyyühüs-semâvâti vel-ard. Ve lâ yeûdühû hıfzuhümâ ve hüvel aliyyül azîm.',
   },
 ];
-
-const SALAVAT: TesbihatStep = {
-  id: 'salavat',
-  title: 'Salavat-ı Şerife',
-  repeat: 1,
-  arabic: 'اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ',
-  turkish: 'Allâhümme salli alâ seyyidinâ Muhammedin ve alâ âli seyyidinâ Muhammed.',
-  meaning: 'Allah’ım, Efendimiz Muhammed’e ve O’nun ailesine salât eyle.',
-};
-
-const ISTIGHFAR: TesbihatStep = {
-  id: 'istighfar',
-  title: 'İstiğfar',
-  repeat: 3,
-  arabic: 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ',
-  turkish: 'Estağfirullâhel-azîm.',
-  meaning: 'Yüce Allah’tan bağışlanma dilerim.',
-};
-
-const ENTESSELAM: TesbihatStep = {
-  id: 'entesselam',
-  title: 'Allâhümme Entes-Selâm',
-  repeat: 1,
-  arabic: 'اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ',
-  turkish: 'Allâhümme entes-selâmü ve minkes-selâm, tebârekte yâ zel-celâli vel-ikrâm.',
-  meaning: 'Allah’ım! Selâm sensin, esenlik sendendir. Ey celâl ve ikram sahibi, sen yücesin.',
-};
 
 const SUBHANALLAH_33: TesbihatStep = {
   id: 'subhanallah-33',
@@ -102,7 +133,6 @@ const TEHLIL_ONCE: TesbihatStep = {
     'لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
   turkish:
     'Lâ ilâhe illallâhü vahdehû lâ şerîke leh, lehül-mülkü ve lehül-hamdü ve hüve alâ külli şey’in kadîr.',
-  meaning: 'Allah’tan başka ilah yoktur, O tektir, ortağı yoktur. Mülk ve hamd O’nundur, O her şeye gücü yetendir.',
 };
 
 const TEHLIL_10: TesbihatStep = {
@@ -110,10 +140,10 @@ const TEHLIL_10: TesbihatStep = {
   title: 'Sabah / Akşam Tehlili',
   repeat: 10,
   arabic:
-    'لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِي وَيُمِيتُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
+    'لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِي وَيُمِيتُ وَهُوَ حَيٌّ لَا يَمُوتُ بِيَدِهِ الْخَيْرُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
   turkish:
-    'Lâ ilâhe illallâhü vahdehû lâ şerîke leh, lehül-mülkü ve lehül-hamdü yuhyî ve yümît ve hüve alâ külli şey’in kadîr.',
-  meaning: 'Dirilten de öldüren de O’dur; O her şeye kadirdir.',
+    'Lâ ilâhe illallâhü vahdehû lâ şerîke leh, lehül-mülkü ve lehül-hamdü yuhyî ve yümît ve hüve hayyün lâ yemût bi-yedihil-hayr ve hüve alâ külli şey’in kadîr.',
+  meaning: 'Sabah ve akşam farzından sonra 10 defa okunur.',
 };
 
 const ECIRNA_7: TesbihatStep = {
@@ -122,7 +152,45 @@ const ECIRNA_7: TesbihatStep = {
   repeat: 7,
   arabic: 'اللَّهُمَّ أَجِرْنَا مِنَ النَّارِ',
   turkish: 'Allâhümme ecirnâ minen-nâr.',
-  meaning: 'Allah’ım, bizi ateşten koru.',
+  meaning: 'Allah’ım, bizi ateşten koru (7 defa).',
+};
+
+const DUA_STEP: TesbihatStep = {
+  id: 'dua',
+  title: 'Namaz Duası',
+  repeat: 1,
+  arabic: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
+  turkish:
+    'Rabbenâ âtinâ fid-dünyâ haseneten ve fil-âhireti haseneten ve kınâ azâben-nâr. Birahmetike yâ erhamer-râhimîn. Vel-hamdü lillâhi rabbil-âlemîn.',
+  meaning: 'Ellerini açıp içinden geçen güzel duaları da ekle.',
+};
+
+const FALEM_ENNEHU: TesbihatStep = {
+  id: 'falem-ennehu',
+  title: 'Fa’lem Ennehû',
+  repeat: 1,
+  arabic: 'فَاعْلَمْ أَنَّهُ',
+  turkish: 'Fa’lem ennehû (Bil ki)...',
+  meaning: 'Ardından 33 defa Lâ ilâhe illallâh okunur.',
+};
+
+const LA_ILAHE_ILLALLAH_33: TesbihatStep = {
+  id: 'tevhid-33',
+  title: 'Lâ İlâhe İllallâh',
+  repeat: 33,
+  arabic: 'لَا إِلَٰهَ إِلَّا اللَّهُ',
+  turkish: 'Lâ ilâhe illallâh',
+  meaning: '33. seferde "Muhammedür-rasûlullâhi sallallâhü teâlâ aleyhi ve sellem" diye tamamlanır.',
+};
+
+const ISM_I_AZAM: TesbihatStep = {
+  id: 'ism-i-azam',
+  title: 'İsm-i Azam Duası',
+  repeat: 1,
+  arabic:
+    'يَا جَمِيلُ يَا اللَّهُ، يَا قَرِيبُ يَا اللَّهُ، يَا مُجِيبُ يَا اللَّهُ، يَا حَبِيبُ يَا اللَّهُ، يَا رَؤُوفُ يَا اللَّهُ، يَا عَطُوفُ يَا اللَّهُ',
+  turkish:
+    'Yâ Cemîlü yâ Allâh, yâ Karîbü yâ Allâh, yâ Mücîbü yâ Allâh, yâ Habîbü yâ Allâh, yâ Raûfü yâ Allâh, yâ Atûfü yâ Allâh, yâ Ma’rûfü yâ Allâh, yâ Latîfü yâ Allâh, yâ Azîmü yâ Allâh, yâ Hannânü yâ Allâh, yâ Mennânü yâ Allâh.',
 };
 
 const HUVALLAHULLEZI_PARTS: TesbihatStep[] = [
@@ -158,6 +226,38 @@ const HUVALLAHULLEZI_PARTS: TesbihatStep[] = [
   },
 ];
 
+const FETIH_29_PARTS: TesbihatStep[] = [
+  {
+    id: 'fetih-29-1',
+    title: 'Fetih Suresi 29. Ayet (1/2)',
+    repeat: 1,
+    arabic:
+      'مُحَمَّدٌ رَسُولُ اللَّهِ ۚ وَالَّذِينَ مَعَهُ أَشِدَّاءُ عَلَى الْكُفَّارِ رُحَمَاءُ بَيْنَهُمْ ۖ تَرَاهُمْ رُكَّعًا سُجَّدًا يَبْتَغُونَ فَضْلًا مِنَ اللَّهِ وَرِضْوَانًا',
+    turkish:
+      'Muhammedün rasûlullâh. Vellezîne meahû eşiddâü alel-küffâri ruhamâü beynehüm terâhüm rukkean sücceden yebteğûne fadlen minallâhi ve rıdvânâ.',
+  },
+  {
+    id: 'fetih-29-2',
+    title: 'Fetih Suresi 29. Ayet (2/2)',
+    repeat: 1,
+    arabic:
+      'سِيمَاهُمْ فِي وُجُوهِهِمْ مِنْ أَثَرِ السُّجُودِ ۚ وَعَدَ اللَّهُ الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ مِنْهُمْ مَغْفِرَةً وَأَجْرًا عَظِيمًا',
+    turkish:
+      'Sîmâhüm fî vucûhihim min eseris-sücûd... Veadallâhüllezîne âmenû ve amilus-sâlihâti minhüm mağfiraten ve ecran azîmâ.',
+  },
+];
+
+const NEBE_CLOSING: TesbihatStep = {
+  id: 'nebe-closing',
+  title: 'Nebe Suresi (31–36. Ayetler)',
+  repeat: 1,
+  arabic:
+    'إِنَّ لِلْمُتَّقِينَ مَفَازًا ۝ حَدَائِقَ وَأَعْنَابًا ۝ وَكَوَاعِبَ أَتْرَابًا ۝ وَكَأْسًا دِهَاقًا ۝ لَا يَسْمَعُونَ فِيهَا لَغْوًا وَلَا كِذَّابًا ۝ جَزَاءً مِنْ رَبِّكَ عَطَاءً حِسَابًا',
+  turkish:
+    'İnne lil-müttekîne mefâzâ. Hadâika ve a’nâbâ. Ve kevâibe etrâbâ. Ve ke’sen dihâkâ. Lâ yesmeûne fîhâ lağven ve lâ kizzâbâ. Cezâen min rabbike atâen hisâbâ.',
+  meaning: 'İkindi namazından sonra Nebe (Amme) Suresi okunur.',
+};
+
 const AMENERRASULU_PARTS: TesbihatStep[] = [
   {
     id: 'amenerrasulu-1',
@@ -191,16 +291,6 @@ const AMENERRASULU_PARTS: TesbihatStep[] = [
   },
 ];
 
-const DUA_STEP: TesbihatStep = {
-  id: 'dua',
-  title: 'Namaz Duası',
-  repeat: 1,
-  arabic: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
-  turkish:
-    'Rabbenâ âtinâ fid-dünyâ haseneten ve fil-âhireti haseneten ve kınâ azâben-nâr. Birahmetike yâ erhamer-râhimîn. Vel-hamdü lillâhi rabbil-âlemîn.',
-  meaning: 'Ellerini açıp içinden geçen güzel duaları da ekle.',
-};
-
 export const KUCUK_TESBIHAT: TesbihatStep[] = [
   SALAVAT,
   ...AYETEL_KURSI_PARTS,
@@ -211,15 +301,18 @@ export const KUCUK_TESBIHAT: TesbihatStep[] = [
   DUA_STEP,
 ];
 
-const COMMON_BIG: TesbihatStep[] = [
-  ISTIGHFAR,
-  ENTESSELAM,
-  SALAVAT,
+const CORE_AFTER_SUNNAH: TesbihatStep[] = [
+  ...SALATEN_TUNCINA_PARTS,
+  TENZIH,
   ...AYETEL_KURSI_PARTS,
   SUBHANALLAH_33,
   ELHAMDULILLAH_33,
   ALLAHUEKBER_33,
   TEHLIL_ONCE,
+  DUA_STEP,
+  FALEM_ENNEHU,
+  LA_ILAHE_ILLALLAH_33,
+  ISM_I_AZAM,
 ];
 
 export const BUYUK_TESBIHAT: Record<
@@ -229,26 +322,40 @@ export const BUYUK_TESBIHAT: Record<
   fajr: {
     label: 'Sabah',
     subtitle: 'Sabah namazı büyük tesbihatı',
-    steps: [...COMMON_BIG, TEHLIL_10, ECIRNA_7, ...HUVALLAHULLEZI_PARTS, DUA_STEP],
+    steps: [
+      ISTIGHFAR_3,
+      ENTESSELAM,
+      TEHLIL_10,
+      ECIRNA_7,
+      ...CORE_AFTER_SUNNAH,
+      ...HUVALLAHULLEZI_PARTS,
+    ],
   },
   dhuhr: {
     label: 'Öğle',
     subtitle: 'Öğle namazı büyük tesbihatı',
-    steps: [...COMMON_BIG, DUA_STEP],
+    steps: [ISTIGHFAR_3, ENTESSELAM, ...CORE_AFTER_SUNNAH, ...FETIH_29_PARTS],
   },
   asr: {
     label: 'İkindi',
     subtitle: 'İkindi namazı büyük tesbihatı',
-    steps: [...COMMON_BIG, DUA_STEP],
+    steps: [ISTIGHFAR_3, ENTESSELAM, ...CORE_AFTER_SUNNAH, NEBE_CLOSING],
   },
   maghrib: {
     label: 'Akşam',
     subtitle: 'Akşam namazı büyük tesbihatı',
-    steps: [...COMMON_BIG, TEHLIL_10, ECIRNA_7, ...HUVALLAHULLEZI_PARTS, DUA_STEP],
+    steps: [
+      ISTIGHFAR_3,
+      ENTESSELAM,
+      TEHLIL_10,
+      ECIRNA_7,
+      ...CORE_AFTER_SUNNAH,
+      ...HUVALLAHULLEZI_PARTS,
+    ],
   },
   isha: {
     label: 'Yatsı',
     subtitle: 'Yatsı namazı büyük tesbihatı',
-    steps: [...COMMON_BIG, ...AMENERRASULU_PARTS, DUA_STEP],
+    steps: [ISTIGHFAR_3, ENTESSELAM, ...CORE_AFTER_SUNNAH, ...AMENERRASULU_PARTS],
   },
 };
