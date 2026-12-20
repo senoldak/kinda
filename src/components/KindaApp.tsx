@@ -14,6 +14,7 @@ import { loadState, saveState } from '../lib/storage';
 import type { KindaState, PrayerKey, PrayerStatus, TesbihatKey } from '../lib/types';
 import { IconBrand, IconFlame, IconNav, IconSpark } from './Icons';
 import { JourneyView } from './JourneyView';
+import { TesbihDial } from './TesbihDial';
 import { TesbihView } from './TesbihView';
 import { TodayView } from './TodayView';
 import { VirdView } from './VirdView';
@@ -31,6 +32,7 @@ export function KindaApp() {
   const [state, setState] = useState<KindaState>(createInitialState);
   const [hydrated, setHydrated] = useState(false);
   const [activeTab, setActiveTab] = useState<TabKey>('today');
+  const [sayacOpen, setSayacOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const todayKey = formatDateKey();
@@ -259,11 +261,6 @@ export function KindaApp() {
             onToggleHabit={handleToggleHabit}
             onAddHabit={handleAddHabit}
             onRemoveHabit={handleRemoveHabit}
-            onIncrementTesbihat={handleIncrementTesbihat}
-            onResetTesbihat={handleResetTesbihat}
-            onIncrementCustomZikir={handleIncrementCustomZikir}
-            onResetCustomZikir={handleResetCustomZikir}
-            onToggleSetting={handleToggleSetting}
           />
         )}
 
@@ -313,6 +310,54 @@ export function KindaApp() {
           </button>
         ))}
       </nav>
+
+      {activeTab !== 'tesbih' && (
+        <button
+          type="button"
+          class="fab-sayac"
+          onClick={() => setSayacOpen(true)}
+          aria-label="Hızlı Sayacı aç"
+          title="Sayaç"
+        >
+          <IconNav tab="tesbih" />
+          <span>Sayaç</span>
+        </button>
+      )}
+
+      {sayacOpen && (
+        <div
+          class="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Hızlı Sayaç"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSayacOpen(false);
+          }}
+        >
+          <div class="modal-sheet">
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '0.35rem' }}>
+              <button
+                type="button"
+                class="icon-btn"
+                onClick={() => setSayacOpen(false)}
+                aria-label="Kapat"
+              >
+                ×
+              </button>
+            </div>
+            <TesbihDial
+              state={state}
+              day={day}
+              onIncrementTesbihat={handleIncrementTesbihat}
+              onResetTesbihat={handleResetTesbihat}
+              onIncrementCustomZikir={handleIncrementCustomZikir}
+              onResetCustomZikir={handleResetCustomZikir}
+              onToggleSetting={handleToggleSetting}
+              compact
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -12,10 +12,8 @@ import type {
   LevelInfo,
   PrayerKey,
   PrayerStatus,
-  TesbihatKey,
 } from '../lib/types';
 import { IconCheck, IconPrayer } from './Icons';
-import { TesbihDial } from './TesbihDial';
 
 interface TodayViewProps {
   state: KindaState;
@@ -28,11 +26,6 @@ interface TodayViewProps {
   onToggleHabit: (habitId: string) => void;
   onAddHabit: (title: string) => void;
   onRemoveHabit: (habitId: string) => void;
-  onIncrementTesbihat: (key: TesbihatKey) => void;
-  onResetTesbihat: () => void;
-  onIncrementCustomZikir: (id: string) => void;
-  onResetCustomZikir: (id: string) => void;
-  onToggleSetting: (key: 'haptics' | 'sound' | 'showArabic') => void;
 }
 
 const STATUS_OPTIONS: { value: PrayerStatus; label: string }[] = [
@@ -51,11 +44,6 @@ export function TodayView({
   onToggleHabit,
   onAddHabit,
   onRemoveHabit,
-  onIncrementTesbihat,
-  onResetTesbihat,
-  onIncrementCustomZikir,
-  onResetCustomZikir,
-  onToggleSetting,
 }: TodayViewProps) {
   const [newHabit, setNewHabit] = useState('');
 
@@ -116,19 +104,7 @@ export function TodayView({
       </section>
 
       <div class="bento-grid">
-        <TesbihDial
-          state={state}
-          day={day}
-          onIncrementTesbihat={onIncrementTesbihat}
-          onResetTesbihat={onResetTesbihat}
-          onIncrementCustomZikir={onIncrementCustomZikir}
-          onResetCustomZikir={onResetCustomZikir}
-          onToggleSetting={onToggleSetting}
-          compact
-        />
-
-        <div class="bento-stack">
-          <section class="card" aria-labelledby="prayers-heading">
+        <section class="card" aria-labelledby="prayers-heading">
             <div class="card-head">
               <h2 id="prayers-heading" class="card-title">
                 5 Vakit Namaz
@@ -233,8 +209,7 @@ export function TodayView({
                 Ekle
               </button>
             </form>
-          </section>
-        </div>
+        </section>
       </div>
     </div>
   );

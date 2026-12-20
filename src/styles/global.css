@@ -1037,6 +1037,72 @@ input:focus-visible {
   z-index: 60;
 }
 
+/* Floating Sayaç Bubble (FAB) */
+.fab-sayac {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(var(--nav-height) + 1rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.72rem 1.1rem;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--paper-elevated);
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  box-shadow: 0 8px 22px rgba(28, 31, 34, 0.22);
+  z-index: 45;
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+.fab-sayac:hover {
+  background: var(--accent-dark);
+}
+
+.fab-sayac:active {
+  transform: scale(0.96);
+}
+
+@media (min-width: 820px) {
+  .fab-sayac {
+    right: 1.75rem;
+    bottom: 1.75rem;
+  }
+}
+
+/* Modal Sheet for Floating Sayaç */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(28, 31, 34, 0.36);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0.75rem;
+  z-index: 55;
+}
+
+@media (min-width: 640px) {
+  .modal-backdrop {
+    align-items: center;
+    padding: 1.5rem;
+  }
+}
+
+.modal-sheet {
+  width: 100%;
+  max-width: 440px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  padding: 0.85rem;
+  box-shadow: 0 20px 50px rgba(28, 31, 34, 0.22);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
