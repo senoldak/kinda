@@ -1,47 +1,47 @@
 :root {
-  /* Warm Paper & Ink palette */
-  --paper: #f7f3eb;
-  --paper-elevated: #fdfbf7;
-  --paper-tint: #efe9dc;
+  /* Virdly — Tactile Editorial Bento Palette */
+  --paper: #f5f1e8;
+  --paper-elevated: #fffdf9;
+  --paper-tint: #ece6d9;
 
-  --ink: #161b19;
+  --ink: #151917;
   --ink-muted: #555e59;
-  --ink-faint: #848c87;
+  --ink-faint: #848d88;
 
-  --emerald: #0f5c4a;
-  --emerald-dark: #0a4235;
-  --emerald-soft: #e3efe9;
+  /* Deep Forest Emerald (Signature Hero & Primary) */
+  --emerald: #0d4a3b;
+  --emerald-mid: #146350;
+  --emerald-dark: #083328;
+  --emerald-soft: #e2f0eb;
 
-  --saffron: #c88a1e;
-  --saffron-dark: #9c6810;
-  --saffron-soft: #fbf1dc;
+  /* Warm Saffron Gold (XP, Streaks, Badges) */
+  --saffron: #d49424;
+  --saffron-dark: #a66f10;
+  --saffron-soft: #fdf2dc;
 
-  --rule: #e2dacd;
-  --rule-strong: #c8beae;
-  --danger: #a63a2b;
-  --danger-soft: #f8e7e4;
+  --rule: #e4ddd0;
+  --rule-strong: #cfc6b5;
+  --danger: #b03a2e;
+  --danger-soft: #faeae8;
 
   /* Typography */
-  --font-display: 'Fraunces', Georgia, serif;
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-arabic: 'Amiri', 'Traditional Arabic', serif;
 
-  /* Radii - restrained, tactile notebook feel */
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
+  /* Radii */
+  --radius-sm: 10px;
+  --radius-md: 18px;
+  --radius-lg: 26px;
   --radius-pill: 999px;
 
-  /* Spacing */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
+  /* Shadows tinted to warm paper */
+  --shadow-card: 0 2px 12px rgba(21, 25, 23, 0.04), 0 1px 2px rgba(21, 25, 23, 0.04);
+  --shadow-hero: 0 14px 34px rgba(13, 74, 59, 0.18);
+  --shadow-tactile: 0 4px 0 var(--rule-strong);
+  --shadow-tactile-emerald: 0 4px 0 var(--emerald-dark);
 
   /* Layout */
-  --max-width: 760px;
-  --nav-height: 72px;
+  --max-width: 1020px;
+  --nav-height: 76px;
 }

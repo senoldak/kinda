@@ -5,12 +5,14 @@ import {
   formatTurkishDate,
 } from '../lib/defaults';
 import {
+  calculateStreak,
   calculateTotalXp,
   getDayRecord,
   getLevelInfo,
 } from '../lib/gamification';
 import { loadState, saveState } from '../lib/storage';
 import type { KindaState, PrayerKey, PrayerStatus, TesbihatKey } from '../lib/types';
+import { IconBrand, IconFlame, IconNav, IconSpark } from './Icons';
 import { JourneyView } from './JourneyView';
 import { TesbihView } from './TesbihView';
 import { TodayView } from './TodayView';
@@ -52,7 +54,9 @@ export function KindaApp() {
     }, 2400);
   };
 
-  const updateToday = (updater: (day: ReturnType<typeof getDayRecord>) => ReturnType<typeof getDayRecord>) => {
+  const updateToday = (
+    updater: (day: ReturnType<typeof getDayRecord>) => ReturnType<typeof getDayRecord>,
+  ) => {
     setState((prev) => {
       const currentDay = getDayRecord(prev, todayKey);
       const nextDay = updater(currentDay);
@@ -187,68 +191,75 @@ export function KindaApp() {
   const day = getDayRecord(state, todayKey);
   const totalXp = calculateTotalXp(state);
   const level = getLevelInfo(totalXp);
+  const streak = calculateStreak(state);
 
   return (
-    <div class="kinda-shell">
+    <div class="virdly-shell">
       {toast && (
         <div class="toast" role="status" aria-live="polite">
           {toast}
         </div>
       )}
 
-      <header class="kinda-header">
-        <div class="brand-group">
-          <div class="brand-mark">
-            <span class="brand-seal" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 64 64" fill="none">
-                <path
-                  d="M32 14L36.5 23.5L47 25L39.5 32.5L41.5 43L32 38L22.5 43L24.5 32.5L17 25L27.5 23.5L32 14Z"
-                  stroke="#F7F3EB"
-                  stroke-width="3.5"
-                  stroke-linejoin="round"
-                />
-                <circle cx="32" cy="30" r="4" fill="#C88A1E" />
-              </svg>
-            </span>
-            <h1 class="brand-title">Kinda</h1>
-          </div>
-          <p class="brand-date">{todayLabel}</p>
+      <header class="topbar">
+        <div class="brand-mark">
+          <span class="brand-seal">
+            <IconBrand />
+          </span>
+          <h1 class="brand-title">Virdly</h1>
         </div>
 
-        <button
-          type="button"
-          class="level-pill tabular"
-          onClick={() => setActiveTab('journey')}
-          title="Yolculuk ve rozetleri gör"
-        >
-          <span class="level-dot" aria-hidden="true" />
-          Sv. {level.level} · {totalXp} XP
-        </button>
-      </header>
+        <nav class="desktop-nav" aria-label="Ana menü">
+          {TABS.map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              class="desktop-nav-btn"
+              aria-current={activeTab === tab.key ? 'page' : undefined}
+              onClick={() => setActiveTab(tab.key)}
+            >
+              <IconNav tab={tab.key} />
+              <span>{tab.label}</span>
+            </button>
+          ))}
+        </nav>
 
-      <nav class="desktop-nav" aria-label="Ana menü">
-        {TABS.map((tab) => (
+        <div class="topbar-pills">
           <button
-            key={tab.key}
             type="button"
-            class="desktop-nav-btn"
-            aria-current={activeTab === tab.key ? 'page' : undefined}
-            onClick={() => setActiveTab(tab.key)}
+            class="stat-pill saffron tabular"
+            onClick={() => setActiveTab('journey')}
+            title="Günlük seri"
           >
-            {tab.label}
+            <IconFlame />
+            <span>{streak}</span>
           </button>
-        ))}
-      </nav>
+          <button
+            type="button"
+            class="stat-pill tabular"
+            onClick={() => setActiveTab('journey')}
+            title="Seviye ve XP"
+          >
+            <IconSpark />
+            <span>{totalXp} XP</span>
+          </button>
+        </div>
+      </header>
 
       <main>
         {activeTab === 'today' && (
           <TodayView
             state={state}
             day={day}
+            todayLabel={todayLabel}
+            level={level}
+            totalXp={totalXp}
+            streak={streak}
             onSetPrayer={handleSetPrayer}
             onToggleHabit={handleToggleHabit}
             onAddHabit={handleAddHabit}
             onRemoveHabit={handleRemoveHabit}
+            onGoTesbih={() => setActiveTab('tesbih')}
           />
         )}
 
@@ -293,7 +304,7 @@ export function KindaApp() {
             aria-current={activeTab === tab.key ? 'page' : undefined}
             onClick={() => setActiveTab(tab.key)}
           >
-            <span class="nav-indicator" aria-hidden="true" />
+            <IconNav tab={tab.key} />
             <span>{tab.label}</span>
           </button>
         ))}

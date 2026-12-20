@@ -10,6 +10,7 @@ import {
 } from '../lib/gamification';
 import { exportStateJson, parseImportedState } from '../lib/storage';
 import type { KindaState } from '../lib/types';
+import { IconCheck, IconSpark } from './Icons';
 
 interface JourneyViewProps {
   state: KindaState;
@@ -28,7 +29,6 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
   const quests = getWeeklyQuests(state);
   const heatmap = buildHeatmap(state);
 
-  // Group 84 days into 12 columns of 7 days
   const weeks = Array.from({ length: 12 }, (_, colIdx) =>
     heatmap.slice(colIdx * 7, colIdx * 7 + 7),
   );
@@ -39,7 +39,7 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `kinda-yedek-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `virdly-yedek-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
     onNotify('Yedek dosyası indirildi');
@@ -61,112 +61,97 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
   };
 
   return (
-    <div class="section-stack">
-      <section class="sheet" aria-labelledby="level-heading">
-        <div class="sheet-header">
-          <div>
-            <h2 id="level-heading" class="sheet-title">
-              Seviye {level.level}: {level.title}
-            </h2>
-            <p class="sheet-meta tabular">
-              Sonraki seviye için {level.nextLevelXp - level.currentXp} XP kaldı
-            </p>
-          </div>
-          <span class="xp-tag tabular">{totalXp} XP</span>
-        </div>
-
-        <div class="progress-track" style={{ marginBottom: '1.1rem' }}>
-          <div
-            class="progress-fill saffron"
-            style={{ width: `${level.progressPercent}%` }}
-          />
-        </div>
-
-        <div class="stats-strip">
-          <div class="stat-box">
-            <span class="stat-value tabular">{streak}</span>
-            <span class="stat-label">Günlük seri</span>
-          </div>
-          <div class="stat-box">
-            <span class="stat-value tabular">{totalZikir}</span>
-            <span class="stat-label">Toplam zikir</span>
-          </div>
-          <div class="stat-box">
-            <span class="stat-value tabular">
-              {badges.filter((b) => b.unlocked).length}/{badges.length}
-            </span>
-            <span class="stat-label">Kazanılan rozet</span>
+    <div class="bento-stack">
+      <section class="hero-card" aria-labelledby="level-heading">
+        <div>
+          <p class="hero-date">Yolculuk & Rütbe</p>
+          <h2 id="level-heading" class="hero-title">
+            Seviye {level.level} · {level.title}
+          </h2>
+          <p class="hero-sub">
+            {streak} günlük seri · {totalZikir} toplam zikir ·{' '}
+            {badges.filter((b) => b.unlocked).length}/{badges.length} rozet açık
+          </p>
+          <div class="hero-xp-bar">
+            <div class="hero-xp-meta tabular">
+              <span>Toplam {totalXp} XP</span>
+              <span>Sonraki seviye: {level.nextLevelXp - level.currentXp} XP</span>
+            </div>
+            <div class="hero-track">
+              <div class="hero-fill" style={{ width: `${level.progressPercent}%` }} />
+            </div>
           </div>
         </div>
       </section>
 
-      <section class="sheet" aria-labelledby="quests-heading">
-        <div class="sheet-header">
-          <div>
-            <h2 id="quests-heading" class="sheet-title">
+      <div class="bento-grid">
+        <section class="card" aria-labelledby="quests-heading">
+          <div class="card-head">
+            <h2 id="quests-heading" class="card-title">
               Haftalık Görevler
             </h2>
-            <p class="sheet-meta">Her Pazartesi yenilenir</p>
+            <span class="card-badge saffron">Her Pazartesi</span>
           </div>
-        </div>
 
-        <div>
-          {quests.map((quest) => {
-            const pct = Math.min(100, Math.round((quest.current / quest.target) * 100));
-            return (
-              <div class="quest-row" key={quest.id}>
-                <div class="quest-head">
-                  <span>
-                    {quest.completed ? '✓ ' : ''}
-                    {quest.title}
+          <div class="quest-list">
+            {quests.map((quest) => {
+              const pct = Math.min(100, Math.round((quest.current / quest.target) * 100));
+              return (
+                <div class={`quest-card ${quest.completed ? 'done' : ''}`} key={quest.id}>
+                  <div class="quest-head">
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+                      {quest.completed && <IconCheck />}
+                      {quest.title}
+                    </span>
+                    <span class="card-badge saffron tabular">+{quest.xp} XP</span>
+                  </div>
+                  <div class="progress-track">
+                    <div
+                      class={`progress-fill ${quest.completed ? 'saffron' : ''}`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                  <span class="prayer-hint tabular">
+                    {quest.current} / {quest.target}
                   </span>
-                  <span class="xp-tag tabular">+{quest.xp} XP</span>
                 </div>
-                <div class="progress-track">
-                  <div
-                    class={`progress-fill ${quest.completed ? 'saffron' : ''}`}
-                    style={{ width: `${pct}%` }}
-                  />
-                </div>
-                <span class="prayer-sub tabular">
-                  {quest.current} / {quest.target}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+              );
+            })}
+          </div>
+        </section>
 
-      <section class="sheet" aria-labelledby="heatmap-heading">
-        <div class="sheet-header">
-          <div>
-            <h2 id="heatmap-heading" class="sheet-title">
+        <section class="card" aria-labelledby="heatmap-heading">
+          <div class="card-head">
+            <h2 id="heatmap-heading" class="card-title">
               Son 12 Hafta
             </h2>
-            <p class="sheet-meta">Her kare bir günün ibadet yoğunluğunu gösterir</p>
+            <span class="card-badge">Isı Haritası</span>
           </div>
-        </div>
 
-        <div class="heatmap-grid" role="img" aria-label="Son 12 haftalık ibadet ısı haritası">
-          {weeks.map((week, idx) => (
-            <div class="heatmap-col" key={idx}>
-              {week.map((cell) => (
-                <div
-                  key={cell.date}
-                  class={`heatmap-cell ${cell.level > 0 ? `lvl-${cell.level}` : ''}`}
-                  title={`${cell.date}: ${cell.score} XP`}
-                />
-              ))}
-            </div>
-          ))}
-        </div>
-      </section>
+          <div class="heatmap-grid" role="img" aria-label="Son 12 haftalık ibadet ısı haritası">
+            {weeks.map((week, idx) => (
+              <div class="heatmap-col" key={idx}>
+                {week.map((cell) => (
+                  <div
+                    key={cell.date}
+                    class={`heatmap-cell ${cell.level > 0 ? `lvl-${cell.level}` : ''}`}
+                    title={`${cell.date}: ${cell.score} XP`}
+                  />
+                ))}
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
 
-      <section class="sheet" aria-labelledby="badges-heading">
-        <div class="sheet-header">
-          <h2 id="badges-heading" class="sheet-title">
-            Rozetler
+      <section class="card" aria-labelledby="badges-heading">
+        <div class="card-head">
+          <h2 id="badges-heading" class="card-title">
+            Rozet Vitrini
           </h2>
+          <span class="card-badge saffron tabular">
+            {badges.filter((b) => b.unlocked).length}/{badges.length}
+          </span>
         </div>
 
         <div class="badge-grid">
@@ -175,24 +160,24 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
               key={badge.id}
               class={`badge-card ${badge.unlocked ? 'unlocked' : 'locked'}`}
             >
-              <span class="badge-name">
-                {badge.unlocked ? '★ ' : '○ '}
-                {badge.title}
+              <span class="badge-icon">
+                <IconSpark />
               </span>
+              <span class="badge-name">{badge.title}</span>
               <span class="badge-desc">{badge.description}</span>
             </div>
           ))}
         </div>
       </section>
 
-      <section class="sheet" aria-labelledby="backup-heading">
-        <div class="sheet-header">
+      <section class="card" aria-labelledby="backup-heading">
+        <div class="card-head">
           <div>
-            <h2 id="backup-heading" class="sheet-title">
+            <h2 id="backup-heading" class="card-title">
               Defter Yedeği
             </h2>
-            <p class="sheet-meta">
-              Verilerin yalnızca bu cihazda saklanır. İstediğin zaman JSON olarak indirip başka cihaza taşıyabilirsin.
+            <p class="prayer-hint">
+              Verilerin yalnızca bu cihazda saklanır. İstediğin zaman JSON olarak indirip başka cihaza aktarabilirsin.
             </p>
           </div>
         </div>

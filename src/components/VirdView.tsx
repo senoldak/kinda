@@ -20,6 +20,10 @@ export function VirdView({
   const [unit, setUnit] = useState('sayfa');
   const [target, setTarget] = useState('2');
 
+  const completedCount = state.virdGoals.filter(
+    (g) => (day.virdProgress[g.id] ?? 0) >= g.target,
+  ).length;
+
   const handleAdd = (e: Event) => {
     e.preventDefault();
     const trimmed = title.trim();
@@ -31,69 +35,82 @@ export function VirdView({
   };
 
   return (
-    <div class="section-stack">
-      <section class="sheet" aria-labelledby="vird-heading">
-        <div class="sheet-header">
+    <div class="bento-stack">
+      <section class="card" aria-labelledby="vird-heading">
+        <div class="card-head">
           <div>
-            <h2 id="vird-heading" class="sheet-title">
+            <h2 id="vird-heading" class="card-title">
               Günlük Vird & Kur’an Hedefleri
             </h2>
-            <p class="sheet-meta">
-              Az ama devamlı olan amel en bereketlisidir
-            </p>
+            <p class="prayer-hint">Az ama devamlı olan amel en bereketlisidir</p>
           </div>
+          <span class="card-badge tabular">
+            {completedCount}/{state.virdGoals.length}
+          </span>
         </div>
 
-        <div>
+        <div class="vird-grid">
           {state.virdGoals.map((goal: VirdGoal) => {
             const current = day.virdProgress[goal.id] ?? 0;
             const pct = Math.min(100, Math.round((current / Math.max(1, goal.target)) * 100));
             const done = current >= goal.target;
 
             return (
-              <div class="vird-item" key={goal.id}>
+              <div class={`vird-card ${done ? 'done' : ''}`} key={goal.id}>
                 <div class="vird-top">
                   <div>
                     <p class="prayer-name">{goal.title}</p>
-                    <p class="prayer-sub tabular">
+                    <p class="prayer-hint tabular">
                       {current} / {goal.target} {goal.unit} {done ? '· Tamamlandı' : ''}
                     </p>
                   </div>
-                  <div class="vird-stepper">
+                  {state.virdGoals.length > 1 && (
                     <button
                       type="button"
-                      class="step-btn"
-                      aria-label={`${goal.title} azalt`}
-                      onClick={() => onUpdateVirdProgress(goal.id, -1)}
+                      class="icon-btn"
+                      title="Virdi sil"
+                      aria-label={`${goal.title} hedefini sil`}
+                      onClick={() => onRemoveVirdGoal(goal.id)}
                     >
-                      −
+                      ×
                     </button>
-                    <button
-                      type="button"
-                      class="step-btn"
-                      aria-label={`${goal.title} artır`}
-                      onClick={() => onUpdateVirdProgress(goal.id, 1)}
-                    >
-                      +
-                    </button>
-                    {state.virdGoals.length > 1 && (
-                      <button
-                        type="button"
-                        class="step-btn"
-                        title="Virdi sil"
-                        aria-label={`${goal.title} hedefini sil`}
-                        onClick={() => onRemoveVirdGoal(goal.id)}
-                      >
-                        ×
-                      </button>
-                    )}
-                  </div>
+                  )}
                 </div>
+
                 <div class="progress-track">
                   <div
                     class={`progress-fill ${done ? 'saffron' : ''}`}
                     style={{ width: `${pct}%` }}
                   />
+                </div>
+
+                <div class="vird-actions">
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    aria-label={`${goal.title} azalt`}
+                    onClick={() => onUpdateVirdProgress(goal.id, -1)}
+                  >
+                    −
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    style={{ flex: 1, minHeight: '38px' }}
+                    onClick={() => onUpdateVirdProgress(goal.id, 1)}
+                  >
+                    +1 {goal.unit}
+                  </button>
+                  {goal.target >= 5 && (
+                    <button
+                      type="button"
+                      class="btn"
+                      style={{ minHeight: '38px' }}
+                      onClick={() => onUpdateVirdProgress(goal.id, 5)}
+                    >
+                      +5
+                    </button>
+                  )}
                 </div>
               </div>
             );
@@ -101,9 +118,9 @@ export function VirdView({
         </div>
       </section>
 
-      <section class="sheet" aria-labelledby="new-vird-heading">
-        <div class="sheet-header">
-          <h2 id="new-vird-heading" class="sheet-title">
+      <section class="card" aria-labelledby="new-vird-heading">
+        <div class="card-head">
+          <h2 id="new-vird-heading" class="card-title">
             Yeni Vird Hedefi Ekle
           </h2>
         </div>

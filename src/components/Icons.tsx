@@ -1,0 +1,131 @@
+import type { PrayerKey } from '../lib/types';
+
+export function IconBrand() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M12 2.5L14.6 8.3L21 9.1L16.3 13.5L17.5 19.8L12 16.7L6.5 19.8L7.7 13.5L3 9.1L9.4 8.3L12 2.5Z"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
+      <circle cx="12" cy="11.5" r="2.2" fill="#D49424" />
+    </svg>
+  );
+}
+
+export function IconFlame() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M12.5 2.5C12.5 2.5 18 7 18 13C18 16.6 15.3 19.5 12 19.5C8.7 19.5 6 16.6 6 13C6 10.6 7.2 8.4 8.7 6.8C8.6 8.5 9.6 9.8 10.6 10.2C10.1 7.6 11.2 4.6 12.5 2.5Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+export function IconSpark() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M12 3L14.4 9.6L21 12L14.4 14.4L12 21L9.6 14.4L3 12L9.6 9.6L12 3Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+export function IconCheck() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M5 12.5L9.8 17.3L19 7.5"
+        stroke="currentColor"
+        stroke-width="2.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function IconNav({ tab }: { tab: 'today' | 'tesbih' | 'vird' | 'journey' }) {
+  if (tab === 'today') {
+    return (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="4" y="4" width="16" height="16" rx="4" stroke="currentColor" stroke-width="2" />
+        <path d="M8.5 12.2L10.8 14.5L15.8 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    );
+  }
+  if (tab === 'tesbih') {
+    return (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="7.5" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3" />
+        <circle cx="12" cy="4.5" r="2" fill="currentColor" />
+      </svg>
+    );
+  }
+  if (tab === 'vird') {
+    return (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M4 6.5C4 5.4 4.9 4.5 6 4.5H11V19.5H6C4.9 19.5 4 18.6 4 17.5V6.5Z" stroke="currentColor" stroke-width="2" />
+        <path d="M20 6.5C20 5.4 19.1 4.5 18 4.5H13V19.5H18C19.1 19.5 20 18.6 20 17.5V6.5Z" stroke="currentColor" stroke-width="2" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M5 17L9.5 12.5L13 15.5L19 8.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="19" cy="8.5" r="2" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function IconPrayer({ prayer }: { prayer: PrayerKey }) {
+  if (prayer === 'fajr') {
+    return (
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M4 17H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        <path d="M7.5 17C7.5 14.5 9.5 12.5 12 12.5C14.5 12.5 16.5 14.5 16.5 17" stroke="currentColor" stroke-width="2" />
+        <path d="M12 6V9M6.5 9.5L8.2 11.2M17.5 9.5L15.8 11.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+    );
+  }
+  if (prayer === 'dhuhr') {
+    return (
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="2" />
+        <path d="M12 3.5V5.5M12 18.5V20.5M3.5 12H5.5M18.5 12H20.5M6 6L7.4 7.4M16.6 16.6L18 18M18 6L16.6 7.4M7.4 16.6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+    );
+  }
+  if (prayer === 'asr') {
+    return (
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="13" cy="10" r="3.5" stroke="currentColor" stroke-width="2" />
+        <path d="M4 16.5H16.5C18.4 16.5 20 15.1 20 13.3C20 11.7 18.8 10.4 17.2 10.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+    );
+  }
+  if (prayer === 'maghrib') {
+    return (
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M4 16H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        <path d="M8 16C8 13.8 9.8 12 12 12C14.2 12 16 13.8 16 16" stroke="currentColor" stroke-width="2" />
+        <path d="M12 7V9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M17.8 14.8A6.5 6.5 0 0 1 9.2 6.2A6.8 6.8 0 1 0 17.8 14.8Z"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
+    </svg>
+  );
+}

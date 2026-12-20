@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { TESBIHAT_SET } from '../lib/defaults';
 import { isTesbihatComplete } from '../lib/gamification';
 import type { CustomZikir, DayRecord, KindaState, TesbihatKey } from '../lib/types';
@@ -21,13 +21,15 @@ type ActiveTarget =
 function playSoftClick() {
   if (typeof window === 'undefined') return;
   try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sine';
-    osc.frequency.value = 520;
+    osc.frequency.value = 540;
     gain.gain.setValueAtTime(0.06, ctx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
     osc.connect(gain);
@@ -68,9 +70,11 @@ export function TesbihView({
       : day.customZikirCounts[active.zikir.id] ?? 0;
 
   const target = active.kind === 'standard' ? 33 : active.zikir.target;
-  const ratio = Math.min(1, count / Math.max(1, target));
-  const circumference = 2 * Math.PI * 108;
-  const dashOffset = circumference * (1 - ratio);
+  const beadCount = 33;
+  const filledBeads = Math.min(
+    beadCount,
+    Math.round((Math.min(count, target) / Math.max(1, target)) * beadCount),
+  );
 
   const handleTap = () => {
     if (state.settings.haptics && typeof navigator !== 'undefined' && 'vibrate' in navigator) {
@@ -82,7 +86,6 @@ export function TesbihView({
 
     if (active.kind === 'standard') {
       onIncrementTesbihat(active.key);
-      // Auto-advance 33x3 prayer tesbihat
       if (count + 1 === 33) {
         if (active.key === 'subhanallah') setSelected('alhamdulillah');
         else if (active.key === 'alhamdulillah') setSelected('allahuakbar');
@@ -91,6 +94,21 @@ export function TesbihView({
       onIncrementCustomZikir(active.zikir.id);
     }
   };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.code === 'Space' &&
+        document.activeElement?.tagName !== 'INPUT' &&
+        document.activeElement?.tagName !== 'BUTTON'
+      ) {
+        e.preventDefault();
+        handleTap();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
 
   const handleAddZikir = (e: Event) => {
     e.preventDefault();
@@ -105,30 +123,26 @@ export function TesbihView({
   const tesbihatDone = isTesbihatComplete(day);
 
   return (
-    <div class="section-stack">
-      <section class="sheet" aria-labelledby="tesbih-heading">
-        <div class="sheet-header">
-          <div>
-            <h2 id="tesbih-heading" class="sheet-title">
-              Tesbihat & Zikirmatik
-            </h2>
-            <p class="sheet-meta">
-              {tesbihatDone
-                ? 'Bugünkü 33×3 namaz tesbihatı tamamlandı'
-                : 'Halkaya dokunarak sayacı ilerlet'}
-            </p>
-          </div>
+    <div class="bento-stack">
+      <section class="card" aria-labelledby="tesbih-heading">
+        <div class="card-head">
+          <h2 id="tesbih-heading" class="card-title">
+            Tesbihat & Zikirmatik
+          </h2>
+          <span class={`card-badge ${tesbihatDone ? 'saffron' : ''}`}>
+            {tesbihatDone ? '33×3 Tamamlandı' : 'Dokun veya Boşluk'}
+          </span>
         </div>
 
         <div class="tesbih-stage">
-          <div class="tesbih-tabs" role="tablist" aria-label="Zikir seçimi">
+          <div class="tesbih-pills" role="tablist" aria-label="Zikir seçimi">
             {TESBIHAT_SET.map((item) => (
               <button
                 key={item.key}
                 type="button"
                 role="tab"
                 aria-selected={selected === item.key}
-                class={`tesbih-tab ${selected === item.key ? 'active' : ''}`}
+                class={`tesbih-pill tabular ${selected === item.key ? 'active' : ''}`}
                 onClick={() => setSelected(item.key)}
               >
                 {item.tr} ({day.tesbihat[item.key]}/33)
@@ -140,7 +154,7 @@ export function TesbihView({
                 type="button"
                 role="tab"
                 aria-selected={selected === z.id}
-                class={`tesbih-tab ${selected === z.id ? 'active' : ''}`}
+                class={`tesbih-pill tabular ${selected === z.id ? 'active' : ''}`}
                 onClick={() => setSelected(z.id)}
               >
                 {z.title} ({day.customZikirCounts[z.id] ?? 0}/{z.target})
@@ -162,36 +176,39 @@ export function TesbihView({
 
           <button
             type="button"
-            class="tesbih-ring-btn"
+            class="tesbih-dial"
             onClick={handleTap}
             aria-label="Zikir sayacını bir artır"
           >
-            <svg class="tesbih-svg" viewBox="0 0 230 230" aria-hidden="true">
-              <circle
-                cx="115"
-                cy="115"
-                r="108"
-                fill="none"
-                stroke="#E2DACD"
-                stroke-width="6"
-              />
-              <circle
-                cx="115"
-                cy="115"
-                r="108"
-                fill="none"
-                stroke={count >= target ? '#C88A1E' : '#0F5C4A'}
-                stroke-width="6"
-                stroke-linecap="round"
-                stroke-dasharray={circumference}
-                stroke-dashoffset={dashOffset}
-              />
+            <svg class="tesbih-beads-svg" viewBox="0 0 270 270" aria-hidden="true">
+              {Array.from({ length: beadCount }, (_, idx) => {
+                const angle = (idx / beadCount) * 2 * Math.PI - Math.PI / 2;
+                const cx = 135 + Math.cos(angle) * 116;
+                const cy = 135 + Math.sin(angle) * 116;
+                const isFilled = idx < filledBeads;
+                const isCurrent = idx === filledBeads - 1;
+                return (
+                  <circle
+                    key={idx}
+                    cx={cx}
+                    cy={cy}
+                    r={isCurrent ? 6.5 : 5}
+                    fill={
+                      isFilled
+                        ? count >= target
+                          ? '#D49424'
+                          : '#0D4A3B'
+                        : '#DCD4C4'
+                    }
+                  />
+                );
+              })}
             </svg>
             <span class="tesbih-count tabular">{count}</span>
-            <span class="tesbih-target tabular">Hedef: {target}</span>
+            <span class="tesbih-target tabular">Hedef {target}</span>
           </button>
 
-          <div class="tesbih-controls">
+          <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', justifyContent: 'center' }}>
             <button
               type="button"
               class="btn"
@@ -220,15 +237,15 @@ export function TesbihView({
                 }
               }}
             >
-              Sayacı sıfırla
+              Sıfırla
             </button>
           </div>
         </div>
       </section>
 
-      <section class="sheet" aria-labelledby="custom-zikir-heading">
-        <div class="sheet-header">
-          <h2 id="custom-zikir-heading" class="sheet-title">
+      <section class="card" aria-labelledby="custom-zikir-heading">
+        <div class="card-head">
+          <h2 id="custom-zikir-heading" class="card-title">
             Özel Zikir Ekle
           </h2>
         </div>
