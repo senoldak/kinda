@@ -9,16 +9,36 @@ export interface TesbihatStep {
   meaning?: string;
 }
 
-const AYETEL_KURSI: TesbihatStep = {
-  id: 'ayetel-kursi',
-  title: 'Ayetel Kürsi',
-  repeat: 1,
-  arabic:
-    'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ',
-  turkish:
-    'Allâhü lâ ilâhe illâ hüvel hayyül kayyûm. Lâ te’huzühû sinetün ve lâ nevm. Lehû mâ fis-semâvâti ve mâ fil-ard. Men zellezî yeşfeu indehû illâ bi-iznih. Ya’lemü mâ beyne eydîhim ve mâ halfehüm ve lâ yühîtûne bi-şey’in min ilmihî illâ bi-mâ şâe. Vesia kürsiyyühüs-semâvâti vel-ard. Ve lâ yeûdühû hıfzuhümâ ve hüvel aliyyül azîm.',
-  meaning: 'Bakara Suresi, 255. ayet.',
-};
+const AYETEL_KURSI_PARTS: TesbihatStep[] = [
+  {
+    id: 'ayetel-kursi-1',
+    title: 'Ayetel Kürsi (1/3)',
+    repeat: 1,
+    arabic:
+      'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ',
+    turkish:
+      'Allâhü lâ ilâhe illâ hüvel hayyül kayyûm. Lâ te’huzühû sinetün ve lâ nevm. Lehû mâ fis-semâvâti ve mâ fil-ard.',
+    meaning: 'Bakara Suresi, 255. ayet.',
+  },
+  {
+    id: 'ayetel-kursi-2',
+    title: 'Ayetel Kürsi (2/3)',
+    repeat: 1,
+    arabic:
+      'مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ',
+    turkish:
+      'Men zellezî yeşfeu indehû illâ bi-iznih. Ya’lemü mâ beyne eydîhim ve mâ halfehüm ve lâ yühîtûne bi-şey’in min ilmihî illâ bi-mâ şâe.',
+  },
+  {
+    id: 'ayetel-kursi-3',
+    title: 'Ayetel Kürsi (3/3)',
+    repeat: 1,
+    arabic:
+      'وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ',
+    turkish:
+      'Vesia kürsiyyühüs-semâvâti vel-ard. Ve lâ yeûdühû hıfzuhümâ ve hüvel aliyyül azîm.',
+  },
+];
 
 const SALAVAT: TesbihatStep = {
   id: 'salavat',
@@ -105,27 +125,71 @@ const ECIRNA_7: TesbihatStep = {
   meaning: 'Allah’ım, bizi ateşten koru.',
 };
 
-const HUVALLAHULLEZI: TesbihatStep = {
-  id: 'huvallahullezi',
-  title: 'Hüvallahüllezi (Haşr 22-24)',
-  repeat: 1,
-  arabic:
-    'هُوَ اللَّهُ الَّذِي لَا إِلَٰهَ إِلَّا هُوَ ۖ عَالِمُ الْغَيْبِ وَالشَّهَادَةِ ۖ هُوَ الرَّحْمَٰنُ الرَّحِيمُ ۝ هُوَ اللَّهُ الَّذِي لَا إِلَٰهَ إِلَّا هُوَ الْمَلِكُ الْقُدُّوسُ السَّلَامُ الْمُؤْمِنُ الْمُهَيْمِنُ الْعَزِيزُ الْجَبَّارُ الْمُتَكَبِّرُ ۚ سُبْحَانَ اللَّهِ عَمَّا يُشْرِكُونَ ۝ هُوَ اللَّهُ الْخَالِقُ الْبَارِئُ الْمُصَوِّرُ ۖ لَهُ الْأَسْمَاءُ الْحُسْنَىٰ ۚ يُسَبِّحُ لَهُ مَا فِي السَّمَاوَاتِ وَالْأَرْضِ ۖ وَهُوَ الْعَزِيزُ الْحَكِيمُ',
-  turkish:
-    'Hüvallâhüllezî lâ ilâhe illâ hû. Âlimül-ğaybi veş-şehâdeti hüver-rahmânür-rahîm. Hüvallâhüllezî lâ ilâhe illâ hüvel-melikül-kuddûsüs-selâmül-mü’minül-müheyminül-azîzül-cebbârül-mütekebbir. Sübhânallâhi ammâ yüşrikûn. Hüvallâhül-hâlikul-bâriül-musavviru lehül-esmâül-hüsnâ. Yüsebbihu lehû mâ fis-semâvâti vel-ard, ve hüvel-azîzül-hakîm.',
-  meaning: 'Haşr Suresi son 3 ayet.',
-};
+const HUVALLAHULLEZI_PARTS: TesbihatStep[] = [
+  {
+    id: 'hasr-22',
+    title: 'Hüvallahüllezi (1/3)',
+    repeat: 1,
+    arabic:
+      'هُوَ اللَّهُ الَّذِي لَا إِلَٰهَ إِلَّا هُوَ ۖ عَالِمُ الْغَيْبِ وَالشَّهَادَةِ ۖ هُوَ الرَّحْمَٰنُ الرَّحِيمُ',
+    turkish:
+      'Hüvallâhüllezî lâ ilâhe illâ hû. Âlimül-ğaybi veş-şehâdeti hüver-rahmânür-rahîm.',
+    meaning: 'Haşr Suresi, 22. ayet.',
+  },
+  {
+    id: 'hasr-23',
+    title: 'Hüvallahüllezi (2/3)',
+    repeat: 1,
+    arabic:
+      'هُوَ اللَّهُ الَّذِي لَا إِلَٰهَ إِلَّا هُوَ الْمَلِكُ الْقُدُّوسُ السَّلَامُ الْمُؤْمِنُ الْمُهَيْمِنُ الْعَزِيزُ الْجَبَّارُ الْمُتَكَبِّرُ ۚ سُبْحَانَ اللَّهِ عَمَّا يُشْرِكُونَ',
+    turkish:
+      'Hüvallâhüllezî lâ ilâhe illâ hüvel-melikül-kuddûsüs-selâmül-mü’minül-müheyminül-azîzül-cebbârül-mütekebbir. Sübhânallâhi ammâ yüşrikûn.',
+    meaning: 'Haşr Suresi, 23. ayet.',
+  },
+  {
+    id: 'hasr-24',
+    title: 'Hüvallahüllezi (3/3)',
+    repeat: 1,
+    arabic:
+      'هُوَ اللَّهُ الْخَالِقُ الْبَارِئُ الْمُصَوِّرُ ۖ لَهُ الْأَسْمَاءُ الْحُسْنَىٰ ۚ يُسَبِّحُ لَهُ مَا فِي السَّمَاوَاتِ وَالْأَرْضِ ۖ وَهُوَ الْعَزِيزُ الْحَكِيمُ',
+    turkish:
+      'Hüvallâhül-hâlikul-bâriül-musavviru lehül-esmâül-hüsnâ. Yüsebbihu lehû mâ fis-semâvâti vel-ard, ve hüvel-azîzül-hakîm.',
+    meaning: 'Haşr Suresi, 24. ayet.',
+  },
+];
 
-const AMENERRASULU: TesbihatStep = {
-  id: 'amenerrasulu',
-  title: 'Amenerrasulü (Bakara 285-286)',
-  repeat: 1,
-  arabic:
-    'آمَنَ الرَّسُولُ بِمَا أُنْزِلَ إِلَيْهِ مِنْ رَبِّهِ وَالْمُؤْمِنُونَ ۚ كُلٌّ آمَنَ بِاللَّهِ وَمَلَائِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ لَا نُفَرِّقُ بَيْنَ أَحَدٍ مِنْ رُسُلِهِ ۚ وَقَالُوا سَمِعْنَا وَأَطَعْنَا ۖ غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ الْمَصِيرُ ۝ لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ ۗ رَبَّنَا لَا تُؤَاخِذْنَا إِنْ نَسِينَا أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَا إِصْرًا كَمَا حَمَلْتَهُ عَلَى الَّذِينَ مِنْ قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِ ۖ وَاعْفُ عَنَّا وَاغْفِرْ لَنَا وَارْحَمْنَا ۚ أَنْتَ مَوْلَانَا فَانْصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ',
-  turkish:
-    'Âmener-rasûlü bimâ ünzile ileyhi min rabbihî vel-mü’minûn. Küllün âmene billâhi ve melâiketihî ve kütübihî ve rusülih. Lâ nüferriku beyne ehadin min rusülih. Ve kâlû semi’nâ ve eta’nâ ğufrâneke rabbenâ ve ileykel-masîr. Lâ yükellifullâhü nefsen illâ vüs’ahâ. Lehâ mâ kesebet ve aleyhâ mektesebet. Rabbenâ lâ tüâhıznâ in nesînâ ev ahta’nâ. Rabbenâ ve lâ tahmil aleynâ ısran kemâ hameltehû alellezîne min kablinâ. Rabbenâ ve lâ tühammilnâ mâ lâ tâkate lenâ bih. Va’fü annâ vağfir lenâ verhamnâ. Ente mevlânâ fensurnâ alel-kavmil-kâfirîn.',
-  meaning: 'Bakara Suresi son 2 ayet.',
-};
+const AMENERRASULU_PARTS: TesbihatStep[] = [
+  {
+    id: 'amenerrasulu-1',
+    title: 'Amenerrasulü (1/3)',
+    repeat: 1,
+    arabic:
+      'آمَنَ الرَّسُولُ بِمَا أُنْزِلَ إِلَيْهِ مِنْ رَبِّهِ وَالْمُؤْمِنُونَ ۚ كُلٌّ آمَنَ بِاللَّهِ وَمَلَائِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ لَا نُفَرِّقُ بَيْنَ أَحَدٍ مِنْ رُسُلِهِ ۚ وَقَالُوا سَمِعْنَا وَأَطَعْنَا ۖ غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ الْمَصِيرُ',
+    turkish:
+      'Âmener-rasûlü bimâ ünzile ileyhi min rabbihî vel-mü’minûn. Küllün âmene billâhi ve melâiketihî ve kütübihî ve rusülih. Lâ nüferriku beyne ehadin min rusülih. Ve kâlû semi’nâ ve eta’nâ ğufrâneke rabbenâ ve ileykel-masîr.',
+    meaning: 'Bakara Suresi, 285. ayet.',
+  },
+  {
+    id: 'amenerrasulu-2',
+    title: 'Amenerrasulü (2/3)',
+    repeat: 1,
+    arabic:
+      'لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ ۗ رَبَّنَا لَا تُؤَاخِذْنَا إِنْ نَسِينَا أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَا إِصْرًا كَمَا حَمَلْتَهُ عَلَى الَّذِينَ مِنْ قَبْلِنَا',
+    turkish:
+      'Lâ yükellifullâhü nefsen illâ vüs’ahâ. Lehâ mâ kesebet ve aleyhâ mektesebet. Rabbenâ lâ tüâhıznâ in nesînâ ev ahta’nâ. Rabbenâ ve lâ tahmil aleynâ ısran kemâ hameltehû alellezîne min kablinâ.',
+    meaning: 'Bakara Suresi, 286. ayet (ilk kısım).',
+  },
+  {
+    id: 'amenerrasulu-3',
+    title: 'Amenerrasulü (3/3)',
+    repeat: 1,
+    arabic:
+      'رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِ ۖ وَاعْفُ عَنَّا وَاغْفِرْ لَنَا وَارْحَمْنَا ۚ أَنْتَ مَوْلَانَا فَانْصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ',
+    turkish:
+      'Rabbenâ ve lâ tühammilnâ mâ lâ tâkate lenâ bih. Va’fü annâ vağfir lenâ verhamnâ. Ente mevlânâ fensurnâ alel-kavmil-kâfirîn.',
+    meaning: 'Bakara Suresi, 286. ayet (son kısım).',
+  },
+];
 
 const DUA_STEP: TesbihatStep = {
   id: 'dua',
@@ -139,7 +203,7 @@ const DUA_STEP: TesbihatStep = {
 
 export const KUCUK_TESBIHAT: TesbihatStep[] = [
   SALAVAT,
-  AYETEL_KURSI,
+  ...AYETEL_KURSI_PARTS,
   SUBHANALLAH_33,
   ELHAMDULILLAH_33,
   ALLAHUEKBER_33,
@@ -151,7 +215,7 @@ const COMMON_BIG: TesbihatStep[] = [
   ISTIGHFAR,
   ENTESSELAM,
   SALAVAT,
-  AYETEL_KURSI,
+  ...AYETEL_KURSI_PARTS,
   SUBHANALLAH_33,
   ELHAMDULILLAH_33,
   ALLAHUEKBER_33,
@@ -165,7 +229,7 @@ export const BUYUK_TESBIHAT: Record<
   fajr: {
     label: 'Sabah',
     subtitle: 'Sabah namazı büyük tesbihatı',
-    steps: [...COMMON_BIG, TEHLIL_10, ECIRNA_7, HUVALLAHULLEZI, DUA_STEP],
+    steps: [...COMMON_BIG, TEHLIL_10, ECIRNA_7, ...HUVALLAHULLEZI_PARTS, DUA_STEP],
   },
   dhuhr: {
     label: 'Öğle',
@@ -180,11 +244,11 @@ export const BUYUK_TESBIHAT: Record<
   maghrib: {
     label: 'Akşam',
     subtitle: 'Akşam namazı büyük tesbihatı',
-    steps: [...COMMON_BIG, TEHLIL_10, ECIRNA_7, HUVALLAHULLEZI, DUA_STEP],
+    steps: [...COMMON_BIG, TEHLIL_10, ECIRNA_7, ...HUVALLAHULLEZI_PARTS, DUA_STEP],
   },
   isha: {
     label: 'Yatsı',
     subtitle: 'Yatsı namazı büyük tesbihatı',
-    steps: [...COMMON_BIG, AMENERRASULU, DUA_STEP],
+    steps: [...COMMON_BIG, ...AMENERRASULU_PARTS, DUA_STEP],
   },
 };
