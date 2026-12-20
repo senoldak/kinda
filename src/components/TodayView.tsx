@@ -28,12 +28,6 @@ interface TodayViewProps {
   onRemoveHabit: (habitId: string) => void;
 }
 
-const STATUS_OPTIONS: { value: PrayerStatus; label: string }[] = [
-  { value: 'on_time', label: 'Vaktinde' },
-  { value: 'congregation', label: 'Cemaatle' },
-  { value: 'qada', label: 'Kaza' },
-];
-
 export function TodayView({
   state,
   day,
@@ -114,10 +108,18 @@ export function TodayView({
 
             <div class="prayer-list">
               {PRAYERS.map((prayer) => {
-                const current = day.prayers[prayer.key];
-                const isSealed = current !== 'none';
+                const isSealed = day.prayers[prayer.key] !== 'none';
                 return (
-                  <div class={`prayer-item ${isSealed ? 'sealed' : ''}`} key={prayer.key}>
+                  <button
+                    key={prayer.key}
+                    type="button"
+                    class={`prayer-item ${isSealed ? 'sealed' : ''}`}
+                    style={{ width: '100%', textAlign: 'left' }}
+                    aria-pressed={isSealed}
+                    onClick={() =>
+                      onSetPrayer(prayer.key, isSealed ? 'none' : 'on_time')
+                    }
+                  >
                     <div class="prayer-left">
                       <span class="prayer-icon">
                         <IconPrayer prayer={prayer.key} />
@@ -127,25 +129,10 @@ export function TodayView({
                         <p class="prayer-hint">{prayer.hint}</p>
                       </div>
                     </div>
-                    <div class="prayer-chips" role="group" aria-label={`${prayer.label} durumu`}>
-                      {STATUS_OPTIONS.map((opt) => {
-                        const isActive = current === opt.value;
-                        return (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            class={`chip ${isActive ? `active-${opt.value}` : ''}`}
-                            aria-pressed={isActive}
-                            onClick={() =>
-                              onSetPrayer(prayer.key, isActive ? 'none' : opt.value)
-                            }
-                          >
-                            {opt.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+                    <span class="habit-check" aria-hidden="true">
+                      {isSealed && <IconCheck />}
+                    </span>
+                  </button>
                 );
               })}
             </div>

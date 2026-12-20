@@ -347,6 +347,12 @@ input:focus-visible {
   border-color: rgba(59, 91, 109, 0.28);
 }
 
+.prayer-item.sealed .habit-check {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper-elevated);
+}
+
 .prayer-left {
   display: flex;
   align-items: center;
