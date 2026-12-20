@@ -461,6 +461,56 @@ input:focus-visible {
   color: var(--paper-elevated);
 }
 
+/* Tesbihat Reading Steps */
+.tesbihat-step {
+  width: 100%;
+  text-align: left;
+  padding: 0.95rem 1.05rem;
+  border-radius: 14px;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.tesbihat-step.done {
+  background: var(--accent-soft);
+  border-color: rgba(59, 91, 109, 0.35);
+}
+
+.tesbihat-step.done .habit-check {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper-elevated);
+}
+
+.tesbihat-step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.tesbihat-step-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+
+.tesbihat-step-arabic {
+  font-size: 1.45rem;
+  color: var(--accent-dark);
+}
+
+.tesbihat-step-tr {
+  font-size: 0.9rem;
+  color: var(--ink);
+  line-height: 1.5;
+}
+
 /* Tesbih 33-Bead Tactile Stage (Nordic) */
 .tesbih-stage {
   display: flex;
