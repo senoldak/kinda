@@ -180,8 +180,23 @@ export function TesbihView({
                 disabled={stepIndex === 0 && !finished}
                 onClick={handlePrev}
                 aria-label="Önceki adım"
+                title="Önceki adım"
               >
-                ‹
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M15 6L9 12L15 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="icon-btn"
+                disabled={finished}
+                onClick={advanceStep}
+                aria-label="Sonraki adım"
+                title="Sonraki adım"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M9 6L15 12L9 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
               </button>
               <button
                 type="button"
@@ -190,7 +205,10 @@ export function TesbihView({
                 aria-label="Baştan başla"
                 title="Baştan başla"
               >
-                ↺
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M4 12A8 8 0 1 0 6.3 6.3L4 8.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M4 4V8.5H8.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
               </button>
             </div>
           </div>
