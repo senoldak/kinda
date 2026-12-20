@@ -1,3 +1,5 @@
+import { EXTRA_NORWAY_CITIES } from './norwayAllCities';
+
 export interface CityOption {
   id: string;
   name: string;
@@ -88,6 +90,7 @@ export const CITIES: CityOption[] = [
   { id: 'TR-IST', name: 'İstanbul', country: 'Türkiye', lat: 41.0082, lon: 28.9784, timeZone: 'Europe/Istanbul' },
   { id: 'TR-ANK', name: 'Ankara', country: 'Türkiye', lat: 39.9334, lon: 32.8597, timeZone: 'Europe/Istanbul' },
   { id: 'TR-IZM', name: 'İzmir', country: 'Türkiye', lat: 38.4237, lon: 27.1428, timeZone: 'Europe/Istanbul' },
+  ...EXTRA_NORWAY_CITIES,
 ];
 
 export function getCityById(id: string | undefined): CityOption {
