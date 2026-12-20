@@ -125,15 +125,33 @@ export function TodayView({
               </span>
             </div>
 
+            <div class="next-prayer-bar is-top" aria-live="polite">
+              <div class="next-prayer-meta tabular">
+                <span>
+                  {t.prayers[nextPrayer.nextKey]} · {nextPrayer.nextTime}
+                </span>
+                <span class="next-prayer-rem">{nextPrayer.remainingLabel}</span>
+              </div>
+              <div class="progress-track">
+                <div
+                  class="progress-fill saffron"
+                  style={{ width: `${nextPrayer.percent}%` }}
+                />
+              </div>
+            </div>
+
             <div class="prayer-list">
-              {PRAYERS.map((prayer) => {
+              {PRAYERS.map((prayer, idx) => {
                 const isSealed = day.prayers[prayer.key] !== 'none';
                 const time = prayerTimes[prayer.key];
+                const nextIdx = PRAYERS.findIndex((p) => p.key === nextPrayer.nextKey);
+                const isPassed = nextIdx > 0 && idx < nextIdx;
+                const isNext = prayer.key === nextPrayer.nextKey;
                 return (
                   <button
                     key={prayer.key}
                     type="button"
-                    class={`prayer-item ${isSealed ? 'sealed' : ''}`}
+                    class={`prayer-item ${isSealed ? 'sealed' : ''} ${isPassed ? 'is-passed' : ''} ${isNext ? 'is-next' : ''}`}
                     style={{ width: '100%', textAlign: 'left' }}
                     aria-pressed={isSealed}
                     onClick={() =>
@@ -155,21 +173,6 @@ export function TodayView({
                   </button>
                 );
               })}
-            </div>
-
-            <div class="next-prayer-bar" aria-live="polite">
-              <div class="next-prayer-meta tabular">
-                <span>
-                  {t.prayers[nextPrayer.nextKey]} · {nextPrayer.nextTime}
-                </span>
-                <span class="next-prayer-rem">{nextPrayer.remainingLabel}</span>
-              </div>
-              <div class="progress-track">
-                <div
-                  class="progress-fill saffron"
-                  style={{ width: `${nextPrayer.percent}%` }}
-                />
-              </div>
             </div>
           </section>
 
