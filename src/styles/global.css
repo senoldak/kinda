@@ -583,6 +583,30 @@ input:focus-visible {
   max-width: 62ch;
 }
 
+.esma-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.45rem;
+}
+
+@media (min-width: 640px) {
+  .esma-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.esma-pill {
+  padding: 0.55rem 0.65rem;
+  border-radius: 11px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: center;
+}
+
 .reader-dial {
   position: relative;
   margin-top: 0.4rem;

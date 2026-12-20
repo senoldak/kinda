@@ -6,6 +6,7 @@ export interface TesbihatStep {
   repeat: number; // 1 = tek okuma, >1 = dairesel sayaçla sayma
   arabic: string;
   turkish: string;
+  lines?: string[]; // İsm-i Azam gibi ritmik listeler için ferah 2 sütunlu görünüm
   meaning?: string;
 }
 
@@ -148,11 +149,22 @@ const TEHLIL_10: TesbihatStep = {
 
 const ECIRNA_7: TesbihatStep = {
   id: 'ecirna-7',
-  title: 'Ecirnâ Duası',
+  title: 'Ecirnâ Duası (1/2)',
   repeat: 7,
   arabic: 'اللَّهُمَّ أَجِرْنَا مِنَ النَّارِ',
   turkish: 'Allâhümme ecirnâ minen-nâr.',
   meaning: 'Allah’ım, bizi ateşten koru (7 defa).',
+};
+
+const ECIRNA_DEVAM: TesbihatStep = {
+  id: 'ecirna-devam',
+  title: 'Ecirnâ Duası (2/2)',
+  repeat: 1,
+  arabic:
+    'اللَّهُمَّ أَجِرْنَا مِنْ كُلِّ نَارٍ، اللَّهُمَّ أَجِرْنَا مِنْ فِتْنَةِ الدِّينِيَّةِ وَالدُّنْيَوِيَّةِ، اللَّهُمَّ أَدْخِلْنَا الْجَنَّةَ مَعَ الْأَبْرَارِ، بِشَفَاعَةِ نَبِيِّكَ الْمُخْتَارِ',
+  turkish:
+    'Allâhümme ecirnâ min külli nâr. Allâhümme ecirnâ min fitnetid-dîniyyeti ved-dünyeviyyeh. Allâhümme edhılnel-cennete meal-ebrâr, bi-şefâati nebiyyikel-muhtâr.',
+  meaning: 'Akşam ve sabah namazında Ecirnâ’nın devamı.',
 };
 
 const DUA_STEP: TesbihatStep = {
@@ -183,15 +195,71 @@ const LA_ILAHE_ILLALLAH_33: TesbihatStep = {
   meaning: '33. seferde "Muhammedür-rasûlullâhi sallallâhü teâlâ aleyhi ve sellem" diye tamamlanır.',
 };
 
-const ISM_I_AZAM: TesbihatStep = {
-  id: 'ism-i-azam',
-  title: 'İsm-i Azam Duası',
-  repeat: 1,
-  arabic:
-    'يَا جَمِيلُ يَا اللَّهُ، يَا قَرِيبُ يَا اللَّهُ، يَا مُجِيبُ يَا اللَّهُ، يَا حَبِيبُ يَا اللَّهُ، يَا رَؤُوفُ يَا اللَّهُ، يَا عَطُوفُ يَا اللَّهُ',
-  turkish:
-    'Yâ Cemîlü yâ Allâh, yâ Karîbü yâ Allâh, yâ Mücîbü yâ Allâh, yâ Habîbü yâ Allâh, yâ Raûfü yâ Allâh, yâ Atûfü yâ Allâh, yâ Ma’rûfü yâ Allâh, yâ Latîfü yâ Allâh, yâ Azîmü yâ Allâh, yâ Hannânü yâ Allâh, yâ Mennânü yâ Allâh.',
-};
+const ISM_I_AZAM_PARTS: TesbihatStep[] = [
+  {
+    id: 'ism-i-azam-1',
+    title: 'İsm-i Azam (1/3)',
+    repeat: 1,
+    arabic:
+      'يَا جَمِيلُ يَا اللَّهُ · يَا قَرِيبُ يَا اللَّهُ · يَا مُجِيبُ يَا اللَّهُ · يَا حَبِيبُ يَا اللَّهُ · يَا رَؤُوفُ يَا اللَّهُ · يَا عَطُوفُ يَا اللَّهُ · يَا مَعْرُوفُ يَا اللَّهُ · يَا لَطِيفُ يَا اللَّهُ · يَا عَظِيمُ يَا اللَّهُ · يَا حَنَّانُ يَا اللَّهُ · يَا مَنَّانُ يَا اللَّهُ',
+    turkish: '',
+    lines: [
+      'Yâ Cemîlü yâ Allâh',
+      'Yâ Karîbü yâ Allâh',
+      'Yâ Mücîbü yâ Allâh',
+      'Yâ Habîbü yâ Allâh',
+      'Yâ Raûfü yâ Allâh',
+      'Yâ Atûfü yâ Allâh',
+      'Yâ Ma’rûfü yâ Allâh',
+      'Yâ Latîfü yâ Allâh',
+      'Yâ Azîmü yâ Allâh',
+      'Yâ Hannânü yâ Allâh',
+      'Yâ Mennânü yâ Allâh',
+    ],
+  },
+  {
+    id: 'ism-i-azam-2',
+    title: 'İsm-i Azam (2/3)',
+    repeat: 1,
+    arabic:
+      'يَا دَيَّانُ يَا اللَّهُ · يَا سُبْحَانُ يَا اللَّهُ · يَا أَمَانُ يَا اللَّهُ · يَا بُرْهَانُ يَا اللَّهُ · يَا سُلْطَانُ يَا اللَّهُ · يَا مُسْتَعَانُ يَا اللَّهُ · يَا مُحْسِنُ يَا اللَّهُ · يَا مُتَعَالُ يَا اللَّهُ · يَا رَحْمَٰنُ يَا اللَّهُ · يَا رَحِيمُ يَا اللَّهُ · يَا كَرِيمُ يَا اللَّهُ',
+    turkish: '',
+    lines: [
+      'Yâ Deyyânü yâ Allâh',
+      'Yâ Sübhânü yâ Allâh',
+      'Yâ Emânü yâ Allâh',
+      'Yâ Bürhânü yâ Allâh',
+      'Yâ Sultânü yâ Allâh',
+      'Yâ Müsteânü yâ Allâh',
+      'Yâ Muhsinü yâ Allâh',
+      'Yâ Müteâlü yâ Allâh',
+      'Yâ Rahmânü yâ Allâh',
+      'Yâ Rahîmü yâ Allâh',
+      'Yâ Kerîmü yâ Allâh',
+    ],
+  },
+  {
+    id: 'ism-i-azam-3',
+    title: 'İsm-i Azam (3/3)',
+    repeat: 1,
+    arabic:
+      'يَا مَجِيدُ يَا اللَّهُ · يَا فَرْدُ يَا اللَّهُ · يَا وِتْرُ يَا اللَّهُ · يَا أَحَدُ يَا اللَّهُ · يَا صَمَدُ يَا اللَّهُ · يَا مَحْمُودُ يَا اللَّهُ · يَا صَادِقَ الْوَعْدِ يَا اللَّهُ · يَا عَلِيُّ يَا اللَّهُ · يَا غَنِيُّ يَا اللَّهُ · يَا شَافِي يَا اللَّهُ · يَا كَافِي يَا اللَّهُ',
+    turkish: 'Celle celâlühû ve amme nevâlühû ve lâ ilâhe ğayruhû.',
+    lines: [
+      'Yâ Mecîdü yâ Allâh',
+      'Yâ Ferdü yâ Allâh',
+      'Yâ Vitru yâ Allâh',
+      'Yâ Ehadü yâ Allâh',
+      'Yâ Samedü yâ Allâh',
+      'Yâ Mahmûdü yâ Allâh',
+      'Yâ Sâdıkal-va’di yâ Allâh',
+      'Yâ Aliyyü yâ Allâh',
+      'Yâ Ğaniyyü yâ Allâh',
+      'Yâ Şâfî yâ Allâh',
+      'Yâ Kâfî yâ Allâh',
+    ],
+  },
+];
 
 const HUVALLAHULLEZI_PARTS: TesbihatStep[] = [
   {
@@ -312,7 +380,7 @@ const CORE_AFTER_SUNNAH: TesbihatStep[] = [
   DUA_STEP,
   FALEM_ENNEHU,
   LA_ILAHE_ILLALLAH_33,
-  ISM_I_AZAM,
+  ...ISM_I_AZAM_PARTS,
 ];
 
 export const BUYUK_TESBIHAT: Record<
@@ -327,6 +395,7 @@ export const BUYUK_TESBIHAT: Record<
       ENTESSELAM,
       TEHLIL_10,
       ECIRNA_7,
+      ECIRNA_DEVAM,
       ...CORE_AFTER_SUNNAH,
       ...HUVALLAHULLEZI_PARTS,
     ],
@@ -349,6 +418,7 @@ export const BUYUK_TESBIHAT: Record<
       ENTESSELAM,
       TEHLIL_10,
       ECIRNA_7,
+      ECIRNA_DEVAM,
       ...CORE_AFTER_SUNNAH,
       ...HUVALLAHULLEZI_PARTS,
     ],

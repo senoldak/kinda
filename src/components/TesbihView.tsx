@@ -279,7 +279,16 @@ export function TesbihView({
               {Boolean(state.settings.showArabic) && (
                 <p class="arabic reader-arabic">{currentStep.arabic}</p>
               )}
-              <p class="reader-turkish">{currentStep.turkish}</p>
+              {currentStep.lines && currentStep.lines.length > 0 && (
+                <div class="esma-grid">
+                  {currentStep.lines.map((line) => (
+                    <span class="esma-pill" key={line}>
+                      {line}
+                    </span>
+                  ))}
+                </div>
+              )}
+              {currentStep.turkish && <p class="reader-turkish">{currentStep.turkish}</p>}
               {currentStep.meaning && <p class="prayer-hint">{currentStep.meaning}</p>}
 
               {currentStep.repeat <= 1 && (
