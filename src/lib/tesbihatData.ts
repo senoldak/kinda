@@ -297,34 +297,53 @@ const HUVALLAHULLEZI_PARTS: TesbihatStep[] = [
 const FETIH_29_PARTS: TesbihatStep[] = [
   {
     id: 'fetih-29-1',
-    title: 'Fetih Suresi 29. Ayet (1/2)',
+    title: 'Fetih Suresi 29. Ayet (1/3)',
     repeat: 1,
     arabic:
-      'مُحَمَّدٌ رَسُولُ اللَّهِ ۚ وَالَّذِينَ مَعَهُ أَشِدَّاءُ عَلَى الْكُفَّارِ رُحَمَاءُ بَيْنَهُمْ ۖ تَرَاهُمْ رُكَّعًا سُجَّدًا يَبْتَغُونَ فَضْلًا مِنَ اللَّهِ وَرِضْوَانًا',
+      'مُحَمَّدٌ رَسُولُ اللَّهِ ۚ وَالَّذِينَ مَعَهُ أَشِدَّاءُ عَلَى الْكُفَّارِ رُحَمَاءُ بَيْنَهُمْ ۖ تَرَاهُمْ رُكَّعًا سُجَّدًا يَبْتَغُونَ فَضْلًا مِنَ اللَّهِ وَرِضْوَانًا ۖ سِيمَاهُمْ فِي وُجُوهِهِمْ مِنْ أَثَرِ السُّجُودِ',
     turkish:
-      'Muhammedün rasûlullâh. Vellezîne meahû eşiddâü alel-küffâri ruhamâü beynehüm terâhüm rukkean sücceden yebteğûne fadlen minallâhi ve rıdvânâ.',
+      'Muhammedün rasûlullâh. Vellezîne meahû eşiddâü alel-küffâri ruhamâü beynehüm terâhüm rukkean sücceden yebteğûne fadlen minallâhi ve rıdvânâ. Sîmâhüm fî vucûhihim min eseris-sücûd.',
   },
   {
     id: 'fetih-29-2',
-    title: 'Fetih Suresi 29. Ayet (2/2)',
+    title: 'Fetih Suresi 29. Ayet (2/3)',
     repeat: 1,
     arabic:
-      'سِيمَاهُمْ فِي وُجُوهِهِمْ مِنْ أَثَرِ السُّجُودِ ۚ وَعَدَ اللَّهُ الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ مِنْهُمْ مَغْفِرَةً وَأَجْرًا عَظِيمًا',
+      'ذَٰلِكَ مَثَلُهُمْ فِي التَّوْرَاةِ ۚ وَمَثَلُهُمْ فِي الْإِنْجِيلِ كَزَرْعٍ أَخْرَجَ شَطْأَهُ فَآزَرَهُ فَاسْتَغْلَظَ فَاسْتَوَىٰ عَلَىٰ سُوقِهِ يُعْجِبُ الزُّرَّاعَ لِيَغِيظَ بِهِمُ الْكُفَّارَ',
     turkish:
-      'Sîmâhüm fî vucûhihim min eseris-sücûd... Veadallâhüllezîne âmenû ve amilus-sâlihâti minhüm mağfiraten ve ecran azîmâ.',
+      'Zâlike meselühüm fit-tevrâti ve meselühüm fil-incîl ke-zer’in ahrace şat’ehû fe-âzerahû festağleza festevâ alâ sûkihî yu’cibüz-zürrâa li-yeğîza bihimül-küffâr.',
+  },
+  {
+    id: 'fetih-29-3',
+    title: 'Fetih Suresi 29. Ayet (3/3)',
+    repeat: 1,
+    arabic:
+      'وَعَدَ اللَّهُ الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ مِنْهُمْ مَغْفِرَةً وَأَجْرًا عَظِيمًا',
+    turkish:
+      'Veadallâhüllezîne âmenû ve amilus-sâlihâti minhüm mağfiraten ve ecran azîmâ.',
   },
 ];
 
-const NEBE_CLOSING: TesbihatStep = {
-  id: 'nebe-closing',
-  title: 'Nebe Suresi (31–36. Ayetler)',
-  repeat: 1,
-  arabic:
-    'إِنَّ لِلْمُتَّقِينَ مَفَازًا ۝ حَدَائِقَ وَأَعْنَابًا ۝ وَكَوَاعِبَ أَتْرَابًا ۝ وَكَأْسًا دِهَاقًا ۝ لَا يَسْمَعُونَ فِيهَا لَغْوًا وَلَا كِذَّابًا ۝ جَزَاءً مِنْ رَبِّكَ عَطَاءً حِسَابًا',
-  turkish:
-    'İnne lil-müttekîne mefâzâ. Hadâika ve a’nâbâ. Ve kevâibe etrâbâ. Ve ke’sen dihâkâ. Lâ yesmeûne fîhâ lağven ve lâ kizzâbâ. Cezâen min rabbike atâen hisâbâ.',
-  meaning: 'İkindi namazından sonra Nebe (Amme) Suresi okunur.',
-};
+const NEBE_PARTS: TesbihatStep[] = [
+  {
+    id: 'nebe-1',
+    title: 'Nebe Suresi (31–36. Ayetler)',
+    repeat: 1,
+    arabic:
+      'إِنَّ لِلْمُتَّقِينَ مَفَازًا ۝ حَدَائِقَ وَأَعْنَابًا ۝ وَكَوَاعِبَ أَتْرَابًا ۝ وَكَأْسًا دِهَاقًا ۝ لَا يَسْمَعُونَ فِيهَا لَغْوًا وَلَا كِذَّابًا ۝ جَزَاءً مِنْ رَبِّكَ عَطَاءً حِسَابًا',
+    turkish:
+      'İnne lil-müttekîne mefâzâ. Hadâika ve a’nâbâ. Ve kevâibe etrâbâ. Ve ke’sen dihâkâ. Lâ yesmeûne fîhâ lağven ve lâ kizzâbâ. Cezâen min rabbike atâen hisâbâ.',
+  },
+  {
+    id: 'nebe-2',
+    title: 'Nebe Suresi (37–40. Ayetler)',
+    repeat: 1,
+    arabic:
+      'رَبِّ السَّمَاوَاتِ وَالْأَرْضِ وَمَا بَيْنَهُمَا الرَّحْمَٰنِ ۖ لَا يَمْلِكُونَ مِنْهُ خِطَابًا ۝ يَوْمَ يَقُومُ الرُّوحُ وَالْمَلَائِكَةُ صَفًّا ۖ لَا يَتَكَلَّمُونَ إِلَّا مَنْ أَذِنَ لَهُ الرَّحْمَٰنُ وَقَالَ صَوَابًا ۝ ذَٰلِكَ الْيَوْمُ الْحَقُّ ۖ فَمَنْ شَاءَ اتَّخَذَ إِلَىٰ رَبِّهِ مَآبًا ۝ إِنَّا أَنْذَرْنَاكُمْ عَذَابًا قَرِيبًا يَوْمَ يَنْظُرُ الْمَرْءُ مَا قَدَّمَتْ يَدَاهُ وَيَقُولُ الْكَافِرُ يَا لَيْتَنِي كُنْتُ تُرَابًا',
+    turkish:
+      'Rabbis-semâvâti vel-ardi ve mâ beynehümer-rahmâni lâ yemlikûne minhü hıtâbâ. Yevme yekûmür-rûhu vel-melâiketü saffen lâ yetekellemûne illâ men ezine lehür-rahmânü ve kâle savâbâ. Zâlikel-yevmül-hakku fe-men şâettehaze ilâ rabbihî meâbâ. İnnâ enzernâküm azâben karîben yevme yenzurul-mer’ü mâ kaddemet yedâhü ve yekûlül-kâfiru yâ leytenî küntü türâbâ.',
+  },
+];
 
 const AMENERRASULU_PARTS: TesbihatStep[] = [
   {
@@ -408,7 +427,7 @@ export const BUYUK_TESBIHAT: Record<
   asr: {
     label: 'İkindi',
     subtitle: 'İkindi namazı büyük tesbihatı',
-    steps: [ISTIGHFAR_3, ENTESSELAM, ...CORE_AFTER_SUNNAH, NEBE_CLOSING],
+    steps: [ISTIGHFAR_3, ENTESSELAM, ...CORE_AFTER_SUNNAH, ...NEBE_PARTS],
   },
   maghrib: {
     label: 'Akşam',
