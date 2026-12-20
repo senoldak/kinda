@@ -70,12 +70,12 @@ input:focus-visible {
 .virdly-shell {
   max-width: var(--max-width);
   margin: 0 auto;
-  padding: 1.25rem 1rem calc(var(--nav-height) + 2rem);
+  padding: 0.7rem 0.75rem calc(var(--nav-height) + 1.25rem);
 }
 
 @media (min-width: 820px) {
   .virdly-shell {
-    padding: 1.75rem 1.75rem 3.5rem;
+    padding: 1.35rem 1.75rem 3rem;
   }
 }
 
@@ -84,20 +84,26 @@ input:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+}
+
+@media (min-width: 820px) {
+  .topbar {
+    margin-bottom: 1.25rem;
+  }
 }
 
 .brand-mark {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.5rem;
 }
 
 .brand-seal {
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
   background: var(--ink);
   color: var(--paper-elevated);
   display: inline-flex;
@@ -107,7 +113,7 @@ input:focus-visible {
 
 .brand-title {
   font-family: var(--font-display);
-  font-size: 1.45rem;
+  font-size: 1.22rem;
   font-weight: 800;
   letter-spacing: -0.03em;
 }
@@ -160,12 +166,12 @@ input:focus-visible {
 .stat-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.38rem;
-  padding: 0.42rem 0.82rem;
+  gap: 0.32rem;
+  padding: 0.32rem 0.68rem;
   border-radius: var(--radius-pill);
   background: var(--paper-elevated);
   border: 1px solid var(--rule);
-  font-size: 0.84rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--ink);
   box-shadow: var(--shadow-card);
@@ -255,19 +261,24 @@ input:focus-visible {
 .bento-stack {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 0.85rem;
 }
 
 .bento-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1.25rem;
+  gap: 0.85rem;
   align-items: start;
 }
 
 @media (min-width: 820px) {
+  .bento-stack {
+    gap: 1.15rem;
+  }
+
   .bento-grid {
     grid-template-columns: 1.05fr 1.15fr;
+    gap: 1.15rem;
   }
 }
 
@@ -276,8 +287,14 @@ input:focus-visible {
   background: var(--paper-elevated);
   border: 1px solid var(--rule);
   border-radius: var(--radius-md);
-  padding: 1.35rem;
+  padding: 1rem;
   box-shadow: var(--shadow-card);
+}
+
+@media (min-width: 820px) {
+  .card {
+    padding: 1.35rem;
+  }
 }
 
 .card-head {

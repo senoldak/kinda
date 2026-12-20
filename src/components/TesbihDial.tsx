@@ -150,20 +150,6 @@ export function TesbihDial({
             ))}
         </div>
 
-        <div class="tesbih-phrase">
-          {active.kind === 'standard' && standardItem ? (
-            <>
-              {Boolean(state.settings.showArabic) && (
-                <p class="arabic tesbih-arabic">{standardItem.arabic}</p>
-              )}
-              <p class="tesbih-tr">{standardItem.tr}</p>
-              <p class="tesbih-meaning">{standardItem.meaning}</p>
-            </>
-          ) : (
-            <p class="tesbih-tr">{active.kind === 'custom' ? active.zikir.title : ''}</p>
-          )}
-        </div>
-
         <button
           type="button"
           class="tesbih-dial"
@@ -197,6 +183,20 @@ export function TesbihDial({
           <span class="tesbih-count tabular">{count}</span>
           <span class="tesbih-target tabular">Hedef {target}</span>
         </button>
+
+        <div class="tesbih-phrase">
+          {active.kind === 'standard' && standardItem ? (
+            <>
+              {Boolean(state.settings.showArabic) && (
+                <p class="arabic tesbih-arabic">{standardItem.arabic}</p>
+              )}
+              <p class="tesbih-tr">{standardItem.tr}</p>
+              <p class="tesbih-meaning">{standardItem.meaning}</p>
+            </>
+          ) : (
+            <p class="tesbih-tr">{active.kind === 'custom' ? active.zikir.title : ''}</p>
+          )}
+        </div>
 
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', justifyContent: 'center' }}>
           <button
