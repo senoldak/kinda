@@ -131,8 +131,8 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
           type="button"
           class="qada-step-btn"
           onClick={onBack}
-          aria-label="Geri dön"
-          title="Geri dön"
+          aria-label={lang === 'nb' ? 'Tilbake' : lang === 'ar' ? 'رجوع' : 'Geri dön'}
+          title={lang === 'nb' ? 'Tilbake' : lang === 'ar' ? 'رجوع' : 'Geri dön'}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path

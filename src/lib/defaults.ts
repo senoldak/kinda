@@ -119,10 +119,18 @@ export function formatDateKey(date: Date = new Date()): string {
   return `${year}-${month}-${day}`;
 }
 
-export function formatTurkishDate(date: Date = new Date()): string {
-  return new Intl.DateTimeFormat('tr-TR', {
+export function formatLocalizedDate(
+  date: Date = new Date(),
+  lang: 'tr' | 'nb' | 'ar' = 'tr',
+): string {
+  const locale = lang === 'nb' ? 'nb-NO' : lang === 'ar' ? 'ar-SA' : 'tr-TR';
+  return new Intl.DateTimeFormat(locale, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
   }).format(date);
+}
+
+export function formatTurkishDate(date: Date = new Date()): string {
+  return formatLocalizedDate(date, 'tr');
 }

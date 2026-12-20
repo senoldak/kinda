@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import {
   createInitialState,
   formatDateKey,
-  formatTurkishDate,
+  formatLocalizedDate,
 } from '../lib/defaults';
 import {
   calculateStreak,
@@ -82,7 +82,7 @@ export function KindaApp() {
   const [toast, setToast] = useState<string | null>(null);
 
   const todayKey = formatDateKey();
-  const todayLabel = formatTurkishDate();
+  const todayLabel = formatLocalizedDate(new Date(), state.settings.lang ?? 'tr');
 
   useEffect(() => {
     const loaded = loadState();
