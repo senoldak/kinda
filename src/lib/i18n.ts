@@ -37,9 +37,26 @@ export interface Strings {
     addHabitPlaceholder: string;
     add: string;
     rhythm: string;
+    level: string;
     completedAll: string;
     sayac: string;
     hanafi: string;
+  };
+  journey: {
+    eyebrow: string;
+    xpLeft: string;
+    streak: string;
+    totalTesbih: string;
+    badgesOpen: string;
+    weeklyQuests: string;
+    everyMonday: string;
+    last12Weeks: string;
+    heatmap: string;
+    badgesTitle: string;
+    backupTitle: string;
+    backupDesc: string;
+    exportJson: string;
+    importJson: string;
   };
   tesbih: {
     continue: string;
@@ -99,9 +116,26 @@ export const STRINGS: Record<LangKey, Strings> = {
       addHabitPlaceholder: 'Yeni iyilik veya sünnet...',
       add: 'Ekle',
       rhythm: 'Günün Ritmi',
+      level: 'Seviye',
       completedAll: 'Bugünün 5 vakti tamamlandı',
       sayac: 'Sayaç',
       hanafi: 'Hanefi',
+    },
+    journey: {
+      eyebrow: 'Yolculuk & Rütbe',
+      xpLeft: 'XP kaldı',
+      streak: 'günlük seri',
+      totalTesbih: 'toplam tesbih',
+      badgesOpen: 'rozet açık',
+      weeklyQuests: 'Haftalık Görevler',
+      everyMonday: 'Her Pazartesi',
+      last12Weeks: 'Son 12 Hafta',
+      heatmap: 'Isı Haritası',
+      badgesTitle: 'Rozet Vitrini',
+      backupTitle: 'Defter Yedeği',
+      backupDesc: 'Verilerin yalnızca bu cihazda saklanır. İstediğin zaman JSON olarak indirip başka cihaza aktarabilirsin.',
+      exportJson: 'Yedeği indir (JSON)',
+      importJson: 'Yedekten geri yükle',
     },
     tesbih: {
       continue: 'Devam Et',
@@ -159,9 +193,26 @@ export const STRINGS: Record<LangKey, Strings> = {
       addHabitPlaceholder: 'Legg til en god vane...',
       add: 'Legg til',
       rhythm: 'Dagens rytme',
+      level: 'Nivå',
       completedAll: 'Alle 5 bønner er fullført',
       sayac: 'Teller',
       hanafi: 'Hanafi',
+    },
+    journey: {
+      eyebrow: 'Reise & Nivå',
+      xpLeft: 'XP igjen',
+      streak: 'dagers rekke',
+      totalTesbih: 'totalt tasbih',
+      badgesOpen: 'merker låst opp',
+      weeklyQuests: 'Ukentlige mål',
+      everyMonday: 'Hver mandag',
+      last12Weeks: 'Siste 12 uker',
+      heatmap: 'Aktivitet',
+      badgesTitle: 'Merker',
+      backupTitle: 'Sikkerhetskopi',
+      backupDesc: 'Dataene dine lagres kun på denne enheten. Du kan når som helst eksportere eller gjenopprette en JSON-fil.',
+      exportJson: 'Last ned (JSON)',
+      importJson: 'Gjenopprett',
     },
     tesbih: {
       continue: 'Neste',
@@ -219,9 +270,26 @@ export const STRINGS: Record<LangKey, Strings> = {
       addHabitPlaceholder: 'أضف عملاً صالحاً...',
       add: 'إضافة',
       rhythm: 'إيقاع اليوم',
+      level: 'المستوى',
       completedAll: 'تمت الصلوات الخمس اليوم',
       sayac: 'العدّاد',
       hanafi: 'حنفي',
+    },
+    journey: {
+      eyebrow: 'رحلتي والرتبة',
+      xpLeft: 'XP متبقية',
+      streak: 'أيام متتالية',
+      totalTesbih: 'إجمالي التسبيح',
+      badgesOpen: 'أوسمة مفتوحة',
+      weeklyQuests: 'المهام الأسبوعية',
+      everyMonday: 'كل يوم إثنين',
+      last12Weeks: 'آخر ١٢ أسبوعاً',
+      heatmap: 'النشاط',
+      badgesTitle: 'الأوسمة',
+      backupTitle: 'النسخ الاحتياطي',
+      backupDesc: 'تُحفظ بياناتك على هذا الجهاز فقط. يمكنك تنزيل نسخة JSON أو استعادتها في أي وقت.',
+      exportJson: 'تنزيل (JSON)',
+      importJson: 'استعادة',
     },
     tesbih: {
       continue: 'التالي',

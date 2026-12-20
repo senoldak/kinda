@@ -84,8 +84,8 @@ export function TodayView({
           <p class="strip-date">{todayLabel}</p>
           <h2 class="strip-title">
             {completedPrayers === 5
-              ? 'Bugünün 5 vakti tamamlandı'
-              : `Seviye ${level.level} · ${level.title}`}
+              ? t.today.completedAll
+              : `${t.today.level} ${level.level} · ${level.title}`}
           </h2>
         </div>
 
@@ -102,7 +102,7 @@ export function TodayView({
               }}
               class="tabular"
             >
-              <span>Günün Ritmi</span>
+              <span>{t.today.rhythm}</span>
               <span>
                 %{dailyPct} · +{todayXp} XP {streak > 0 ? `· ${streak} gün` : ''}
               </span>

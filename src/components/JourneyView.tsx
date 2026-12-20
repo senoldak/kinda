@@ -8,6 +8,7 @@ import {
   getTotalZikirCount,
   getWeeklyQuests,
 } from '../lib/gamification';
+import { STRINGS } from '../lib/i18n';
 import { exportStateJson, parseImportedState } from '../lib/storage';
 import type { KindaState } from '../lib/types';
 import { IconCheck, IconSpark } from './Icons';
@@ -20,6 +21,8 @@ interface JourneyViewProps {
 
 export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const lang = state.settings.lang ?? 'tr';
+  const t = STRINGS[lang];
 
   const totalXp = calculateTotalXp(state);
   const level = getLevelInfo(totalXp);
@@ -64,13 +67,13 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
     <div class="bento-stack">
       <section class="nordic-strip" aria-labelledby="level-heading">
         <div>
-          <p class="strip-date">Yolculuk & Rütbe</p>
+          <p class="strip-date">{t.journey.eyebrow}</p>
           <h2 id="level-heading" class="strip-title">
-            Seviye {level.level} · {level.title}
+            {t.today.level} {level.level} · {level.title}
           </h2>
           <p class="prayer-hint" style={{ marginTop: '0.25rem' }}>
-            {streak} günlük seri · {totalZikir} toplam tesbih ·{' '}
-            {badges.filter((b) => b.unlocked).length}/{badges.length} rozet açık
+            {streak} {t.journey.streak} · {totalZikir} {t.journey.totalTesbih} ·{' '}
+            {badges.filter((b) => b.unlocked).length}/{badges.length} {t.journey.badgesOpen}
           </p>
         </div>
 
@@ -87,8 +90,10 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
               }}
               class="tabular"
             >
-              <span>Toplam {totalXp} XP</span>
-              <span>{level.nextLevelXp - level.currentXp} XP kaldı</span>
+              <span>{totalXp} XP</span>
+              <span>
+                {level.nextLevelXp - level.currentXp} {t.journey.xpLeft}
+              </span>
             </div>
             <div class="progress-track">
               <div class="progress-fill saffron" style={{ width: `${level.progressPercent}%` }} />
@@ -101,9 +106,9 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
         <section class="card" aria-labelledby="quests-heading">
           <div class="card-head">
             <h2 id="quests-heading" class="card-title">
-              Haftalık Görevler
+              {t.journey.weeklyQuests}
             </h2>
-            <span class="card-badge saffron">Her Pazartesi</span>
+            <span class="card-badge saffron">{t.journey.everyMonday}</span>
           </div>
 
           <div class="quest-list">
@@ -136,9 +141,9 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
         <section class="card" aria-labelledby="heatmap-heading">
           <div class="card-head">
             <h2 id="heatmap-heading" class="card-title">
-              Son 12 Hafta
+              {t.journey.last12Weeks}
             </h2>
-            <span class="card-badge">Isı Haritası</span>
+            <span class="card-badge">{t.journey.heatmap}</span>
           </div>
 
           <div class="heatmap-grid" role="img" aria-label="Son 12 haftalık ibadet ısı haritası">
@@ -160,7 +165,7 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
       <section class="card" aria-labelledby="badges-heading">
         <div class="card-head">
           <h2 id="badges-heading" class="card-title">
-            Rozet Vitrini
+            {t.journey.badgesTitle}
           </h2>
           <span class="card-badge saffron tabular">
             {badges.filter((b) => b.unlocked).length}/{badges.length}
@@ -187,24 +192,22 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
         <div class="card-head">
           <div>
             <h2 id="backup-heading" class="card-title">
-              Defter Yedeği
+              {t.journey.backupTitle}
             </h2>
-            <p class="prayer-hint">
-              Verilerin yalnızca bu cihazda saklanır. İstediğin zaman JSON olarak indirip başka cihaza aktarabilirsin.
-            </p>
+            <p class="prayer-hint">{t.journey.backupDesc}</p>
           </div>
         </div>
 
         <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
           <button type="button" class="btn btn-primary" onClick={handleExport}>
-            Yedeği indir (JSON)
+            {t.journey.exportJson}
           </button>
           <button
             type="button"
             class="btn"
             onClick={() => fileInputRef.current?.click()}
           >
-            Yedekten geri yükle
+            {t.journey.importJson}
           </button>
           <input
             ref={fileInputRef}
