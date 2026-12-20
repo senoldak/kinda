@@ -11,7 +11,7 @@ import {
 import { STRINGS } from '../lib/i18n';
 import { exportStateJson, parseImportedState } from '../lib/storage';
 import type { KindaState } from '../lib/types';
-import { IconCheck, IconSpark } from './Icons';
+import { IconCheck, IconFlame, IconSpark } from './Icons';
 
 interface JourneyViewProps {
   state: KindaState;
@@ -45,7 +45,7 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
     a.download = `virdly-yedek-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    onNotify('Yedek dosyası indirildi');
+    onNotify('JSON');
   };
 
   const handleFileChange = async (e: Event) => {
@@ -54,27 +54,21 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
     if (!file) return;
     const text = await file.text();
     const parsed = parseImportedState(text);
-    if (!parsed) {
-      onNotify('Geçersiz yedek dosyası');
-      return;
-    }
+    if (!parsed) return;
     onImportState(parsed);
-    onNotify('Yedek başarıyla geri yüklendi');
     input.value = '';
   };
+
+  const unlockedCount = badges.filter((b) => b.unlocked).length;
 
   return (
     <div class="bento-stack">
       <section class="nordic-strip" aria-labelledby="level-heading">
         <div>
           <p class="strip-date">{t.journey.eyebrow}</p>
-          <h2 id="level-heading" class="strip-title">
+          <h2 id="level-heading" class="strip-title tabular">
             {t.today.level} {level.level} · {level.title}
           </h2>
-          <p class="prayer-hint" style={{ marginTop: '0.25rem' }}>
-            {streak} {t.journey.streak} · {totalZikir} {t.journey.totalTesbih} ·{' '}
-            {badges.filter((b) => b.unlocked).length}/{badges.length} {t.journey.badgesOpen}
-          </p>
         </div>
 
         <div class="strip-progress">
@@ -83,7 +77,7 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
               style={{
                 display: 'flex',
                 justifyContent: 'space-between',
-                fontSize: '0.82rem',
+                fontSize: '0.8rem',
                 fontWeight: 700,
                 color: 'var(--ink-muted)',
                 marginBottom: '0.35rem',
@@ -102,6 +96,26 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
         </div>
       </section>
 
+      <div class="stats-strip-3">
+        <div class="card stat-mini">
+          <span class="stat-mini-icon"><IconFlame /></span>
+          <span class="stat-mini-val tabular">{streak}</span>
+          <span class="prayer-hint">{t.journey.streak}</span>
+        </div>
+        <div class="card stat-mini">
+          <span class="stat-mini-icon"><IconSpark /></span>
+          <span class="stat-mini-val tabular">{totalZikir}</span>
+          <span class="prayer-hint">{t.journey.totalTesbih}</span>
+        </div>
+        <div class="card stat-mini">
+          <span class="stat-mini-icon"><IconCheck /></span>
+          <span class="stat-mini-val tabular">
+            {unlockedCount}/{badges.length}
+          </span>
+          <span class="prayer-hint">{t.journey.badgesOpen}</span>
+        </div>
+      </div>
+
       <div class="bento-grid">
         <section class="card" aria-labelledby="quests-heading">
           <div class="card-head">
@@ -117,7 +131,7 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
               return (
                 <div class={`quest-card ${quest.completed ? 'done' : ''}`} key={quest.id}>
                   <div class="quest-head">
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
                       {quest.completed && <IconCheck />}
                       {quest.title}
                     </span>
@@ -146,7 +160,7 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
             <span class="card-badge">{t.journey.heatmap}</span>
           </div>
 
-          <div class="heatmap-grid" role="img" aria-label="Son 12 haftalık ibadet ısı haritası">
+          <div class="heatmap-grid" role="img" aria-label={t.journey.last12Weeks}>
             {weeks.map((week, idx) => (
               <div class="heatmap-col" key={idx}>
                 {week.map((cell) => (
@@ -168,7 +182,7 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
             {t.journey.badgesTitle}
           </h2>
           <span class="card-badge saffron tabular">
-            {badges.filter((b) => b.unlocked).length}/{badges.length}
+            {unlockedCount}/{badges.length}
           </span>
         </div>
 
@@ -188,17 +202,15 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
         </div>
       </section>
 
-      <section class="card" aria-labelledby="backup-heading">
-        <div class="card-head">
-          <div>
-            <h2 id="backup-heading" class="card-title">
-              {t.journey.backupTitle}
-            </h2>
-            <p class="prayer-hint">{t.journey.backupDesc}</p>
-          </div>
+      <section class="card" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
+        <div>
+          <h2 class="card-title" style={{ fontSize: '1.05rem' }}>
+            {t.journey.backupTitle}
+          </h2>
+          <p class="prayer-hint">{t.journey.backupDesc}</p>
         </div>
 
-        <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
           <button type="button" class="btn btn-primary" onClick={handleExport}>
             {t.journey.exportJson}
           </button>
