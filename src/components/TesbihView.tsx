@@ -246,7 +246,7 @@ export function TesbihView({
             </div>
           ) : (
             <div class="reader-body">
-              {currentStep.repeat > 1 ? (
+              {currentStep.repeat > 1 && (
                 <button
                   type="button"
                   class="reader-dial"
@@ -275,7 +275,19 @@ export function TesbihView({
                   <span class="reader-dial-num tabular">{stepCount}</span>
                   <span class="reader-dial-sub tabular">/ {currentStep.repeat}</span>
                 </button>
-              ) : (
+              )}
+
+              <div class="reader-head">
+                <h2 class="reader-title">{currentStep.title}</h2>
+              </div>
+
+              {Boolean(state.settings.showArabic) && (
+                <p class="arabic reader-arabic">{currentStep.arabic}</p>
+              )}
+              <p class="reader-turkish">{currentStep.turkish}</p>
+              {currentStep.meaning && <p class="prayer-hint">{currentStep.meaning}</p>}
+
+              {currentStep.repeat <= 1 && (
                 <button
                   type="button"
                   class="reader-next-pill"
@@ -297,16 +309,6 @@ export function TesbihView({
                   </svg>
                 </button>
               )}
-
-              <div class="reader-head">
-                <h2 class="reader-title">{currentStep.title}</h2>
-              </div>
-
-              {Boolean(state.settings.showArabic) && (
-                <p class="arabic reader-arabic">{currentStep.arabic}</p>
-              )}
-              <p class="reader-turkish">{currentStep.turkish}</p>
-              {currentStep.meaning && <p class="prayer-hint">{currentStep.meaning}</p>}
             </div>
           )}
         </section>
