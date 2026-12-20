@@ -10,19 +10,20 @@ import {
   getDayRecord,
   getLevelInfo,
 } from '../lib/gamification';
-import { getCityById, NORWAY_CITIES } from '../lib/norwayCities';
 import { loadState, saveState } from '../lib/storage';
 import type { KindaState, PrayerKey, PrayerStatus, TesbihatKey } from '../lib/types';
 import { IconBrand, IconFlame, IconNav, IconSettings, IconSpark } from './Icons';
 import { JourneyView } from './JourneyView';
+import { SettingsView } from './SettingsView';
 import { TesbihDial } from './TesbihDial';
 import { TesbihView } from './TesbihView';
 import { TodayView } from './TodayView';
 import { VirdView } from './VirdView';
 
-type TabKey = 'today' | 'tesbih' | 'vird' | 'journey';
+type NavTabKey = 'today' | 'tesbih' | 'vird' | 'journey';
+type TabKey = NavTabKey | 'settings';
 
-const TABS: { key: TabKey; label: string }[] = [
+const TABS: { key: NavTabKey; label: string }[] = [
   { key: 'today', label: 'Bugün' },
   { key: 'tesbih', label: 'Tesbih' },
   { key: 'vird', label: 'Vird' },
@@ -34,7 +35,6 @@ export function KindaApp() {
   const [hydrated, setHydrated] = useState(false);
   const [activeTab, setActiveTab] = useState<TabKey>('today');
   const [sayacOpen, setSayacOpen] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const todayKey = formatDateKey();
@@ -49,6 +49,11 @@ export function KindaApp() {
     if (hydrated) {
       saveState(state);
     }
+    const root = document.documentElement;
+    root.dataset.theme = state.settings.theme ?? 'light';
+    root.dataset.accent = state.settings.accent ?? 'fjord';
+    root.dataset.font = state.settings.font ?? 'sans';
+    root.dataset.scale = state.settings.fontScale ?? 'md';
   }, [state, hydrated]);
 
   const notify = (message: string) => {
@@ -156,12 +161,12 @@ export function KindaApp() {
     notify('Özel sayaç eklendi');
   };
 
-  const handleChangeCity = (cityId: string) => {
+  const handleUpdateSettings = (patch: Partial<KindaState['settings']>) => {
     setState((prev) => ({
       ...prev,
       settings: {
         ...prev.settings,
-        cityId,
+        ...patch,
       },
     }));
   };
@@ -259,9 +264,9 @@ export function KindaApp() {
           </button>
           <button
             type="button"
-            class="stat-pill"
+            class={`stat-pill ${activeTab === 'settings' ? 'saffron' : ''}`}
             style={{ padding: '0.42rem' }}
-            onClick={() => setSettingsOpen(true)}
+            onClick={() => setActiveTab(activeTab === 'settings' ? 'today' : 'settings')}
             aria-label="Ayarlar"
             title="Ayarlar"
           >
@@ -316,6 +321,14 @@ export function KindaApp() {
             onNotify={notify}
           />
         )}
+
+        {activeTab === 'settings' && (
+          <SettingsView
+            state={state}
+            onUpdateSettings={handleUpdateSettings}
+            onBack={() => setActiveTab('today')}
+          />
+        )}
       </main>
 
       <nav class="mobile-nav" aria-label="Alt menü">
@@ -333,7 +346,7 @@ export function KindaApp() {
         ))}
       </nav>
 
-      {activeTab !== 'tesbih' && (
+      {activeTab !== 'tesbih' && activeTab !== 'settings' && (
         <button
           type="button"
           class="fab-sayac"
@@ -368,80 +381,6 @@ export function KindaApp() {
               compact
               onClose={() => setSayacOpen(false)}
             />
-          </div>
-        </div>
-      )}
-
-      {settingsOpen && (
-        <div
-          class="modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Ayarlar"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setSettingsOpen(false);
-          }}
-        >
-          <div class="modal-sheet">
-            <div class="dial-header" style={{ marginBottom: '1rem' }}>
-              <h2 class="card-title" style={{ flex: 1 }}>
-                Ayarlar
-              </h2>
-              <button
-                type="button"
-                class="icon-btn dial-close"
-                onClick={() => setSettingsOpen(false)}
-                aria-label="Kapat"
-              >
-                ×
-              </button>
-            </div>
-
-            <div class="bento-stack" style={{ gap: '0.85rem' }}>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-                <span class="prayer-hint" style={{ fontWeight: 700, color: 'var(--ink)' }}>
-                  Norveç Şehri (İkindi: Hanefi)
-                </span>
-                <select
-                  class="input"
-                  value={getCityById(state.settings.cityId).id}
-                  onChange={(e) => handleChangeCity((e.target as HTMLSelectElement).value)}
-                >
-                  {NORWAY_CITIES.map((city) => (
-                    <option key={city.id} value={city.id}>
-                      {city.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <div class="dial-footer" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
-                <button
-                  type="button"
-                  class={`dial-chip ${state.settings.showArabic ? 'active' : ''}`}
-                  aria-pressed={Boolean(state.settings.showArabic)}
-                  onClick={() => handleToggleSetting('showArabic')}
-                >
-                  ع Arapça
-                </button>
-                <button
-                  type="button"
-                  class={`dial-chip ${state.settings.haptics ? 'active' : ''}`}
-                  aria-pressed={state.settings.haptics}
-                  onClick={() => handleToggleSetting('haptics')}
-                >
-                  Titreşim
-                </button>
-                <button
-                  type="button"
-                  class={`dial-chip ${state.settings.sound ? 'active' : ''}`}
-                  aria-pressed={state.settings.sound}
-                  onClick={() => handleToggleSetting('sound')}
-                >
-                  Ses
-                </button>
-              </div>
-            </div>
           </div>
         </div>
       )}

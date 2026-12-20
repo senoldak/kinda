@@ -6,7 +6,7 @@ import {
   isTesbihatComplete,
 } from '../lib/gamification';
 import { getCityById } from '../lib/norwayCities';
-import { getNorwayPrayerTimes } from '../lib/prayerTimes';
+import { getPrayerTimesForCity } from '../lib/prayerTimes';
 import type {
   DayRecord,
   HabitItem,
@@ -43,7 +43,11 @@ export function TodayView({
 }: TodayViewProps) {
   const [newHabit, setNewHabit] = useState('');
   const selectedCity = getCityById(state.settings.cityId);
-  const prayerTimes = getNorwayPrayerTimes(selectedCity);
+  const prayerTimes = getPrayerTimesForCity(
+    selectedCity,
+    new Date(),
+    state.settings.calcMethod ?? 'mwl_hanafi',
+  );
 
   const completedPrayers = countCompletedPrayers(day);
   const completedVirds = state.virdGoals.filter(

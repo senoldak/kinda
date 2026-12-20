@@ -31,11 +31,22 @@ export interface DayRecord {
   habitsDone: string[];
 }
 
+export type ThemeMode = 'light' | 'sepia' | 'dark';
+export type AccentKey = 'fjord' | 'sage' | 'indigo' | 'amber' | 'rose';
+export type FontKey = 'sans' | 'display' | 'serif';
+export type FontScale = 'sm' | 'md' | 'lg';
+export type CalcMethod = 'mwl_hanafi' | 'diyanet';
+
 export interface KindaSettings {
   haptics: boolean;
   sound: boolean;
   showArabic?: boolean;
   cityId?: string;
+  calcMethod?: CalcMethod;
+  theme?: ThemeMode;
+  accent?: AccentKey;
+  font?: FontKey;
+  fontScale?: FontScale;
   displayName: string;
 }
 

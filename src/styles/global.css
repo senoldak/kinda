@@ -1230,6 +1230,63 @@ input:focus-visible {
   color: var(--accent-dark);
 }
 
+/* Settings Page */
+.settings-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+}
+
+.theme-swatch {
+  min-height: 52px;
+  border-radius: 14px;
+  border: 2px solid var(--rule);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.92rem;
+  transition: border-color 0.14s ease, transform 0.08s ease;
+}
+
+.theme-swatch.active {
+  border-color: var(--accent);
+}
+
+.accent-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.accent-dot-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.42rem 0.78rem;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--rule);
+  background: var(--paper);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.accent-dot-btn.active {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.accent-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.settings-pill-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.45rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

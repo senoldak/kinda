@@ -5,42 +5,47 @@ import {
   Madhab,
   PrayerTimes,
 } from 'adhan';
-import type { NorwayCity } from './norwayCities';
-import type { PrayerKey } from './types';
+import type { CityOption } from './norwayCities';
+import type { CalcMethod, PrayerKey } from './types';
 
 export type FormattedPrayerTimes = Record<PrayerKey, string>;
 
-const osloFormatter = new Intl.DateTimeFormat('tr-TR', {
-  timeZone: 'Europe/Oslo',
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: false,
-});
-
-function formatOsloTime(date: Date): string {
-  return osloFormatter.format(date);
+function formatTimeInZone(date: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat('tr-TR', {
+    timeZone,
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(date);
 }
 
 /**
- * Calculates daily prayer times for a Norwegian location.
- * Strictly enforces Hanafi Asr (Madhab.Hanafi) and high-latitude handling.
+ * Calculates daily prayer times for the selected European/Turkish city.
+ * Supports:
+ * - 'mwl_hanafi': Muslim World League + strict Hanafi Asr + SeventhOfTheNight
+ * - 'diyanet': Diyanet (CalculationMethod.Turkey) + Hanafi Asr + SeventhOfTheNight
  */
-export function getNorwayPrayerTimes(
-  city: NorwayCity,
+export function getPrayerTimesForCity(
+  city: CityOption,
   date: Date = new Date(),
+  method: CalcMethod = 'mwl_hanafi',
 ): FormattedPrayerTimes {
   const coords = new Coordinates(city.lat, city.lon);
-  const params = CalculationMethod.MuslimWorldLeague();
+  const params =
+    method === 'diyanet'
+      ? CalculationMethod.Turkey()
+      : CalculationMethod.MuslimWorldLeague();
+
   params.madhab = Madhab.Hanafi;
   params.highLatitudeRule = HighLatitudeRule.SeventhOfTheNight;
 
   const times = new PrayerTimes(coords, date, params);
 
   return {
-    fajr: formatOsloTime(times.fajr),
-    dhuhr: formatOsloTime(times.dhuhr),
-    asr: formatOsloTime(times.asr),
-    maghrib: formatOsloTime(times.maghrib),
-    isha: formatOsloTime(times.isha),
+    fajr: formatTimeInZone(times.fajr, city.timeZone),
+    dhuhr: formatTimeInZone(times.dhuhr, city.timeZone),
+    asr: formatTimeInZone(times.asr, city.timeZone),
+    maghrib: formatTimeInZone(times.maghrib, city.timeZone),
+    isha: formatTimeInZone(times.isha, city.timeZone),
   };
 }

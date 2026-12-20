@@ -44,3 +44,75 @@
   --max-width: 1040px;
   --nav-height: 76px;
 }
+
+/* Themes: Sepia & Dark */
+:root[data-theme='sepia'] {
+  --paper: #f2e9d8;
+  --paper-elevated: #faf4e8;
+  --paper-tint: #e8dcc6;
+  --ink: #2c241b;
+  --ink-muted: #6e5f4d;
+  --ink-faint: #988873;
+  --rule: #e0d3bc;
+  --rule-strong: #c9b99d;
+}
+
+:root[data-theme='dark'] {
+  --paper: #131619;
+  --paper-elevated: #1c2024;
+  --paper-tint: #252a30;
+  --ink: #eceef0;
+  --ink-muted: #9aa3ab;
+  --ink-faint: #6c757d;
+  --rule: #2a3036;
+  --rule-strong: #3a424a;
+  --accent-soft: rgba(125, 165, 188, 0.16);
+  --sand-soft: rgba(201, 154, 91, 0.16);
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.28);
+}
+
+/* Curated Nordic Accents */
+:root[data-accent='sage'] {
+  --accent: #4e6b5c;
+  --accent-mid: #5d7e6d;
+  --accent-dark: #384f43;
+  --accent-soft: #e9f0ec;
+}
+
+:root[data-accent='indigo'] {
+  --accent: #3d4e7a;
+  --accent-mid: #4d6194;
+  --accent-dark: #2c3959;
+  --accent-soft: #eaedf5;
+}
+
+:root[data-accent='amber'] {
+  --accent: #b37d3b;
+  --accent-mid: #c6904d;
+  --accent-dark: #8a5e27;
+  --accent-soft: #f7efe2;
+}
+
+:root[data-accent='rose'] {
+  --accent: #8f5560;
+  --accent-mid: #a46772;
+  --accent-dark: #6b3d46;
+  --accent-soft: #f5ebed;
+}
+
+/* Typography & Scale */
+:root[data-font='display'] {
+  --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+:root[data-font='serif'] {
+  --font-sans: 'Fraunces', Georgia, serif;
+}
+
+:root[data-scale='sm'] {
+  font-size: 14.5px;
+}
+
+:root[data-scale='lg'] {
+  font-size: 18px;
+}
