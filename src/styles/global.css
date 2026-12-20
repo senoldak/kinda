@@ -409,23 +409,34 @@ input:focus-visible {
   border-bottom: 1px solid var(--rule);
 }
 
+.prayer-inline {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+.prayer-sep {
+  color: var(--ink-faint);
+  font-weight: 700;
+}
+
 .prayer-item.is-passed {
-  padding: 0.42rem 0.8rem;
-  opacity: 0.72;
+  padding: 0.3rem 0.72rem;
+  opacity: 0.46;
 }
 
 .prayer-item.is-passed .prayer-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
 }
 
 .prayer-item.is-passed .prayer-name {
-  font-size: 0.88rem;
+  font-size: 0.84rem;
 }
 
 .prayer-item.is-passed .prayer-hint {
-  font-size: 0.74rem;
+  font-size: 0.76rem;
 }
 
 .prayer-item.is-next {

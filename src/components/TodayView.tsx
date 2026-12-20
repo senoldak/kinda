@@ -145,9 +145,10 @@ export function TodayView({
                   <span class="prayer-icon">
                     <IconPrayer prayer={prayer.key} />
                   </span>
-                  <div>
-                    <p class="prayer-name">{t.prayers[prayer.key]}</p>
-                    <p class="prayer-hint tabular">{time}</p>
+                  <div class="prayer-inline">
+                    <span class="prayer-name">{t.prayers[prayer.key]}</span>
+                    <span class="prayer-sep" aria-hidden="true">·</span>
+                    <span class="prayer-hint tabular">{time}</span>
                   </div>
                 </div>
                 <span class="habit-check" aria-hidden="true">
