@@ -69,7 +69,7 @@ export function JourneyView({ state, onImportState, onNotify }: JourneyViewProps
             Seviye {level.level} · {level.title}
           </h2>
           <p class="prayer-hint" style={{ marginTop: '0.25rem' }}>
-            {streak} günlük seri · {totalZikir} toplam zikir ·{' '}
+            {streak} günlük seri · {totalZikir} toplam tesbih ·{' '}
             {badges.filter((b) => b.unlocked).length}/{badges.length} rozet açık
           </p>
         </div>

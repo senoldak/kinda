@@ -15,7 +15,7 @@ const LEVEL_TITLES = [
   'Muvazıp',
   'Müdavim',
   'Sabır Ehli',
-  'Zikir Dostu',
+  'Tesbih Dostu',
   'Vakit Bekçisi',
   'Nur Taşıyıcı',
   'İstikamet Ustası',
@@ -170,7 +170,7 @@ export function getBadges(state: KindaState, today: Date = new Date()): BadgeInf
     {
       id: 'tesbih-master',
       title: 'Tesbih Dostu',
-      description: 'Toplamda 500 zikir sayısına ulaş',
+      description: 'Toplamda 500 tesbih sayısına ulaş',
       unlocked: totalZikir >= 500,
     },
     {

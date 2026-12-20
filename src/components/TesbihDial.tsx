@@ -111,10 +111,10 @@ export function TesbihDial({
   const tesbihatDone = isTesbihatComplete(day);
 
   return (
-    <section class="card" aria-labelledby="zikirmatik-heading">
+    <section class="card" aria-labelledby="sayac-heading">
       <div class="card-head">
-        <h2 id="zikirmatik-heading" class="card-title">
-          Zikirmatik
+        <h2 id="sayac-heading" class="card-title">
+          Sayaç
         </h2>
         <span class={`card-badge ${tesbihatDone ? 'saffron' : ''}`}>
           {tesbihatDone ? '33×3 Tamam' : 'Dokun / Boşluk'}
@@ -122,7 +122,7 @@ export function TesbihDial({
       </div>
 
       <div class="tesbih-stage">
-        <div class="tesbih-pills" role="tablist" aria-label="Zikir seçimi">
+        <div class="tesbih-pills" role="tablist" aria-label="Sayaç seçimi">
           {TESBIHAT_SET.map((item) => (
             <button
               key={item.key}
@@ -154,7 +154,7 @@ export function TesbihDial({
           type="button"
           class="tesbih-dial"
           onClick={handleTap}
-          aria-label="Zikir sayacını bir artır"
+          aria-label="Sayacı bir artır"
         >
           <svg class="tesbih-beads-svg" viewBox="0 0 248 248" aria-hidden="true">
             {Array.from({ length: beadCount }, (_, idx) => {

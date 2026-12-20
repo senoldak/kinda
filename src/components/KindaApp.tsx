@@ -149,7 +149,7 @@ export function KindaApp() {
       ...prev,
       customZikirs: [...prev.customZikirs, { id, title, target }],
     }));
-    notify('Özel zikir eklendi');
+    notify('Özel sayaç eklendi');
   };
 
   const handleToggleSetting = (key: 'haptics' | 'sound' | 'showArabic') => {

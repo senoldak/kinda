@@ -131,7 +131,7 @@ export function TesbihView({
           class={`tesbih-pill ${activeTab === 'zikirmatik' ? 'active' : ''}`}
           onClick={() => handleTabChange('zikirmatik')}
         >
-          Zikirmatik
+          Sayaç
         </button>
       </div>
 
@@ -338,10 +338,10 @@ export function TesbihView({
             onToggleSetting={onToggleSetting}
           />
 
-          <section class="card" aria-labelledby="custom-zikir-heading">
+          <section class="card" aria-labelledby="custom-sayac-heading">
             <div class="card-head">
-              <h2 id="custom-zikir-heading" class="card-title">
-                Özel Zikir Ekle
+              <h2 id="custom-sayac-heading" class="card-title">
+                Özel Sayaç Ekle
               </h2>
             </div>
             <form
