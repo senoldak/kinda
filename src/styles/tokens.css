@@ -180,6 +180,82 @@
   --shadow-card: 0 4px 18px rgba(224, 90, 132, 0.08);
 }
 
+:root[data-theme='ocean'] {
+  --paper: #e6f4f7;
+  --paper-elevated: #f7fcfd;
+  --paper-tint: #d0eaef;
+  --ink: #10323c;
+  --ink-muted: #3d6b78;
+  --ink-faint: #6c97a3;
+  --rule: #b8dce4;
+  --rule-strong: #87c0cc;
+  --accent: #0891b2;
+  --accent-mid: #06b6d4;
+  --accent-dark: #0e7490;
+  --accent-soft: #d7f1f6;
+  --sand: #f97316;
+  --sand-dark: #c2410c;
+  --sand-soft: #ffedd5;
+  --shadow-card: 0 4px 16px rgba(8, 145, 178, 0.08);
+}
+
+:root[data-theme='matcha'] {
+  --paper: #f1f3eb;
+  --paper-elevated: #fafbf7;
+  --paper-tint: #e2e7d7;
+  --ink: #2b3026;
+  --ink-muted: #5c6652;
+  --ink-faint: #86917b;
+  --rule: #d3dac7;
+  --rule-strong: #b6c2a4;
+  --accent: #5f7a52;
+  --accent-mid: #749166;
+  --accent-dark: #455c3b;
+  --accent-soft: #e5eddf;
+  --sand: #c28e54;
+  --sand-dark: #936634;
+  --sand-soft: #f5ebe0;
+  --shadow-card: 0 2px 12px rgba(43, 48, 38, 0.05);
+}
+
+:root[data-theme='sunset'] {
+  --paper: #fff2e8;
+  --paper-elevated: #fffaf5;
+  --paper-tint: #fce1cd;
+  --ink: #3b1f2b;
+  --ink-muted: #7a4c57;
+  --ink-faint: #ab7b84;
+  --rule: #f2ccb2;
+  --rule-strong: #e5aa85;
+  --accent: #ea580c;
+  --accent-mid: #f97316;
+  --accent-dark: #c2410c;
+  --accent-soft: #ffe8d6;
+  --sand: #db2777;
+  --sand-dark: #9d174d;
+  --sand-soft: #fce7f3;
+  --shadow-card: 0 4px 18px rgba(234, 88, 12, 0.08);
+}
+
+:root[data-theme='retro'] {
+  --paper: #120b24;
+  --paper-elevated: #1d1238;
+  --paper-tint: #2b1b52;
+  --ink: #f0f9ff;
+  --ink-muted: #a5b4fc;
+  --ink-faint: #7579b8;
+  --rule: #3f2873;
+  --rule-strong: #2dd4bf;
+  --accent: #2dd4bf;
+  --accent-mid: #5eead4;
+  --accent-dark: #0d9488;
+  --accent-soft: rgba(45, 212, 191, 0.16);
+  --sand: #e879f9;
+  --sand-dark: #a21caf;
+  --sand-soft: rgba(232, 121, 249, 0.18);
+  --shadow-card: 0 0 0 1px rgba(45, 212, 191, 0.25), 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
 /* Curated Nordic Accents */
 :root[data-accent='sage'] {
   --accent: #4e6b5c;

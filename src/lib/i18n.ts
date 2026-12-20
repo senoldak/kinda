@@ -77,6 +77,10 @@ export interface Strings {
     arcade: string;
     space: string;
     sakura: string;
+    ocean: string;
+    matcha: string;
+    sunset: string;
+    retro: string;
   };
 }
 
@@ -156,6 +160,10 @@ export const STRINGS: Record<LangKey, Strings> = {
       arcade: 'Oyun',
       space: 'Uzay',
       sakura: 'Sakura',
+      ocean: 'Okyanus',
+      matcha: 'Matcha',
+      sunset: 'Gün Batımı',
+      retro: 'Retro',
     },
   },
   nb: {
@@ -233,6 +241,10 @@ export const STRINGS: Record<LangKey, Strings> = {
       arcade: 'Spill',
       space: 'Verdensrom',
       sakura: 'Sakura',
+      ocean: 'Hav',
+      matcha: 'Matcha',
+      sunset: 'Solnedgang',
+      retro: 'Retro',
     },
   },
   ar: {
@@ -310,6 +322,10 @@ export const STRINGS: Record<LangKey, Strings> = {
       arcade: 'ألعاب',
       space: 'فضاء',
       sakura: 'ساكورا',
+      ocean: 'محيط',
+      matcha: 'ماتشا',
+      sunset: 'غروب',
+      retro: 'ريترو',
     },
   },
 };

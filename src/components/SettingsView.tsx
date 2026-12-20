@@ -31,6 +31,10 @@ const THEMES: { key: ThemeMode; bg: string; fg: string }[] = [
   { key: 'arcade', bg: '#E8EEFC', fg: '#2563EB' },
   { key: 'space', bg: '#0B1020', fg: '#38BDF8' },
   { key: 'sakura', bg: '#FFF5F7', fg: '#E05A84' },
+  { key: 'ocean', bg: '#E6F4F7', fg: '#0891B2' },
+  { key: 'matcha', bg: '#F1F3EB', fg: '#455C3B' },
+  { key: 'sunset', bg: '#FFF2E8', fg: '#EA580C' },
+  { key: 'retro', bg: '#120B24', fg: '#2DD4BF' },
 ];
 
 const ACCENTS: { key: AccentKey; label: string; color: string }[] = [

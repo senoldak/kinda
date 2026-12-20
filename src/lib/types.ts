@@ -31,7 +31,19 @@ export interface DayRecord {
   habitsDone: string[];
 }
 
-export type ThemeMode = 'light' | 'sepia' | 'dark' | 'pop' | 'block' | 'arcade' | 'space' | 'sakura';
+export type ThemeMode =
+  | 'light'
+  | 'sepia'
+  | 'dark'
+  | 'pop'
+  | 'block'
+  | 'arcade'
+  | 'space'
+  | 'sakura'
+  | 'ocean'
+  | 'matcha'
+  | 'sunset'
+  | 'retro';
 export type AccentKey = 'fjord' | 'sage' | 'indigo' | 'amber' | 'rose';
 export type FontKey = 'sans' | 'display' | 'serif';
 export type FontScale = 'sm' | 'md' | 'lg';
