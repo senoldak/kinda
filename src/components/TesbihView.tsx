@@ -219,12 +219,25 @@ export function TesbihView({
             </div>
           </div>
 
-          <div class="progress-track" style={{ marginBottom: '1.1rem' }}>
+          <div class="progress-track" style={{ marginBottom: '0.85rem' }}>
             <div
               class={`progress-fill ${finished ? 'saffron' : ''}`}
               style={{ width: `${progressPct}%` }}
             />
           </div>
+
+          {!finished && currentStep.meaning && (
+            <p
+              class="prayer-hint"
+              style={{
+                textAlign: 'center',
+                marginBottom: '0.9rem',
+                fontSize: '0.82rem',
+              }}
+            >
+              {currentStep.meaning}
+            </p>
+          )}
 
           {finished ? (
             <div class="reader-done">
@@ -272,10 +285,6 @@ export function TesbihView({
                 </button>
               )}
 
-              <div class="reader-head">
-                <h2 class="reader-title">{currentStep.title}</h2>
-              </div>
-
               {Boolean(state.settings.showArabic) && (
                 <p class="arabic reader-arabic">{currentStep.arabic}</p>
               )}
@@ -289,7 +298,6 @@ export function TesbihView({
                 </div>
               )}
               {currentStep.turkish && <p class="reader-turkish">{currentStep.turkish}</p>}
-              {currentStep.meaning && <p class="prayer-hint">{currentStep.meaning}</p>}
 
               {currentStep.repeat <= 1 && (
                 <button
@@ -300,7 +308,7 @@ export function TesbihView({
                   <span>
                     {stepIndex + 1 === steps.length
                       ? 'Tesbihatı Tamamla'
-                      : `Sıradaki: ${steps[stepIndex + 1]?.title}`}
+                      : 'Devam Et'}
                   </span>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path
