@@ -32,6 +32,40 @@ const TABS: { key: NavTabKey; label: string }[] = [
   { key: 'journey', label: 'Yolculuk' },
 ];
 
+const THEME_ICON_COLORS: Record<string, { bg: string; stroke: string; dot: string }> = {
+  light: { bg: '#1C1F22', stroke: '#F7F7F5', dot: '#C99A5B' },
+  sepia: { bg: '#2C241B', stroke: '#F2E9D8', dot: '#C99A5B' },
+  dark: { bg: '#131619', stroke: '#ECEEF0', dot: '#7DA5BC' },
+  pop: { bg: '#0D0A0F', stroke: '#FF4D9D', dot: '#FFB703' },
+  block: { bg: '#2F5C1D', stroke: '#F3F6EC', dot: '#8C6239' },
+  arcade: { bg: '#2563EB', stroke: '#FFFFFF', dot: '#EF4444' },
+  space: { bg: '#0B1020', stroke: '#38BDF8', dot: '#A78BFA' },
+  sakura: { bg: '#E05A84', stroke: '#FFF5F7', dot: '#FDE8EF' },
+  ocean: { bg: '#0891B2', stroke: '#F7FCFD', dot: '#F97316' },
+  matcha: { bg: '#455C3B', stroke: '#F1F3EB', dot: '#C28E54' },
+  sunset: { bg: '#EA580C', stroke: '#FFF2E8', dot: '#DB2777' },
+  retro: { bg: '#120B24', stroke: '#2DD4BF', dot: '#E879F9' },
+};
+
+function applyThemeFaviconAndBar(theme: string) {
+  const c = THEME_ICON_COLORS[theme] ?? THEME_ICON_COLORS.light!;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="${c.bg}"/><path d="M32 14L36.5 23.5L47 25L39.5 32.5L41.5 43L32 38L22.5 43L24.5 32.5L17 25L27.5 23.5L32 14Z" stroke="${c.stroke}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="32" cy="30" r="4" fill="${c.dot}"/></svg>`;
+  const href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+  if (!link) {
+    link = document.createElement('link');
+    link.rel = 'icon';
+    document.head.appendChild(link);
+  }
+  link.type = 'image/svg+xml';
+  link.href = href;
+
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (meta) {
+    meta.content = c.bg;
+  }
+}
+
 export function KindaApp() {
   const [state, setState] = useState<KindaState>(createInitialState);
   const [hydrated, setHydrated] = useState(false);
@@ -57,12 +91,14 @@ export function KindaApp() {
     }
     const lang: LangKey = state.settings.lang ?? 'tr';
     const root = document.documentElement;
-    root.dataset.theme = state.settings.theme ?? 'light';
+    const activeTheme = state.settings.theme ?? 'light';
+    root.dataset.theme = activeTheme;
     root.dataset.accent = state.settings.accent ?? 'fjord';
     root.dataset.font = state.settings.font ?? 'sans';
     root.dataset.scale = state.settings.fontScale ?? 'md';
     root.lang = lang;
     root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    applyThemeFaviconAndBar(activeTheme);
   }, [state, hydrated]);
 
   const notify = (message: string) => {
