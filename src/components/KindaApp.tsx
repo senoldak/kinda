@@ -365,6 +365,9 @@ export function KindaApp() {
             onUpdateVirdProgress={handleUpdateVirdProgress}
             onAddVirdGoal={handleAddVirdGoal}
             onRemoveVirdGoal={handleRemoveVirdGoal}
+            onToggleHabit={handleToggleHabit}
+            onAddHabit={handleAddHabit}
+            onRemoveHabit={handleRemoveHabit}
           />
         )}
 

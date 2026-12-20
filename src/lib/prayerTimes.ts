@@ -152,16 +152,31 @@ export function getNextPrayerInfo(
   now: Date = new Date(),
   method: CalcMethod = 'mwl_hanafi',
   asrSchool: AsrSchool = 'hanafi',
+  overrideTimes?: FormattedPrayerTimes | null,
 ): NextPrayerInfo {
   const coords = new Coordinates(city.lat, city.lon);
   const today = new PrayerTimes(coords, now, buildParams(method, asrSchool, now));
 
+  const parseOverride = (hhmm: string | undefined, fallback: Date): Date => {
+    if (!hhmm) return fallback;
+    const [hStr, mStr] = hhmm.split(':');
+    const h = Number(hStr);
+    const m = Number(mStr);
+    if (!Number.isFinite(h) || !Number.isFinite(m)) return fallback;
+    const d = new Date(fallback);
+    const currentFormatted = formatTimeInZone(fallback, city.timeZone);
+    const [fhStr, fmStr] = currentFormatted.split(':');
+    const diffMin = h * 60 + m - (Number(fhStr) * 60 + Number(fmStr));
+    d.setTime(d.getTime() + diffMin * 60000);
+    return d;
+  };
+
   const ordered: { key: PrayerKey; time: Date }[] = [
-    { key: 'fajr', time: today.fajr },
-    { key: 'dhuhr', time: today.dhuhr },
-    { key: 'asr', time: today.asr },
-    { key: 'maghrib', time: today.maghrib },
-    { key: 'isha', time: today.isha },
+    { key: 'fajr', time: parseOverride(overrideTimes?.fajr, today.fajr) },
+    { key: 'dhuhr', time: parseOverride(overrideTimes?.dhuhr, today.dhuhr) },
+    { key: 'asr', time: parseOverride(overrideTimes?.asr, today.asr) },
+    { key: 'maghrib', time: parseOverride(overrideTimes?.maghrib, today.maghrib) },
+    { key: 'isha', time: parseOverride(overrideTimes?.isha, today.isha) },
   ];
 
   const nowMs = now.getTime();

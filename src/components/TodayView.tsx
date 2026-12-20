@@ -72,7 +72,13 @@ export function TodayView({
     calcMethod === 'diyanet' && liveDiyanet
       ? liveDiyanet
       : getPrayerTimesForCity(selectedCity, nowTick, calcMethod, asrSchool);
-  const nextPrayer = getNextPrayerInfo(selectedCity, nowTick, calcMethod, asrSchool);
+  const nextPrayer = getNextPrayerInfo(
+    selectedCity,
+    nowTick,
+    calcMethod,
+    asrSchool,
+    calcMethod === 'diyanet' ? liveDiyanet : null,
+  );
 
   const completedPrayers = countCompletedPrayers(day);
   const completedVirds = state.virdGoals.filter(

@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import { STRINGS } from '../lib/i18n';
-import type { DayRecord, KindaState, VirdGoal } from '../lib/types';
+import type { DayRecord, HabitItem, KindaState, VirdGoal } from '../lib/types';
+import { IconCheck } from './Icons';
 
 interface VirdViewProps {
   state: KindaState;
@@ -8,6 +9,9 @@ interface VirdViewProps {
   onUpdateVirdProgress: (goalId: string, delta: number) => void;
   onAddVirdGoal: (title: string, unit: string, target: number) => void;
   onRemoveVirdGoal: (goalId: string) => void;
+  onToggleHabit: (habitId: string) => void;
+  onAddHabit: (title: string) => void;
+  onRemoveHabit: (habitId: string) => void;
 }
 
 export function VirdView({
@@ -16,11 +20,15 @@ export function VirdView({
   onUpdateVirdProgress,
   onAddVirdGoal,
   onRemoveVirdGoal,
+  onToggleHabit,
+  onAddHabit,
+  onRemoveHabit,
 }: VirdViewProps) {
   const [title, setTitle] = useState('');
   const [unit, setUnit] = useState('sayfa');
   const [target, setTarget] = useState('2');
   const [showAdd, setShowAdd] = useState(false);
+  const [newHabit, setNewHabit] = useState('');
 
   const lang = state.settings.lang ?? 'tr';
   const t = STRINGS[lang];
@@ -40,6 +48,14 @@ export function VirdView({
     setTitle('');
     setTarget('1');
     setShowAdd(false);
+  };
+
+  const handleAddHabit = (e: Event) => {
+    e.preventDefault();
+    const trimmed = newHabit.trim();
+    if (!trimmed) return;
+    onAddHabit(trimmed);
+    setNewHabit('');
   };
 
   return (
@@ -114,7 +130,15 @@ export function VirdView({
           const pct = Math.min(100, Math.round((current / Math.max(1, goal.target)) * 100));
           const done = current >= goal.target;
 
-          return (
+          const handleAddHabit = (e: Event) => {
+    e.preventDefault();
+    const trimmed = newHabit.trim();
+    if (!trimmed) return;
+    onAddHabit(trimmed);
+    setNewHabit('');
+  };
+
+  return (
             <div class={`vird-card ${done ? 'done' : ''}`} key={goal.id}>
               <div class="vird-top">
                 <div>
@@ -175,6 +199,65 @@ export function VirdView({
           );
         })}
       </div>
+
+      <section class="card" aria-labelledby="habits-heading">
+        <div class="card-head">
+          <h2 id="habits-heading" class="card-title">
+            {t.today.habitsTitle}
+          </h2>
+          <span class="card-badge tabular">
+            {day.habitsDone.length}/{state.habits.length}
+          </span>
+        </div>
+
+        <div class="habit-list">
+          {state.habits.map((habit: HabitItem) => {
+            const done = day.habitsDone.includes(habit.id);
+            return (
+              <div class="habit-row" key={habit.id}>
+                <button
+                  type="button"
+                  class={`habit-btn ${done ? 'done' : ''}`}
+                  aria-pressed={done}
+                  onClick={() => onToggleHabit(habit.id)}
+                >
+                  <span>{habit.title}</span>
+                  <span class="habit-check" aria-hidden="true">
+                    {done && <IconCheck />}
+                  </span>
+                </button>
+                {state.habits.length > 1 && (
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    aria-label={`${habit.title} sil`}
+                    onClick={() => onRemoveHabit(habit.id)}
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <form
+          onSubmit={handleAddHabit}
+          style={{ display: 'flex', gap: '0.5rem', marginTop: '0.9rem' }}
+        >
+          <input
+            type="text"
+            class="input"
+            value={newHabit}
+            onInput={(e) => setNewHabit((e.target as HTMLInputElement).value)}
+            placeholder={t.today.addHabitPlaceholder}
+            maxLength={60}
+          />
+          <button type="submit" class="btn btn-primary">
+            {t.today.add}
+          </button>
+        </form>
+      </section>
     </div>
   );
 }
