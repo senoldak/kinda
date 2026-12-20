@@ -60,6 +60,37 @@ const SCALES: { key: FontScale; label: string }[] = [
 
 export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewProps) {
   const [cityQuery, setCityQuery] = useState('');
+  const [wipeOpen, setWipeOpen] = useState(false);
+  const [wipeAnswer, setWipeAnswer] = useState('');
+  const [wipeNums] = useState(() => {
+    const a = 2 + Math.floor(Math.random() * 6);
+    const b = 2 + Math.floor(Math.random() * 6);
+    return { a, b, sum: a + b };
+  });
+
+  const handleWipeEverything = async (e: Event) => {
+    e.preventDefault();
+    if (Number(wipeAnswer.trim()) !== wipeNums.sum) return;
+    try {
+      window.localStorage.clear();
+      window.sessionStorage.clear();
+    } catch {
+      // Ignore storage errors
+    }
+    try {
+      if ('caches' in window) {
+        const keys = await window.caches.keys();
+        await Promise.all(keys.map((k) => window.caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.unregister()));
+      }
+    } catch {
+      // Ignore cache/SW errors
+    }
+    window.location.reload();
+  };
   const s = state.settings;
   const lang: LangKey = s.lang ?? 'tr';
   const t = STRINGS[lang];
@@ -321,6 +352,66 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
             {t.settings.sound}
           </button>
         </div>
+      </section>
+
+      <section class="card danger-card" aria-labelledby="set-danger">
+        <div class="card-head">
+          <div>
+            <h3 id="set-danger" class="card-title" style={{ color: 'var(--danger)' }}>
+              {t.settings.dangerTitle}
+            </h3>
+            <p class="prayer-hint" style={{ marginTop: '0.2rem' }}>
+              {t.settings.dangerDesc}
+            </p>
+          </div>
+        </div>
+
+        {!wipeOpen ? (
+          <button
+            type="button"
+            class="btn btn-danger"
+            onClick={() => {
+              setWipeOpen(true);
+              setWipeAnswer('');
+            }}
+          >
+            {t.settings.dangerBtn}
+          </button>
+        ) : (
+          <form onSubmit={handleWipeEverything} style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+            <p class="prayer-hint" style={{ color: 'var(--danger)', fontWeight: 700 }}>
+              {t.settings.dangerWarn} <span class="tabular">{wipeNums.a} + {wipeNums.b} = ?</span>
+            </p>
+            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <input
+                type="number"
+                class="input tabular"
+                style={{ maxWidth: '120px' }}
+                value={wipeAnswer}
+                onInput={(e) => setWipeAnswer((e.target as HTMLInputElement).value)}
+                placeholder="?"
+                autoFocus
+              />
+              <button
+                type="submit"
+                class="btn btn-danger"
+                disabled={Number(wipeAnswer.trim()) !== wipeNums.sum}
+              >
+                {t.settings.dangerConfirm}
+              </button>
+              <button
+                type="button"
+                class="btn"
+                onClick={() => {
+                  setWipeOpen(false);
+                  setWipeAnswer('');
+                }}
+              >
+                {t.settings.dangerCancel}
+              </button>
+            </div>
+          </form>
+        )}
       </section>
     </div>
   );

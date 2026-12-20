@@ -31,6 +31,12 @@ export interface Strings {
     haptics: string;
     sound: string;
     searchCity: string;
+    dangerTitle: string;
+    dangerDesc: string;
+    dangerBtn: string;
+    dangerWarn: string;
+    dangerConfirm: string;
+    dangerCancel: string;
     fonts: { sans: string; display: string; serif: string };
     scales: { sm: string; md: string; lg: string };
     accents: { fjord: string; sage: string; indigo: string; amber: string; rose: string };
@@ -118,6 +124,12 @@ export const STRINGS: Record<LangKey, Strings> = {
       haptics: 'Titreşim',
       sound: 'Ses',
       searchCity: 'Şehir veya ülke ara...',
+      dangerTitle: 'Verileri ve Önbelleği Temizle',
+      dangerDesc: 'Tüm namaz kayıtların, XP, rozetler, tercihler ve cihaz önbelleği kalıcı olarak silinir.',
+      dangerBtn: 'Her Şeyi Sil',
+      dangerWarn: 'Bu işlem geri alınamaz. Devam etmek için işlemin sonucunu yaz:',
+      dangerConfirm: 'Kalıcı Olarak Sil',
+      dangerCancel: 'Vazgeç',
       fonts: { sans: 'Modern', display: 'Yuvarlak', serif: 'Kitap' },
       scales: { sm: 'Küçük', md: 'Normal', lg: 'Büyük' },
       accents: { fjord: 'Fiyort', sage: 'Adaçayı', indigo: 'Gece', amber: 'Amber', rose: 'Gül' },
@@ -203,6 +215,12 @@ export const STRINGS: Record<LangKey, Strings> = {
       haptics: 'Vibrasjon',
       sound: 'Lyd',
       searchCity: 'Søk etter by eller land...',
+      dangerTitle: 'Slett alle data og hurtigbuffer',
+      dangerDesc: 'Alle bønner, XP, merker, innstillinger og lokal hurtigbuffer slettes permanent.',
+      dangerBtn: 'Slett alt',
+      dangerWarn: 'Denne handlingen kan ikke angres. Skriv svaret for å bekrefte:',
+      dangerConfirm: 'Slett permanent',
+      dangerCancel: 'Avbryt',
       fonts: { sans: 'Moderne', display: 'Rund', serif: 'Bok' },
       scales: { sm: 'Liten', md: 'Normal', lg: 'Stor' },
       accents: { fjord: 'Fjord', sage: 'Salvie', indigo: 'Natt', amber: 'Rav', rose: 'Rose' },
@@ -288,6 +306,12 @@ export const STRINGS: Record<LangKey, Strings> = {
       haptics: 'الاهتزاز',
       sound: 'الصوت',
       searchCity: 'ابحث عن مدينة أو دولة...',
+      dangerTitle: 'مسح جميع البيانات والذاكرة المؤقتة',
+      dangerDesc: 'سيتم حذف جميع الصلوات والنقاط والأوسمة والإعدادات والذاكرة المؤقتة نهائياً.',
+      dangerBtn: 'مسح كل شيء',
+      dangerWarn: 'لا يمكن التراجع عن هذا الإجراء. اكتب النتيجة للتأكيد:',
+      dangerConfirm: 'حذف نهائي',
+      dangerCancel: 'إلغاء',
       fonts: { sans: 'عصري', display: 'مستدير', serif: 'كتاب' },
       scales: { sm: 'صغير', md: 'عادي', lg: 'كبير' },
       accents: { fjord: 'أزرق', sage: 'مريمية', indigo: 'ليلي', amber: 'كهرمان', rose: 'وردي' },

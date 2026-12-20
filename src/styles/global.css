@@ -996,6 +996,22 @@ input:focus-visible {
   background: var(--accent-mid);
 }
 
+.btn-danger {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+  box-shadow: none;
+}
+
+.btn-danger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.danger-card {
+  border-color: rgba(176, 74, 66, 0.35);
+}
+
 .icon-btn {
   min-width: 36px;
   min-height: 36px;
