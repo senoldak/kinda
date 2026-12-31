@@ -137,7 +137,7 @@ export function JourneyView({ state, onImportState, onNotify, onOpenDay }: Journ
   ];
 
   return (
-    <div class="bento-stack">
+    <div class="bento-stack journey-view">
       {gamificationOn && (
         <section class="today-hero-bare" aria-labelledby="level-heading">
           <div class="today-hero-meta">
@@ -178,7 +178,7 @@ export function JourneyView({ state, onImportState, onNotify, onOpenDay }: Journ
         </div>
       </div>
 
-      <section class="today-section" aria-labelledby="calendar-heading">
+      <section class="today-section journey-half" aria-labelledby="calendar-heading">
         <div class="dq-card-head">
           <h2 id="calendar-heading" class="dq-card-title">
             {t.journey.calendarTitle}
@@ -240,7 +240,7 @@ export function JourneyView({ state, onImportState, onNotify, onOpenDay }: Journ
         </div>
       </section>
 
-      <section class="today-section" aria-label={t.today.threeMonthsTab}>
+      <section class="today-section journey-half" aria-label={t.today.threeMonthsTab}>
         <div class="dq-card-head">
           <h2 class="dq-card-title">{t.today.threeMonthsTab}</h2>
           <span class="prayer-hint tabular">{tmTotal}/90</span>

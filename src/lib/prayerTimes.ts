@@ -10,10 +10,15 @@ import { getLocale, STRINGS } from './i18n';
 import type { CityOption } from './norwayCities';
 import type { AsrSchool, CalcMethod, HighLatRule, LangKey, PrayerKey } from './types';
 
-export type FormattedPrayerTimes = Record<PrayerKey, string>;
+/** `sunrise` closes the Fajr window; it is absent when no sunrise falls between Fajr and Dhuhr. */
+export type FormattedPrayerTimes = Record<PrayerKey, string> & { sunrise?: string };
+export type PrayerDates = Record<PrayerKey, Date> & { sunrise: Date | null };
 
 export const PRAYER_ORDER: PrayerKey[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 export const MAX_TIME_OFFSET = 30;
+
+const MECCA_LATITUDE = 21.4225;
+const LATITUDE_STEP = 0.1;
 
 const HIGH_LAT_RULES: Record<HighLatRule, CalculationParameters['highLatitudeRule']> = {
   seventh: HighLatitudeRule.SeventhOfTheNight,
@@ -114,7 +119,10 @@ function parseTimeInZone(hhmm: string | undefined, fallback: Date, timeZone: str
   const m = Number(mStr);
   if (!Number.isFinite(h) || !Number.isFinite(m)) return fallback;
   const [fhStr, fmStr] = formatClock24(fallback, timeZone).split(':');
-  const diffMin = h * 60 + m - (Number(fhStr) * 60 + Number(fmStr));
+  let diffMin = h * 60 + m - (Number(fhStr) * 60 + Number(fmStr));
+  // The two clocks may sit on either side of midnight; take the nearer reading.
+  if (diffMin > 720) diffMin -= 1440;
+  else if (diffMin < -720) diffMin += 1440;
   return new Date(fallback.getTime() + diffMin * 60000);
 }
 
@@ -125,33 +133,91 @@ export interface PrayerTimeOptions {
   overrideTimes?: FormattedPrayerTimes | null;
 }
 
+/** Altitude of the sun's centre at local noon, in degrees (low-precision solar position). */
+function getNoonAltitude(latitude: number, date: Date): number {
+  const rad = Math.PI / 180;
+  const noon = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 12);
+  const n = (noon - Date.UTC(2000, 0, 1, 12)) / 86400000;
+  const anomaly = (357.528 + 0.9856003 * n) * rad;
+  const longitude =
+    280.46 + 0.9856474 * n + 1.915 * Math.sin(anomaly) + 0.02 * Math.sin(2 * anomaly);
+  const declination = Math.asin(Math.sin(23.439 * rad) * Math.sin(longitude * rad)) / rad;
+  return 90 - Math.abs(latitude - declination);
+}
+
+/** Every time exists and falls at least a minute after the one before it. */
+function isOrdered(dates: PrayerDates): boolean {
+  const sequence = [
+    dates.fajr,
+    ...(dates.sunrise ? [dates.sunrise] : []),
+    dates.dhuhr,
+    dates.asr,
+    dates.maghrib,
+    dates.isha,
+  ].map((time) => Math.round(time.getTime() / 60000));
+  return sequence.every(
+    (time, i) => Number.isFinite(time) && (i === 0 || time > sequence[i - 1]!),
+  );
+}
+
+/**
+ * Times for a day whose own sun yields no usable set (polar day, polar night, and
+ * the days around them when prayers collide). Each method follows its own authority:
+ * - 'mwl_hanafi': the latitude of Mecca at the city's own solar noon, as bonnetid.no
+ *   publishes for northern Norway (without its gradual transition into those days).
+ * - 'diyanet': the nearest latitude where the times do occur (Din İşleri Yüksek Kurulu).
+ */
+function getPolarFallback(
+  city: CityOption,
+  method: CalcMethod,
+  localSunrise: Date,
+  timesAt: (latitude: number) => PrayerTimes,
+  isUsable: (dates: PrayerDates, latitude: number) => boolean,
+): PrayerDates {
+  if (method !== 'diyanet') {
+    const dates: PrayerDates = { ...timesAt(MECCA_LATITUDE), sunrise: localSunrise };
+    return isOrdered(dates) ? dates : { ...dates, sunrise: null };
+  }
+  const step = Math.sign(city.lat) * LATITUDE_STEP;
+  let latitude = city.lat - step;
+  let dates: PrayerDates = timesAt(latitude);
+  while (!isUsable(dates, latitude) && Math.abs(latitude) > LATITUDE_STEP) {
+    latitude -= step;
+    dates = timesAt(latitude);
+  }
+  return dates;
+}
+
 function getDayPrayerDates(
   city: CityOption,
   date: Date,
   method: CalcMethod,
   asrSchool: AsrSchool,
   options: PrayerTimeOptions = {},
-): Record<PrayerKey, Date> {
-  const coords = new Coordinates(city.lat, city.lon);
-  const times = new PrayerTimes(
-    coords,
-    date,
-    buildParams(method, asrSchool, date, options.highLatRule),
-  );
-  const offsets = normalizeTimeOffsets(options.offsets);
-  const base: Record<PrayerKey, Date> = {
-    fajr: times.fajr,
-    dhuhr: times.dhuhr,
-    asr: times.asr,
-    maghrib: times.maghrib,
-    isha: times.isha,
-  };
-  const result = {} as Record<PrayerKey, Date>;
-  for (const key of PRAYER_ORDER) {
-    const override = options.overrideTimes?.[key];
-    const reference = override ? parseTimeInZone(override, base[key], city.timeZone) : base[key];
-    result[key] = applyOffset(reference, offsets[key]);
+): PrayerDates {
+  const params = buildParams(method, asrSchool, date, options.highLatRule);
+  const timesAt = (latitude: number) =>
+    new PrayerTimes(new Coordinates(latitude, city.lon), date, params);
+  // adhan derives a meaningless Asr when the noon sun is below the horizon.
+  const isUsable = (dates: PrayerDates, latitude: number) =>
+    isOrdered(dates) && getNoonAltitude(latitude, date) > 0;
+  const local = timesAt(city.lat);
+
+  let base: PrayerDates = local;
+  if (!isUsable(local, city.lat)) {
+    // Live times are skipped too: the API returns colliding times on these days.
+    base = getPolarFallback(city, method, local.sunrise, timesAt, isUsable);
+  } else if (options.overrideTimes) {
+    const live = { ...base };
+    for (const key of [...PRAYER_ORDER, 'sunrise'] as const) {
+      live[key] = parseTimeInZone(options.overrideTimes[key], local[key], city.timeZone);
+    }
+    if (isOrdered(live)) base = live;
   }
+
+  const offsets = normalizeTimeOffsets(options.offsets);
+  const result = { sunrise: base.sunrise } as PrayerDates;
+  for (const key of PRAYER_ORDER) result[key] = applyOffset(base[key], offsets[key]);
   return result;
 }
 
@@ -161,7 +227,7 @@ export function getPrayerDateTimesForCity(
   method: CalcMethod = 'mwl_hanafi',
   asrSchool: AsrSchool = 'hanafi',
   options: PrayerTimeOptions = {},
-): Record<PrayerKey, Date> {
+): PrayerDates {
   return getDayPrayerDates(city, date, method, asrSchool, options);
 }
 
@@ -180,6 +246,7 @@ export function getPrayerTimesForCity(
     asr: formatTimeInZone(dates.asr, city.timeZone, lang),
     maghrib: formatTimeInZone(dates.maghrib, city.timeZone, lang),
     isha: formatTimeInZone(dates.isha, city.timeZone, lang),
+    ...(dates.sunrise && { sunrise: formatTimeInZone(dates.sunrise, city.timeZone, lang) }),
   };
 }
 
@@ -232,6 +299,7 @@ export async function fetchDiyanetPrayerTimes(
       asr: cleanApiTime(t.Asr),
       maghrib: cleanApiTime(t.Maghrib),
       isha: cleanApiTime(t.Isha),
+      ...(t.Sunrise && { sunrise: cleanApiTime(t.Sunrise) }),
     };
 
     if (typeof window !== 'undefined' && window.localStorage) {

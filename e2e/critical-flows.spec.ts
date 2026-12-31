@@ -21,6 +21,74 @@ test.describe('Virdly critical E2E flows', () => {
       .toContain('"fajr":"on_time"');
   });
 
+  for (const { at, current, passed } of [
+    { at: '2026-12-31T08:10:00+01:00', current: 'Sabah', passed: 0 },
+    { at: '2026-12-31T10:30:00+01:00', current: null, passed: 1 },
+    { at: '2026-12-31T14:10:00+01:00', current: 'İkindi', passed: 2 },
+  ]) {
+    test(`prayer rows match the visitor's clock at ${at}`, async ({ page }) => {
+      await page.clock.setFixedTime(new Date(at));
+      await page.addInitScript(() => {
+        window.localStorage.setItem(
+          'virdly_state_v2',
+          JSON.stringify({
+            version: 2,
+            settings: { lang: 'tr', haptics: false, sound: false },
+            virdGoals: [],
+            habits: [],
+            customZikirs: [],
+            days: {},
+          }),
+        );
+      });
+      await page.goto('/');
+
+      const rows = page.locator('.prayer-section .prayer-item');
+      await expect(rows).toHaveCount(5);
+      await expect(rows.first()).toContainText(/Sabah·\d{2}:\d{2} – \d{2}:\d{2}/);
+      await expect(page.locator('.prayer-item.is-passed')).toHaveCount(passed);
+      await expect(page.locator('.prayer-item.is-current')).toHaveCount(current ? 1 : 0);
+      if (current) await expect(page.locator('.prayer-item.is-current')).toContainText(current);
+
+      const iconEdges = await rows.evaluateAll((els) =>
+        els.map((el) => Math.round(el.querySelector('.prayer-icon')!.getBoundingClientRect().left)),
+      );
+      expect(new Set(iconEdges).size).toBe(1);
+    });
+  }
+
+  for (const { at, dhuhr } of [
+    { at: '2026-06-21T12:00:00+02:00', dhuhr: '12:56' },
+    { at: '2026-12-31T12:00:00+01:00', dhuhr: '11:52' },
+  ]) {
+    test(`renders five ordered prayers in Tromsø at ${at}`, async ({ page }) => {
+      await page.clock.setFixedTime(new Date(at));
+      await page.addInitScript(() => {
+        window.localStorage.setItem(
+          'virdly_state_v2',
+          JSON.stringify({
+            version: 2,
+            settings: { lang: 'tr', cityId: 'NO5501', haptics: false, sound: false },
+            virdGoals: [],
+            habits: [],
+            customZikirs: [],
+            days: {},
+          }),
+        );
+      });
+      await page.goto('/');
+
+      const rows = page.locator('.prayer-section .prayer-item');
+      await expect(rows).toHaveCount(5);
+      const times = await rows.evaluateAll((els) =>
+        els.map((el) => el.querySelector('.prayer-hint bdi')!.textContent!),
+      );
+      expect(times[1]).toBe(dhuhr);
+      expect(times).toEqual([...times].sort());
+      for (const time of times) expect(time).toMatch(/^\d{2}:\d{2}$/);
+    });
+  }
+
   test('lazy-loads Tesbih view and increments counter', async ({ page }) => {
     await page.goto('/?tab=tesbih');
     await expect(page.getByRole('tablist')).toBeVisible();
@@ -63,6 +131,31 @@ test.describe('Virdly critical E2E flows', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
       expect(overflow, `RTL horizontal overflow on tab=${tab}`).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test('large screens get larger text and never overflow; phones keep the 16px base', async ({
+    page,
+  }) => {
+    const sizes = [
+      { width: 390, height: 844, base: 16 },
+      { width: 768, height: 1024, base: 17 },
+      { width: 1024, height: 768, base: 17 },
+      { width: 1366, height: 768, base: 18 },
+      { width: 1920, height: 1080, base: 20 },
+    ];
+    for (const { width, height, base } of sizes) {
+      await page.setViewportSize({ width, height });
+      for (const tab of ['today', 'tesbih', 'vird', 'journey', 'settings', 'qibla']) {
+        await page.goto(`/?tab=${tab}`);
+        await expect(page.locator('main > .bento-stack')).toBeVisible();
+        const { font, overflow } = await page.evaluate(() => ({
+          font: parseFloat(getComputedStyle(document.documentElement).fontSize),
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        }));
+        expect(font, `${width}px ${tab}`).toBe(base);
+        expect(overflow, `${width}px ${tab}`).toBeLessThanOrEqual(1);
+      }
     }
   });
 

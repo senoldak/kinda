@@ -62,6 +62,7 @@ export interface Strings {
   };
   today: {
     prayersTitle: string;
+    windowEnds: string;
     habitsTitle: string;
     addHabitPlaceholder: string;
     add: string;
@@ -367,6 +368,7 @@ export const STRINGS: Record<LangKey, Strings> = {
     },
     today: {
       prayersTitle: '5 Vakit Namaz',
+      windowEnds: 'Çıkmasına {name}',
       habitsTitle: 'İyilik & Sünnet',
       addHabitPlaceholder: 'Yeni iyilik veya sünnet...',
       add: 'Ekle',
@@ -657,6 +659,7 @@ export const STRINGS: Record<LangKey, Strings> = {
     },
     today: {
       prayersTitle: '5 daglige bønner',
+      windowEnds: 'Går ut om {name}',
       habitsTitle: 'Gode vaner',
       addHabitPlaceholder: 'Legg til en god vane...',
       add: 'Legg til',
@@ -947,6 +950,7 @@ export const STRINGS: Record<LangKey, Strings> = {
     },
     today: {
       prayersTitle: 'الصلوات الخمس',
+      windowEnds: 'ينتهي بعد {name}',
       habitsTitle: 'الأعمال الصالحة',
       addHabitPlaceholder: 'أضف عملاً صالحاً...',
       add: 'إضافة',

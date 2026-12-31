@@ -82,6 +82,7 @@ export function VirdlyApp() {
   const {
     state,
     setState,
+    hydrated,
     lang,
     t,
     todayKey,
@@ -299,7 +300,8 @@ export function VirdlyApp() {
         <main>
           <ErrorBoundary lang={lang}>
             <Suspense fallback={lazyFallback}>
-              {activeTab === 'today' && (
+              {/* Time-dependent: prerendering it would hydrate against build-time markup. */}
+              {hydrated && activeTab === 'today' && (
                 <TodayView
                   state={state}
                   day={day}

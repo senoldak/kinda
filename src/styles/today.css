@@ -61,7 +61,7 @@
 }
 
 .quote-modal-sheet {
-  max-width: 440px;
+  max-width: calc(var(--u) * 440);
   padding: 1.35rem 1.4rem 1.1rem;
   display: flex;
   flex-direction: column;
@@ -84,8 +84,8 @@
 }
 
 .quote-modal-close {
-  width: 32px;
-  height: 32px;
+  width: calc(var(--u) * 32);
+  height: calc(var(--u) * 32);
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
@@ -135,8 +135,8 @@
 }
 
 .quote-nav-btn {
-  min-width: 40px;
-  min-height: 36px;
+  min-width: calc(var(--u) * 40);
+  min-height: calc(var(--u) * 36);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -194,7 +194,7 @@
 
 .qada-row {
   cursor: default;
-  min-height: 36px;
+  min-height: calc(var(--u) * 36);
   padding: 0.28rem 0.6rem;
 }
 
@@ -226,8 +226,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 30px;
-  min-height: 30px;
+  min-width: calc(var(--u) * 30);
+  min-height: calc(var(--u) * 30);
   border-radius: var(--radius-sm);
   border: none;
   background: transparent;
@@ -321,7 +321,7 @@
   z-index: 1;
   flex: 1;
   min-width: 0;
-  min-height: 41px;
+  min-height: calc(var(--u) * 41);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -356,8 +356,8 @@
 .dq-tile-plus10 {
   position: relative;
   z-index: 1;
-  min-width: 42px;
-  min-height: 31px;
+  min-width: calc(var(--u) * 42);
+  min-height: calc(var(--u) * 31);
   margin-inline-end: 0.26rem;
   padding: 0 0.46rem;
   border-radius: 8px;
@@ -402,6 +402,29 @@
   justify-content: space-between;
   gap: 0.5rem;
   padding: 0.1rem 0.1rem 0;
+}
+
+/* Labels stay on one line: shrink first, then drop the action to its own row */
+@media (max-width: 699px) {
+  .vird-subtabs {
+    flex-wrap: wrap;
+    gap: 0.35rem 0.5rem;
+  }
+
+  .vird-subtabs .card-tabs-text {
+    flex-wrap: wrap;
+    gap: 0.2rem 0.6rem;
+  }
+
+  .vird-subtabs .card-tab-link {
+    font-size: clamp(0.86rem, 3.9vw, 1.04rem);
+    white-space: nowrap;
+  }
+
+  .vird-subtabs .dq-chart-link {
+    margin-inline-start: auto;
+    white-space: nowrap;
+  }
 }
 
 .vird-add-form {
@@ -489,7 +512,7 @@
 
 .tm-day-cell {
   aspect-ratio: 1;
-  min-height: 28px;
+  min-height: calc(var(--u) * 28);
   border-radius: 8px;
   background: var(--paper-tint);
   color: var(--ink-muted);
@@ -537,7 +560,7 @@
   font-size: 0.82rem;
   font-weight: 700;
   color: var(--ink-muted);
-  min-height: 32px;
+  min-height: calc(var(--u) * 32);
   padding: 0.2rem 0.48rem;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -669,7 +692,7 @@
 .dq-tab.active {
   background: var(--accent);
   border-color: var(--accent-dark);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .daily-quest-dua {
@@ -710,9 +733,9 @@
   display: flex;
   align-items: center;
   gap: 1rem;
-  min-width: 220px;
+  min-width: calc(var(--u) * 220);
   flex: 1;
-  max-width: 340px;
+  max-width: calc(var(--u) * 340);
 }
 
 /* Bento Grid */
@@ -729,14 +752,90 @@
   align-items: start;
 }
 
-@media (min-width: 820px) {
+@media (min-width: 700px) {
   .bento-stack {
     gap: 1.65rem;
   }
 
   .bento-grid {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
-    gap: 1.15rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.65rem 2rem;
+  }
+}
+
+/* Tablet and up: paired sections share a row instead of stretching full width */
+@media (min-width: 700px) {
+  .today-view,
+  .journey-view {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2rem;
+    align-items: start;
+  }
+
+  .today-view > :not(.dq-section):not(.prayer-section),
+  .journey-view > :not(.journey-half) {
+    grid-column: 1 / -1;
+  }
+
+  .today-view > .dq-section > .dq-card-head,
+  .today-view > .prayer-section > .card-head {
+    min-height: 1.9rem;
+    margin-bottom: 0;
+  }
+
+  .prayer-list.dua-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 2rem;
+  }
+
+  .dua-list > .prayer-item {
+    align-content: start;
+    justify-content: flex-start;
+  }
+
+  /* Goals and habits on one side, the hatim grid on the other */
+  .vird-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    column-gap: 2rem;
+    align-items: start;
+  }
+
+  .vird-cols > :nth-child(2) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
+@media (min-width: 960px) {
+  .strip-title {
+    font-size: 1.8rem;
+  }
+
+  .tm-period-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .tm-days-grid {
+    grid-template-columns: repeat(5, 1fr);
+    margin-top: auto;
+    padding-top: 0.6rem;
+  }
+}
+
+.vird-cols {
+  gap: inherit;
+}
+
+@media (max-width: 699px) {
+  .vird-cols {
+    display: flex;
+    flex-direction: column;
   }
 }
 
@@ -749,7 +848,7 @@
   box-shadow: var(--shadow-card);
 }
 
-@media (min-width: 820px) {
+@media (min-width: 700px) {
   .card {
     padding: 1.35rem;
   }
@@ -842,7 +941,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.65rem;
-  min-height: 43px;
+  min-height: calc(var(--u) * 43);
   padding: 0.5rem 0.68rem;
   border-radius: var(--radius-sm);
   background: var(--paper-elevated);
@@ -860,7 +959,17 @@
 }
 
 .prayer-item.is-current {
-  background: var(--paper-elevated);
+  min-height: calc(var(--u) * 50);
+}
+
+/* Pseudo-element, not box-shadow: block and arcade themes own the row shadow */
+.prayer-item.is-current::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--accent);
+  border-radius: inherit;
+  pointer-events: none;
 }
 
 .prayer-item.sealed {
@@ -898,37 +1007,41 @@
   gap: 0.45rem;
 }
 
+.prayer-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.prayer-ends {
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--accent);
+}
+
 .prayer-sep {
   color: var(--ink-faint);
   font-weight: 700;
 }
 
+/* Quiet by color, not opacity: past times stay readable and markable */
 .prayer-item.is-passed {
-  min-height: 37px;
-  padding: 0.34rem 0.68rem;
-  opacity: 0.5;
+  min-height: calc(var(--u) * 38);
+  padding-block: 0.34rem;
 }
 
-.prayer-item.is-passed:hover {
-  opacity: 0.85;
+.prayer-item.is-passed .prayer-name,
+.prayer-item.is-future .prayer-name {
+  font-weight: 600;
+  color: var(--ink-muted);
 }
 
-.prayer-item.is-passed.sealed {
-  opacity: 0.45;
-}
-
-.prayer-item.is-passed .prayer-icon {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
-}
-
-.prayer-item.is-passed .prayer-name {
-  font-size: 0.86rem;
-}
-
-.prayer-item.is-passed .prayer-hint {
-  font-size: 0.77rem;
+/* Muted ink falls under 4.5:1 on the accent tint */
+.prayer-item.is-passed.sealed .prayer-name,
+.prayer-item.sealed .prayer-hint,
+.prayer-item.is-next .prayer-hint {
+  color: color-mix(in srgb, var(--ink) 50%, var(--ink-muted));
 }
 
 .prayer-item.is-next {
@@ -938,8 +1051,11 @@
 }
 
 .prayer-item.is-future {
-  opacity: 0.36;
   cursor: default;
+}
+
+.prayer-item.is-future .prayer-icon {
+  color: var(--ink-faint);
 }
 
 .prayer-fill {
@@ -982,8 +1098,8 @@
 }
 
 .prayer-icon {
-  width: 25px;
-  height: 25px;
+  width: calc(var(--u) * 25);
+  height: calc(var(--u) * 25);
   border-radius: var(--radius-sm);
   background: transparent;
   border: none;
@@ -1019,7 +1135,7 @@
 }
 
 .chip {
-  min-height: 34px;
+  min-height: calc(var(--u) * 34);
   padding: 0.32rem 0.68rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--rule-strong);
@@ -1055,7 +1171,7 @@
 
 .habit-btn {
   flex: 1;
-  min-height: 44px;
+  min-height: calc(var(--u) * 44);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1077,8 +1193,8 @@
 }
 
 .habit-check {
-  width: 22px;
-  height: 22px;
+  width: calc(var(--u) * 22);
+  height: calc(var(--u) * 22);
   border-radius: 7px;
   border: 1.5px solid var(--rule-strong);
   background: var(--paper-elevated);

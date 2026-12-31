@@ -198,6 +198,7 @@ export function VirdView({
             </form>
           )}
 
+          <div class="vird-cols">
           <div class="dq-list">
             {state.virdGoals.map((goal: VirdGoal) => {
               const current = day.virdProgress[goal.id] ?? 0;
@@ -374,6 +375,7 @@ export function VirdView({
               </button>
             </form>
           </section>
+          </div>
         </>
       )}
     </div>

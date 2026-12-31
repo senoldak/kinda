@@ -246,6 +246,8 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
       </div>
 
       {/* Görünüm & Dil */}
+      <div class="settings-cols">
+      <div class="settings-col">
       <section class="today-section" aria-labelledby="set-appearance">
         <h3 id="set-appearance" class="dq-card-title">
           {t.settings.language} · {t.settings.typography}
@@ -548,6 +550,8 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
       </section>
 
       {/* Vakit Düzeltmeleri */}
+      </div>
+      <div class="settings-col">
       <section class="today-section" aria-label={t.settings.timeOffsets}>
         <div class="dq-card-head">
           <h3 class="dq-card-title">{t.settings.timeOffsets}</h3>
@@ -714,6 +718,8 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
           </form>
         )}
       </section>
+      </div>
+      </div>
     </div>
   );
 }

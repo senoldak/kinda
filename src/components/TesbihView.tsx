@@ -291,7 +291,7 @@ export function TesbihView({
         );
 
   return (
-    <div class="bento-stack">
+    <div class="bento-stack tesbih-view">
       <div class="tesbih-tabs-bare" role="tablist" aria-label={t.ui.tesbihatTimes}>
         {PRAYERS.map((p) => (
           <button

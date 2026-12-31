@@ -31,7 +31,7 @@
 
 .badge-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--u) * 175), 1fr));
   gap: 0.75rem;
 }
 
@@ -182,8 +182,8 @@
 }
 
 .badge-icon {
-  width: 34px;
-  height: 34px;
+  width: calc(var(--u) * 34);
+  height: calc(var(--u) * 34);
   border-radius: 10px;
   background: var(--paper-elevated);
   color: var(--sand);
@@ -277,7 +277,7 @@
   transform: scale(0.96);
 }
 
-@media (min-width: 820px) {
+@media (min-width: 960px) {
   .fab-sayac {
     display: inline-flex;
   }
@@ -300,7 +300,7 @@
 
 .modal-sheet {
   width: 100%;
-  max-width: 390px;
+  max-width: calc(var(--u) * 390);
   background: var(--paper-elevated);
   border: 1px solid var(--rule);
   border-radius: var(--radius-lg);
@@ -367,8 +367,8 @@
 
 .dial-close {
   flex-shrink: 0;
-  width: 38px;
-  height: 38px;
+  width: calc(var(--u) * 38);
+  height: calc(var(--u) * 38);
   border-radius: 12px;
   font-size: 1.25rem;
 }
@@ -382,8 +382,8 @@
 }
 
 .tesbih-dial.is-compact {
-  width: 210px;
-  height: 210px;
+  width: calc(var(--u) * 210);
+  height: calc(var(--u) * 210);
 }
 
 .dial-caption {
@@ -409,7 +409,7 @@
 }
 
 .dial-chip {
-  min-height: 36px;
+  min-height: calc(var(--u) * 36);
   padding: 0.3rem 0.35rem;
   border-radius: 10px;
   border: 1px solid var(--rule);

@@ -93,7 +93,7 @@ export function HatimCard({
             key={delta}
             type="button"
             class="dq-tile-plus10 tabular"
-            style={{ minHeight: '34px', paddingInline: '0.65rem' }}
+            style={{ minHeight: 'calc(var(--u) * 34)', paddingInline: '0.65rem' }}
             disabled={delta < 0 ? progress.currentPage <= 0 : progress.currentPage >= progress.totalPages}
             onClick={() => onAdvancePages(delta)}
           >
@@ -115,7 +115,7 @@ export function HatimCard({
           }}
         >
           <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{t.hatim.completeTitle}</span>
-          <button type="button" class="btn btn-primary" style={{ minHeight: '34px' }} onClick={onResetHatim}>
+          <button type="button" class="btn btn-primary" style={{ minHeight: 'calc(var(--u) * 34)' }} onClick={onResetHatim}>
             {t.hatim.startNew}
           </button>
         </div>
@@ -142,7 +142,7 @@ export function HatimCard({
               aria-label={fmt(t.hatim.juzAria, String(juz))}
               class={`btn tabular ${done ? 'btn-primary' : ''}`}
               style={{
-                minHeight: '36px',
+                minHeight: 'calc(var(--u) * 36)',
                 padding: '0.2rem',
                 fontSize: '0.8rem',
                 fontWeight: done || isOpen ? 700 : 500,
@@ -185,7 +185,7 @@ export function HatimCard({
                   type="button"
                   class={`btn tabular ${read ? 'btn-primary' : ''}`}
                   style={{
-                    minHeight: '32px',
+                    minHeight: 'calc(var(--u) * 32)',
                     padding: '0.15rem',
                     fontSize: '0.75rem',
                   }}

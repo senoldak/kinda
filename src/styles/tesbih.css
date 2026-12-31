@@ -169,7 +169,7 @@
 
 .subhaneke-list {
   width: 100%;
-  max-width: 480px;
+  max-width: calc(var(--u) * 480);
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
@@ -211,8 +211,8 @@
 .reader-dial {
   position: relative;
   margin-top: 0.4rem;
-  width: 156px;
-  height: 156px;
+  width: calc(var(--u) * 156);
+  height: calc(var(--u) * 156);
   border-radius: 50%;
   background: var(--paper);
   border: 1.5px solid var(--rule-strong);
@@ -281,8 +281,8 @@
 }
 
 .reader-done-badge {
-  width: 54px;
-  height: 54px;
+  width: calc(var(--u) * 54);
+  height: calc(var(--u) * 54);
   border-radius: 50%;
   background: var(--sand-soft);
   color: var(--sand-dark);
@@ -325,7 +325,7 @@
 
 .tesbih-phrase {
   text-align: center;
-  max-width: 380px;
+  max-width: calc(var(--u) * 380);
 }
 
 .tesbih-arabic {
@@ -346,8 +346,8 @@
 
 .tesbih-dial {
   position: relative;
-  width: 248px;
-  height: 248px;
+  width: calc(var(--u) * 248);
+  height: calc(var(--u) * 248);
   border-radius: 50%;
   background: var(--paper);
   border: 1.5px solid var(--rule-strong);
@@ -387,6 +387,57 @@
   font-weight: 700;
   color: var(--ink-muted);
   margin-top: 0.2rem;
+}
+
+/* One centered reading column; the counter is the largest thing on a big screen */
+.tesbih-view {
+  width: 100%;
+  max-width: 46rem;
+  margin-inline: auto;
+}
+
+.qibla-dial {
+  position: relative;
+  width: min(calc(var(--u) * 272), 78vw);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+
+@media (min-width: 700px) and (min-height: 600px) {
+  .reader-dial {
+    width: calc(var(--u) * 216);
+    height: calc(var(--u) * 216);
+  }
+
+  .reader-dial-num {
+    font-size: 3.4rem;
+  }
+
+  .tesbih-view .tesbih-dial {
+    width: calc(var(--u) * 312);
+    height: calc(var(--u) * 312);
+  }
+
+  .tesbih-view .tesbih-count {
+    font-size: 4.6rem;
+  }
+
+  .subhaneke-list {
+    max-width: 38rem;
+  }
+
+  .subhaneke-lead {
+    font-size: 1.2rem;
+  }
+
+  .reader-arabic {
+    font-size: 2.3rem;
+  }
+
+  .qibla-dial {
+    width: min(calc(var(--u) * 380), 46vh);
+  }
 }
 
 /* Vird Cards */
@@ -453,7 +504,7 @@
 
 /* Buttons & Inputs */
 .btn {
-  min-height: 42px;
+  min-height: calc(var(--u) * 42);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -466,6 +517,10 @@
   font-weight: 700;
   box-shadow: 0 2px 0 var(--rule-strong);
   transition: transform 0.08s ease, background-color 0.14s ease;
+}
+
+form .btn {
+  white-space: nowrap;
 }
 
 .btn:hover {
@@ -488,6 +543,11 @@
   background: var(--accent-mid);
 }
 
+/* The resting face is already light in the dark theme, so hover goes lighter */
+:root[data-theme='dark'] .btn-primary:hover {
+  background: #93b7cb;
+}
+
 .btn-danger {
   background: var(--danger-soft);
   border-color: var(--danger);
@@ -505,8 +565,8 @@
 }
 
 .icon-btn {
-  min-width: 36px;
-  min-height: 36px;
+  min-width: calc(var(--u) * 36);
+  min-height: calc(var(--u) * 36);
   border-radius: 10px;
   border: 1px solid var(--rule-strong);
   background: var(--paper-elevated);
@@ -522,7 +582,7 @@
 }
 
 .input {
-  min-height: 42px;
+  min-height: calc(var(--u) * 42);
   padding: 0.5rem 0.85rem;
   border-radius: 12px;
   border: 1px solid var(--rule-strong);

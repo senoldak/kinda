@@ -24,6 +24,7 @@ import {
 } from '../lib/threeMonthsData';
 import {
   fetchDiyanetPrayerTimes,
+  formatRemaining,
   formatTimeInZone,
   getNextPrayerInfo,
   getPrayerDateTimesForCity,
@@ -157,6 +158,11 @@ export function TodayView({
     offsets: timeOffsets,
     overrideTimes,
   });
+  // Fajr is the only prayer whose window closes before the next one opens.
+  const fajrMinutesLeft =
+    prayerDates.sunrise && nowTick >= prayerDates.fajr && nowTick < prayerDates.sunrise
+      ? (prayerDates.sunrise.getTime() - nowTick.getTime()) / 60000
+      : null;
   const tomorrowDate = new Date(
     nowTick.getFullYear(),
     nowTick.getMonth(),
@@ -272,7 +278,7 @@ export function TodayView({
   const ramadanQuest = dailyQuests.find((q) => q.id === 'af-duasi');
 
   return (
-    <div class="bento-stack">
+    <div class="bento-stack today-view">
       <section class="today-hero-bare" aria-label={t.ui.daySummary}>
         <p class="strip-date">
           {todayLabel} · {hijriLabel}
@@ -476,7 +482,7 @@ export function TodayView({
         )}
       </section>
 
-      <section class="today-section" aria-label={showQada ? t.today.qadaTitle : t.today.prayersTitle}>
+      <section class="today-section prayer-section" aria-label={showQada ? t.today.qadaTitle : t.today.prayersTitle}>
         <div class="card-head">
           <div class="card-tabs-text" role="tablist" aria-label={t.today.prayersTitle}>
             <button
@@ -627,16 +633,14 @@ export function TodayView({
               const isSealed = day.prayers[prayer.key] !== 'none';
               const time = prayerTimes[prayer.key];
               const isNext = nextPrayer.nextTodayIndex === idx;
-              const isCurrent =
-                nextPrayer.nextTodayIndex === -1
-                  ? idx === 4
-                  : idx === nextPrayer.nextTodayIndex - 1;
               const isFuture =
                 nextPrayer.nextTodayIndex !== -1 && idx >= nextPrayer.nextTodayIndex;
-              const isPassed =
-                nextPrayer.nextTodayIndex === -1
-                  ? idx < 4
-                  : idx < nextPrayer.nextTodayIndex - 1;
+              const isLatest =
+                idx === (nextPrayer.nextTodayIndex === -1 ? 4 : nextPrayer.nextTodayIndex - 1);
+              const fajrEnded =
+                prayer.key === 'fajr' && prayerDates.sunrise !== null && fajrMinutesLeft === null;
+              const isCurrent = isLatest && !fajrEnded;
+              const isPassed = !isFuture && !isCurrent;
               return (
                 <button
                   key={prayer.key}
@@ -661,10 +665,25 @@ export function TodayView({
                     <span class="prayer-icon">
                       <IconPrayer prayer={prayer.key} />
                     </span>
-                    <div class="prayer-inline">
-                      <span class="prayer-name">{t.prayers[prayer.key]}</span>
-                      <span class="prayer-sep" aria-hidden="true">·</span>
-                      <span class="prayer-hint tabular">{time}</span>
+                    <div class="prayer-label">
+                      <div class="prayer-inline">
+                        <span class="prayer-name">{t.prayers[prayer.key]}</span>
+                        <span class="prayer-sep" aria-hidden="true">·</span>
+                        <span class="prayer-hint tabular">
+                          <bdi>{time}</bdi>
+                          {prayer.key === 'fajr' && prayerTimes.sunrise && (
+                            <>
+                              {' – '}
+                              <bdi>{prayerTimes.sunrise}</bdi>
+                            </>
+                          )}
+                        </span>
+                      </div>
+                      {prayer.key === 'fajr' && fajrMinutesLeft !== null && (
+                        <span class="prayer-ends tabular">
+                          {fmt(t.today.windowEnds, formatRemaining(fajrMinutesLeft, lang))}
+                        </span>
+                      )}
                     </div>
                   </div>
                   {isNext ? (

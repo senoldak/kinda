@@ -27,7 +27,7 @@ export function DuaLibraryView({ mode, lang, showArabic }: DuaLibraryViewProps) 
     : ASMA_UL_HUSNA;
 
   return mode === 'duas' ? (
-    <div class="prayer-list">
+    <div class="prayer-list dua-list">
       {allDuas.map((dua) => (
         <div
           key={dua.id}

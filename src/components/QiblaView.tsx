@@ -175,13 +175,7 @@ export function QiblaView({ state, onBack }: QiblaViewProps) {
         <div
           role="img"
           aria-label={`${copy.title}: ${qiblaAngle}°`}
-          style={{
-            position: 'relative',
-            width: 'min(272px, 78vw)',
-            aspectRatio: '1 / 1',
-            display: 'grid',
-            placeItems: 'center',
-          }}
+          class="qibla-dial"
         >
           <svg
             viewBox="0 0 260 260"

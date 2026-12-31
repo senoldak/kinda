@@ -88,7 +88,7 @@ button.heatmap-cell:focus-visible {
 
 .cal-day {
   aspect-ratio: 1;
-  min-height: 34px;
+  min-height: calc(var(--u) * 34);
   border: none;
   border-radius: 10px;
   background: var(--paper-elevated);
@@ -161,7 +161,7 @@ button.heatmap-cell:focus-visible {
 
 /* Day detail modal */
 .day-modal-sheet {
-  max-width: 460px;
+  max-width: calc(var(--u) * 460);
   max-height: 86vh;
   overflow-y: auto;
   display: flex;
@@ -287,8 +287,8 @@ button.heatmap-cell:focus-visible {
 }
 
 .day-habit-chip .habit-check {
-  width: 18px;
-  height: 18px;
+  width: calc(var(--u) * 18);
+  height: calc(var(--u) * 18);
   border-radius: 5px;
 }
 
@@ -317,7 +317,7 @@ button.heatmap-cell:focus-visible {
 }
 
 .set-offset-row {
-  min-height: 40px;
+  min-height: calc(var(--u) * 40);
   padding-block: 0.3rem;
 }
 
@@ -387,7 +387,7 @@ button.heatmap-cell:focus-visible {
   align-items: center;
   gap: 0.5rem;
   align-self: flex-start;
-  min-height: 40px;
+  min-height: calc(var(--u) * 40);
   padding: 0.42rem 0.75rem;
   border-radius: var(--radius-pill);
   border: 1.5px solid var(--rule);
@@ -513,7 +513,7 @@ button.heatmap-cell:focus-visible {
 }
 
 .btn-sm {
-  min-height: 32px;
+  min-height: calc(var(--u) * 32);
   padding: 0.3rem 0.65rem;
   font-size: 0.8rem;
 }
@@ -524,7 +524,7 @@ button.heatmap-cell:focus-visible {
   flex-direction: column;
   gap: 0.85rem;
   margin: 1.5rem auto;
-  max-width: 480px;
+  max-width: calc(var(--u) * 480);
   padding: 1.25rem;
   border-radius: var(--radius-md);
   border: 1px solid var(--rule-strong);
