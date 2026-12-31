@@ -64,4 +64,10 @@ export default defineConfig({
   site: 'https://virdly.pages.dev',
   output: 'static',
   integrations: [preact(), virdlyBuildPostProcess()],
+  vite: {
+    build: {
+      // Vite 8 defaults to Safari 16.4 and emits range media queries, which older phones ignore.
+      target: ['chrome87', 'edge88', 'firefox78', 'safari14'],
+    },
+  },
 });
