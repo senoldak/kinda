@@ -11,13 +11,6 @@ interface WakeLockNavigator {
   };
 }
 
-export function isWakeLockSupported(): boolean {
-  return (
-    typeof navigator !== 'undefined' &&
-    Boolean((navigator as unknown as WakeLockNavigator).wakeLock?.request)
-  );
-}
-
 /**
  * Keeps the screen awake while `active` is true. Re-acquires the lock when the
  * tab becomes visible again and gracefully no-ops where the API is unavailable.

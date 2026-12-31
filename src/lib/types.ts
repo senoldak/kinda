@@ -1,3 +1,7 @@
+import type { ThemeMode } from './themes';
+
+export type { ThemeMode };
+
 export type PrayerKey = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
 export type QadaKey = PrayerKey | 'witr';
 
@@ -42,19 +46,6 @@ export interface DayRecord {
   restDay?: boolean;
 }
 
-export type ThemeMode =
-  | 'light'
-  | 'sepia'
-  | 'dark'
-  | 'pop'
-  | 'block'
-  | 'arcade'
-  | 'space'
-  | 'sakura'
-  | 'ocean'
-  | 'matcha'
-  | 'sunset'
-  | 'retro';
 export type FontKey = 'sans' | 'display' | 'serif';
 export type FontScale = 'sm' | 'md' | 'lg';
 export type CalcMethod = 'mwl_hanafi' | 'diyanet';
@@ -115,8 +106,32 @@ export interface LevelInfo {
   progressPercent: number;
 }
 
+export type BadgeId =
+  | 'first-full-day'
+  | 'streak-7'
+  | 'tesbih-master'
+  | 'fajr-hero'
+  | 'kind-heart'
+  | 'vird-keeper'
+  | 'three-months-daily'
+  | 'three-months-10'
+  | 'recep-done'
+  | 'saban-done'
+  | 'ramazan-done'
+  | 'qada-keeper';
+
+export type WeeklyQuestId =
+  | 'weekly-prayers'
+  | 'weekly-three-months'
+  | 'weekly-tesbihat'
+  | 'weekly-habits'
+  | 'weekly-fajr-3'
+  | 'weekly-vird-3'
+  | 'weekly-qada-2'
+  | 'weekly-zikir-300';
+
 export interface BadgeInfo {
-  id: string;
+  id: BadgeId;
   title: string;
   description: string;
   unlocked: boolean;
@@ -125,7 +140,7 @@ export interface BadgeInfo {
 }
 
 export interface WeeklyQuest {
-  id: string;
+  id: WeeklyQuestId;
   title: string;
   xp: number;
   current: number;

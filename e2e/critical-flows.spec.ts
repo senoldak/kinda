@@ -187,4 +187,53 @@ test.describe('Virdly critical E2E flows', () => {
     expect(migrated).toContain('"version":2');
     expect(migrated).toContain('"lang":"nb"');
   });
+
+  test('every tab opens offline after a single visit', async ({ page, context }) => {
+    // sw-register.js skips localhost and 127.0.0.1; *.localhost is still a secure context.
+    const origin = 'http://virdly.localhost:4321';
+    await page.goto(origin);
+    await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+    await page.waitForLoadState('load');
+
+    await context.setOffline(true);
+    for (const tab of ['today', 'tesbih', 'vird', 'journey', 'settings', 'qibla']) {
+      await page.goto(`${origin}/?tab=${tab}`);
+      await expect(page.locator('main > .bento-stack'), tab).toBeVisible();
+      await expect(page.locator('.error-boundary-card'), tab).toHaveCount(0);
+    }
+  });
+
+  test('stored data with an unknown field survives and offers the original copy', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      if (window.localStorage.getItem('virdly_state_v2')) return;
+      window.localStorage.setItem(
+        'virdly_state_v2',
+        JSON.stringify({
+          version: 2,
+          settings: { lang: 'tr', haptics: false, sound: false, theme: 'neon' },
+          virdGoals: [],
+          habits: [],
+          customZikirs: [],
+          days: {
+            '2026-12-01': {
+              date: '2026-12-01',
+              prayers: { fajr: 'on_time' },
+              tesbihat: {},
+              customZikirCounts: {},
+              virdProgress: {},
+              habitsDone: [],
+            },
+          },
+        }),
+      );
+    });
+    await page.goto('/');
+    const download = page.waitForEvent('download');
+    await page.getByRole('alert').getByRole('button', { name: 'Yedek İndir' }).click();
+    expect((await download).suggestedFilename()).toContain('recovery');
+    const stored = await page.evaluate(() => window.localStorage.getItem('virdly_state_v2'));
+    expect(stored).toContain('2026-12-01');
+  });
 });

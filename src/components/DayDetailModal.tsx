@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'preact/hooks';
+import { getDailyQuests } from '../lib/dailyQuests';
 import { PRAYERS, TESBIHAT_SET, getMissedPrayers } from '../lib/defaults';
 import { getDayRecord } from '../lib/gamification';
 import { formatHijriDate, getHijriDate } from '../lib/hijri';
 import { fmt, getLocale, localizeDefault, localizeGoal, STRINGS } from '../lib/i18n';
-import { getActiveThreeMonthsSlot, getThreeMonthsPeriodPhrase } from '../lib/threeMonthsData';
 import type {
   VirdlyState,
   LangKey,
@@ -75,39 +75,10 @@ export function DayDetailModal({
   const dayHijri = getHijriDate(date, offset);
   const isPast = dateKey < todayKey;
   const showArabic = Boolean(state.settings.showArabic) || lang === 'ar';
-  const activeSlot = getActiveThreeMonthsSlot(dayHijri);
   const missed = isPast ? getMissedPrayers(day) : [];
   const missedLabels = missed.map((k) => t.prayers[k]).join(', ');
 
-  const quests: {
-    id: string;
-    label: string;
-    target: number;
-    arabic?: string;
-  }[] = [
-    ...(activeSlot
-      ? [
-          {
-            id: activeSlot.period.id,
-            label: getThreeMonthsPeriodPhrase(activeSlot.period, lang),
-            target: activeSlot.period.target,
-          },
-        ]
-      : []),
-    { id: 'istighfar', label: t.today.dailyQuestIstighfar, target: 100 },
-    { id: 'tevhid', label: t.today.dailyQuestTevhid, target: 100 },
-    { id: 'ihlas', label: t.today.dailyQuestIhlas, target: 100 },
-    ...(dayHijri.isRamadan
-      ? [
-          {
-            id: 'af-duasi',
-            label: t.today.dailyQuestAf,
-            target: 100,
-            arabic: 'اللَّهُمَّ إِنَّكَ عَفُوٌّ كَرِيمٌ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي',
-          },
-        ]
-      : []),
-  ];
+  const quests = getDailyQuests(dayHijri, lang);
 
   return (
     <div

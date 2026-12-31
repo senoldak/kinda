@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "generate:pwa-assets": "node scripts/generate-pwa-assets.mjs",
-    "deploy": "npm run build && wrangler pages deploy dist --project-name virdly"
+    "verify": "npm test && npm run check && npm run build && npm run test:e2e",
+    "deploy": "node scripts/assert-clean-tree.mjs && npm run verify && wrangler pages deploy dist --project-name virdly"
   },
   "dependencies": {
     "@astrojs/preact": "^6.1.7",

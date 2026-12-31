@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { getDailyQuests } from '../lib/dailyQuests';
 import { formatDateKey, getMissedPrayers, PRAYERS } from '../lib/defaults';
 import {
   countCompletedPrayers,
@@ -20,7 +21,6 @@ import {
 import {
   countThreeMonthsCompleted,
   getActiveThreeMonthsSlot,
-  getThreeMonthsPeriodPhrase,
 } from '../lib/threeMonthsData';
 import {
   fetchDiyanetPrayerTimes,
@@ -225,37 +225,7 @@ export function TodayView({
   const pendingMissed = yesterdayKey < todayKey ? getMissedPrayers(state.days[yesterdayKey]) : [];
   const pendingMissedLabels = pendingMissed.map((k) => t.prayers[k]).join(', ');
 
-  const dailyQuests: {
-    id: string;
-    label: string;
-    target: number;
-    text?: string;
-    arabic?: string;
-  }[] = [
-    ...(activeThreeMonths
-      ? [
-          {
-            id: activeThreeMonths.period.id,
-            label: getThreeMonthsPeriodPhrase(activeThreeMonths.period, lang),
-            target: activeThreeMonths.period.target,
-          },
-        ]
-      : []),
-    { id: 'istighfar', label: t.today.dailyQuestIstighfar, target: 100 },
-    { id: 'tevhid', label: t.today.dailyQuestTevhid, target: 100 },
-    { id: 'ihlas', label: t.today.dailyQuestIhlas, target: 100 },
-    ...(hijri.isRamadan
-      ? [
-          {
-            id: 'af-duasi',
-            label: t.today.dailyQuestAf,
-            target: 100,
-            text: t.today.dailyQuestAfText,
-            arabic: 'اللَّهُمَّ إِنَّكَ عَفُوٌّ كَرِيمٌ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي',
-          },
-        ]
-      : []),
-  ];
+  const dailyQuests = getDailyQuests(hijri, lang);
 
   const completedQuestsCount = dailyQuests.filter(
     (q) => (day.customZikirCounts[q.id] ?? 0) >= q.target,

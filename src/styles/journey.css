@@ -5,12 +5,6 @@
   gap: 5px;
 }
 
-.heatmap-col {
-  display: grid;
-  grid-template-rows: repeat(7, 1fr);
-  gap: 5px;
-}
-
 .heatmap-cell {
   aspect-ratio: 1;
   border-radius: 4px;
@@ -39,15 +33,6 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 0.65rem;
-}
-
-.stat-mini {
-  padding: 0.9rem 0.75rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 0.15rem;
 }
 
 .stat-mini-bare {
@@ -117,14 +102,6 @@
   font-size: 0.88rem;
 }
 
-.heatmap-grid.is-wide {
-  gap: 3px;
-}
-
-.heatmap-grid.is-wide .heatmap-col {
-  gap: 3px;
-}
-
 .badge-card-bare {
   padding: 0.85rem 0.9rem;
   border-radius: var(--radius-md);
@@ -162,37 +139,6 @@
   color: var(--ink);
 }
 
-.badge-card {
-  padding: 1rem;
-  border-radius: 14px;
-  border: 1px solid var(--rule);
-  background: var(--paper);
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.badge-card.unlocked {
-  background: var(--sand-soft);
-  border-color: var(--sand);
-}
-
-.badge-card.locked {
-  opacity: 0.55;
-}
-
-.badge-icon {
-  width: calc(var(--u) * 34);
-  height: calc(var(--u) * 34);
-  border-radius: 10px;
-  background: var(--paper-elevated);
-  color: var(--sand);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 0.25rem;
-}
-
 .badge-name {
   font-family: var(--font-display);
   font-weight: 700;
@@ -208,21 +154,6 @@
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-}
-
-.quest-card {
-  padding: 0.95rem 1rem;
-  border-radius: 14px;
-  background: var(--paper);
-  border: 1px solid var(--rule);
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.quest-card.done {
-  background: var(--accent-soft);
-  border-color: var(--accent);
 }
 
 .quest-head {
@@ -426,4 +357,3 @@
   border-color: var(--accent);
   color: var(--accent);
 }
-

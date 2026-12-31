@@ -12,24 +12,30 @@ function virdlyBuildPostProcess() {
       'astro:build:done': ({ dir }) => {
         const outDir = fileURLToPath(dir);
 
-        // 1. Stamp deterministic build hash into dist/sw.js
+        // 1. Stamp a content hash and the asset list into dist/sw.js
         const swPath = path.join(outDir, 'sw.js');
-        if (fs.existsSync(swPath)) {
-          const hash = createHash('sha256');
-          const astroDir = path.join(outDir, '_astro');
-          if (fs.existsSync(astroDir)) {
-            const files = fs.readdirSync(astroDir).sort();
-            for (const file of files) {
-              hash.update(file);
-              hash.update(fs.readFileSync(path.join(astroDir, file)));
-            }
-          } else {
-            hash.update(String(Date.now()));
-          }
-          const buildHash = hash.digest('hex').slice(0, 10);
-          const swSource = fs.readFileSync(swPath, 'utf8');
-          fs.writeFileSync(swPath, swSource.replace(/__BUILD_HASH__/g, buildHash), 'utf8');
+        const files = fs
+          .readdirSync(outDir, { recursive: true, withFileTypes: true })
+          .filter((entry) => entry.isFile())
+          .map((entry) => path.join(entry.parentPath, entry.name))
+          .filter((file) => file !== swPath)
+          .sort();
+        const hash = createHash('sha256');
+        const buildAssets = [];
+        for (const file of files) {
+          const url = `/${path.relative(outDir, file).split(path.sep).join('/')}`;
+          hash.update(url);
+          hash.update(fs.readFileSync(file));
+          if (/^\/_astro\/.+\.(js|css)$/.test(url)) buildAssets.push(url);
         }
+        const swSource = fs.readFileSync(swPath, 'utf8');
+        const stamped = swSource
+          .replace('__BUILD_HASH__', hash.digest('hex').slice(0, 10))
+          .replace('/* __BUILD_ASSETS__ */ []', JSON.stringify(buildAssets));
+        if (buildAssets.length === 0 || /__BUILD_\w+__/.test(stamped)) {
+          throw new Error('virdlyBuildPostProcess: failed to stamp dist/sw.js');
+        }
+        fs.writeFileSync(swPath, stamped, 'utf8');
 
         // 2. Replace script-src 'unsafe-inline' with exact SHA-256 hashes of Astro hydration scripts
         const indexPath = path.join(outDir, 'index.html');

@@ -1,4 +1,5 @@
 import { Component, type ComponentChildren } from 'preact';
+import { downloadJson } from '../lib/download';
 import { STRINGS } from '../lib/i18n';
 import { LEGACY_STORAGE_KEY, STORAGE_KEY } from '../lib/storage';
 import type { LangKey } from '../lib/types';
@@ -28,13 +29,7 @@ function downloadRawBackup(prefix: string): void {
       window.localStorage.getItem(STORAGE_KEY) ??
       window.localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return;
-    const blob = new Blob([raw], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${prefix}-recovery-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadJson(`${prefix}-recovery`, raw);
   } catch {
     // Ignore recovery download failures
   }

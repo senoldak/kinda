@@ -231,10 +231,3 @@ export const ASMA_UL_HUSNA: AsmaEntry[] = RAW_ASMA.map(
     meaning: { tr, nb, ar },
   }),
 );
-
-export function getDailyDua(date: Date = new Date()): DuaEntry {
-  const start = new Date(date.getFullYear(), 0, 0);
-  const diff = date.getTime() - start.getTime();
-  const dayOfYear = Math.floor(diff / 86_400_000);
-  return DAILY_DUAS[Math.abs(dayOfYear) % DAILY_DUAS.length]!;
-}

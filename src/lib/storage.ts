@@ -1,11 +1,17 @@
-import { createInitialState } from './defaults';
-import type { VirdlyState, LegacyVirdlyStateV1 } from './types';
+import { createEmptyDay, createInitialState } from './defaults';
+import { createInitialHatim } from './hatim';
+import { THEMES } from './themes';
+import type { DayRecord, HatimState, VirdlyState, LegacyVirdlyStateV1 } from './types';
 
 export const CURRENT_SCHEMA_VERSION = 2;
 export const STORAGE_KEY = 'virdly_state_v2';
 export const LEGACY_STORAGE_KEY = 'kinda_state_v1';
 
-export const MAX_IMPORT_BYTES = 512 * 1024;
+/** Original text of a stored state that could not be read in full. */
+export const UNREADABLE_STATE_KEY = 'virdly_state_unreadable';
+
+/** Fits a full MAX_DAYS export; anything the app can save must be importable. */
+export const MAX_IMPORT_CHARS = 8 * 1024 * 1024;
 export const MAX_ARRAY_ITEMS = 200;
 export const MAX_DAYS = 5000;
 export const MAX_THREE_MONTHS_ENTRIES = 5000;
@@ -25,20 +31,7 @@ const VALID_TESBIHAT_KEYS = new Set(['subhanallah', 'alhamdulillah', 'allahuakba
 const VALID_QADA_KEYS = new Set(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'witr']);
 const VALID_CALC_METHODS = new Set(['mwl_hanafi', 'diyanet']);
 const VALID_ASR_SCHOOLS = new Set(['hanafi', 'shafi']);
-const VALID_THEMES = new Set([
-  'light',
-  'sepia',
-  'dark',
-  'pop',
-  'block',
-  'arcade',
-  'space',
-  'sakura',
-  'ocean',
-  'matcha',
-  'sunset',
-  'retro',
-]);
+const VALID_THEMES = new Set<string>(THEMES.map((theme) => theme.key));
 const VALID_FONTS = new Set(['sans', 'display', 'serif']);
 const VALID_FONT_SCALES = new Set(['sm', 'md', 'lg']);
 
@@ -160,172 +153,168 @@ function isValidSettings(settings: unknown, requireBooleans: boolean): boolean {
   return true;
 }
 
+function isValidVirdGoal(g: unknown): boolean {
+  return (
+    isPlainObject(g) &&
+    !hasForbiddenOwnKey(g) &&
+    isSafeId(g.id, MAX_ID_LEN) &&
+    isSafeString(g.title, MAX_TITLE_LEN) &&
+    isSafeString(g.unit, MAX_UNIT_LEN) &&
+    isNonNegInt(g.target) &&
+    g.target >= 1
+  );
+}
+
+function isValidHabit(h: unknown): boolean {
+  return (
+    isPlainObject(h) &&
+    !hasForbiddenOwnKey(h) &&
+    isSafeId(h.id, MAX_ID_LEN) &&
+    isSafeString(h.title, MAX_TITLE_LEN)
+  );
+}
+
+function isValidCustomZikir(z: unknown): boolean {
+  return (
+    isPlainObject(z) &&
+    !hasForbiddenOwnKey(z) &&
+    isSafeId(z.id, MAX_ID_LEN) &&
+    isSafeString(z.title, MAX_TITLE_LEN) &&
+    isNonNegInt(z.target) &&
+    z.target >= 1
+  );
+}
+
+function isValidList(list: unknown, isValidItem: (item: unknown) => boolean): boolean {
+  return Array.isArray(list) && list.length <= MAX_ARRAY_ITEMS && list.every(isValidItem);
+}
+
+function isValidQada(qada: unknown): boolean {
+  if (!isPlainObject(qada) || hasForbiddenOwnKey(qada)) return false;
+  return Object.entries(qada).every(([k, count]) => VALID_QADA_KEYS.has(k) && isNonNegInt(count));
+}
+
+function isValidThreeMonthsEntry([k, done]: [string, unknown]): boolean {
+  return isSafeString(k, 64) && !FORBIDDEN_KEYS.has(k) && typeof done === 'boolean';
+}
+
+function isValidThreeMonthsLog(log: unknown): boolean {
+  if (!isPlainObject(log)) return false;
+  const entries = Object.entries(log);
+  return entries.length <= MAX_THREE_MONTHS_ENTRIES && entries.every(isValidThreeMonthsEntry);
+}
+
+function isValidDay(k: string, d: unknown): boolean {
+  if (!DATE_KEY_RE.test(k)) return false;
+  if (
+    !isPlainObject(d) ||
+    hasForbiddenOwnKey(d) ||
+    d.date !== k ||
+    !isPlainObject(d.prayers) ||
+    hasForbiddenOwnKey(d.prayers) ||
+    !isPlainObject(d.tesbihat) ||
+    hasForbiddenOwnKey(d.tesbihat) ||
+    !isPlainObject(d.customZikirCounts) ||
+    hasForbiddenOwnKey(d.customZikirCounts) ||
+    !isPlainObject(d.virdProgress) ||
+    hasForbiddenOwnKey(d.virdProgress) ||
+    !Array.isArray(d.habitsDone) ||
+    d.habitsDone.length > MAX_ARRAY_ITEMS
+  ) {
+    return false;
+  }
+
+  for (const [pk, status] of Object.entries(d.prayers)) {
+    if (!VALID_PRAYER_KEYS.has(pk)) return false;
+    if (typeof status !== 'string' || !VALID_PRAYER_STATUSES.has(status)) return false;
+  }
+
+  for (const [tk, count] of Object.entries(d.tesbihat)) {
+    if (!VALID_TESBIHAT_KEYS.has(tk) || !isNonNegInt(count, 33)) return false;
+  }
+
+  if (d.tesbihatSessionsDone !== undefined) {
+    if (!Array.isArray(d.tesbihatSessionsDone) || d.tesbihatSessionsDone.length > 5) {
+      return false;
+    }
+    for (const key of d.tesbihatSessionsDone) {
+      if (typeof key !== 'string' || !VALID_PRAYER_KEYS.has(key)) return false;
+    }
+  }
+
+  for (const [zk, count] of Object.entries(d.customZikirCounts)) {
+    if (!isSafeId(zk, MAX_ID_LEN) || !isFiniteNonNeg(count)) return false;
+  }
+
+  for (const [vk, count] of Object.entries(d.virdProgress)) {
+    if (!isSafeId(vk, MAX_ID_LEN) || !isFiniteNonNeg(count)) return false;
+  }
+
+  for (const hid of d.habitsDone) {
+    if (!isSafeId(hid, MAX_ID_LEN)) return false;
+  }
+
+  if (d.qadaPrayed !== undefined && !isFiniteNonNeg(d.qadaPrayed)) {
+    return false;
+  }
+  if (d.terawihDone !== undefined && typeof d.terawihDone !== 'boolean') {
+    return false;
+  }
+  if (d.restDay !== undefined && typeof d.restDay !== 'boolean') {
+    return false;
+  }
+  if (d.qadaAdded !== undefined) {
+    if (!Array.isArray(d.qadaAdded) || d.qadaAdded.length > 5) return false;
+    for (const key of d.qadaAdded) {
+      if (typeof key !== 'string' || !VALID_PRAYER_KEYS.has(key)) return false;
+    }
+  }
+  if (d.qadaPrayedByPrayer !== undefined) {
+    if (!isPlainObject(d.qadaPrayedByPrayer) || hasForbiddenOwnKey(d.qadaPrayedByPrayer)) {
+      return false;
+    }
+    for (const [key, count] of Object.entries(d.qadaPrayedByPrayer)) {
+      if (!VALID_QADA_KEYS.has(key)) return false;
+      if (!isFiniteNonNeg(count)) return false;
+    }
+  }
+  return true;
+}
+
+function isValidHatim(h: unknown): boolean {
+  if (!isPlainObject(h) || hasForbiddenOwnKey(h)) return false;
+  if (!isNonNegInt(h.currentPage, 604)) return false;
+  if (!Array.isArray(h.completedJuz) || h.completedJuz.length > 30) return false;
+  for (const j of h.completedJuz) {
+    if (typeof j !== 'number' || !Number.isInteger(j) || j < 1 || j > 30) return false;
+  }
+  if (
+    h.dailyPageTarget !== undefined &&
+    (!isNonNegInt(h.dailyPageTarget, 604) || h.dailyPageTarget < 1)
+  ) {
+    return false;
+  }
+  if (h.startedAt !== undefined && (!isSafeString(h.startedAt, 32) || !DATE_KEY_RE.test(h.startedAt))) {
+    return false;
+  }
+  return isNonNegInt(h.completedCount, MAX_HATIM_COMPLETED_COUNT);
+}
+
 function isValidStateCore(value: Record<string, unknown>, requireSettingsBooleans: boolean): boolean {
   if (hasForbiddenOwnKey(value)) return false;
   if (!isValidSettings(value.settings, requireSettingsBooleans)) return false;
-
-  if (!Array.isArray(value.virdGoals) || value.virdGoals.length > MAX_ARRAY_ITEMS) return false;
-  for (const g of value.virdGoals) {
-    if (
-      !isPlainObject(g) ||
-      hasForbiddenOwnKey(g) ||
-      !isSafeId(g.id, MAX_ID_LEN) ||
-      !isSafeString(g.title, MAX_TITLE_LEN) ||
-      !isSafeString(g.unit, MAX_UNIT_LEN) ||
-      !isNonNegInt(g.target) ||
-      g.target < 1
-    ) {
-      return false;
-    }
-  }
-
-  if (!Array.isArray(value.habits) || value.habits.length > MAX_ARRAY_ITEMS) return false;
-  for (const h of value.habits) {
-    if (
-      !isPlainObject(h) ||
-      hasForbiddenOwnKey(h) ||
-      !isSafeId(h.id, MAX_ID_LEN) ||
-      !isSafeString(h.title, MAX_TITLE_LEN)
-    ) {
-      return false;
-    }
-  }
-
-  if (!Array.isArray(value.customZikirs) || value.customZikirs.length > MAX_ARRAY_ITEMS) {
+  if (!isValidList(value.virdGoals, isValidVirdGoal)) return false;
+  if (!isValidList(value.habits, isValidHabit)) return false;
+  if (!isValidList(value.customZikirs, isValidCustomZikir)) return false;
+  if (value.qada !== undefined && !isValidQada(value.qada)) return false;
+  if (value.threeMonthsLog !== undefined && !isValidThreeMonthsLog(value.threeMonthsLog)) {
     return false;
   }
-  for (const z of value.customZikirs) {
-    if (
-      !isPlainObject(z) ||
-      hasForbiddenOwnKey(z) ||
-      !isSafeId(z.id, MAX_ID_LEN) ||
-      !isSafeString(z.title, MAX_TITLE_LEN) ||
-      !isNonNegInt(z.target) ||
-      z.target < 1
-    ) {
-      return false;
-    }
-  }
+  if (value.hatim !== undefined && !isValidHatim(value.hatim)) return false;
 
-  if (value.qada !== undefined) {
-    if (!isPlainObject(value.qada) || hasForbiddenOwnKey(value.qada)) return false;
-    for (const [k, count] of Object.entries(value.qada)) {
-      if (!VALID_QADA_KEYS.has(k) || !isNonNegInt(count)) return false;
-    }
-  }
-
-  if (value.threeMonthsLog !== undefined) {
-    if (!isPlainObject(value.threeMonthsLog) || hasForbiddenOwnKey(value.threeMonthsLog)) {
-      return false;
-    }
-    const entries = Object.entries(value.threeMonthsLog);
-    if (entries.length > MAX_THREE_MONTHS_ENTRIES) return false;
-    for (const [k, done] of entries) {
-      if (!isSafeString(k, 64) || typeof done !== 'boolean') return false;
-    }
-  }
-
-  if (!isPlainObject(value.days) || hasForbiddenOwnKey(value.days)) return false;
+  if (!isPlainObject(value.days)) return false;
   const dayEntries = Object.entries(value.days);
-  if (dayEntries.length > MAX_DAYS) return false;
-
-  for (const [k, d] of dayEntries) {
-    if (!DATE_KEY_RE.test(k)) return false;
-    if (
-      !isPlainObject(d) ||
-      hasForbiddenOwnKey(d) ||
-      d.date !== k ||
-      !isPlainObject(d.prayers) ||
-      hasForbiddenOwnKey(d.prayers) ||
-      !isPlainObject(d.tesbihat) ||
-      hasForbiddenOwnKey(d.tesbihat) ||
-      !isPlainObject(d.customZikirCounts) ||
-      hasForbiddenOwnKey(d.customZikirCounts) ||
-      !isPlainObject(d.virdProgress) ||
-      hasForbiddenOwnKey(d.virdProgress) ||
-      !Array.isArray(d.habitsDone) ||
-      d.habitsDone.length > MAX_ARRAY_ITEMS
-    ) {
-      return false;
-    }
-
-    for (const [pk, status] of Object.entries(d.prayers)) {
-      if (!VALID_PRAYER_KEYS.has(pk)) return false;
-      if (typeof status !== 'string' || !VALID_PRAYER_STATUSES.has(status)) return false;
-    }
-
-    for (const [tk, count] of Object.entries(d.tesbihat)) {
-      if (!VALID_TESBIHAT_KEYS.has(tk) || !isNonNegInt(count, 33)) return false;
-    }
-
-    if (d.tesbihatSessionsDone !== undefined) {
-      if (!Array.isArray(d.tesbihatSessionsDone) || d.tesbihatSessionsDone.length > 5) {
-        return false;
-      }
-      for (const key of d.tesbihatSessionsDone) {
-        if (typeof key !== 'string' || !VALID_PRAYER_KEYS.has(key)) return false;
-      }
-    }
-
-    for (const [zk, count] of Object.entries(d.customZikirCounts)) {
-      if (!isSafeId(zk, MAX_ID_LEN) || !isFiniteNonNeg(count)) return false;
-    }
-
-    for (const [vk, count] of Object.entries(d.virdProgress)) {
-      if (!isSafeId(vk, MAX_ID_LEN) || !isFiniteNonNeg(count)) return false;
-    }
-
-    for (const hid of d.habitsDone) {
-      if (!isSafeId(hid, MAX_ID_LEN)) return false;
-    }
-
-    if (d.qadaPrayed !== undefined && !isFiniteNonNeg(d.qadaPrayed)) {
-      return false;
-    }
-    if (d.terawihDone !== undefined && typeof d.terawihDone !== 'boolean') {
-      return false;
-    }
-    if (d.restDay !== undefined && typeof d.restDay !== 'boolean') {
-      return false;
-    }
-    if (d.qadaAdded !== undefined) {
-      if (!Array.isArray(d.qadaAdded) || d.qadaAdded.length > 5) return false;
-      for (const key of d.qadaAdded) {
-        if (typeof key !== 'string' || !VALID_PRAYER_KEYS.has(key)) return false;
-      }
-    }
-    if (d.qadaPrayedByPrayer !== undefined) {
-      if (!isPlainObject(d.qadaPrayedByPrayer) || hasForbiddenOwnKey(d.qadaPrayedByPrayer)) {
-        return false;
-      }
-      for (const [key, count] of Object.entries(d.qadaPrayedByPrayer)) {
-        if (!VALID_QADA_KEYS.has(key)) return false;
-        if (!isFiniteNonNeg(count)) return false;
-      }
-    }
-  }
-
-  if (value.hatim !== undefined) {
-    if (!isPlainObject(value.hatim) || hasForbiddenOwnKey(value.hatim)) return false;
-    const h = value.hatim;
-    if (!isNonNegInt(h.currentPage, 604)) return false;
-    if (!Array.isArray(h.completedJuz) || h.completedJuz.length > 30) return false;
-    for (const j of h.completedJuz) {
-      if (typeof j !== 'number' || !Number.isInteger(j) || j < 1 || j > 30) return false;
-    }
-    if (
-      h.dailyPageTarget !== undefined &&
-      (!isNonNegInt(h.dailyPageTarget, 604) || h.dailyPageTarget < 1)
-    ) {
-      return false;
-    }
-    if (h.startedAt !== undefined && (!isSafeString(h.startedAt, 32) || !DATE_KEY_RE.test(h.startedAt))) {
-      return false;
-    }
-    if (!isNonNegInt(h.completedCount, MAX_HATIM_COMPLETED_COUNT)) return false;
-  }
-
-  return true;
+  return dayEntries.length <= MAX_DAYS && dayEntries.every(([k, d]) => isValidDay(k, d));
 }
 
 export function isValidStateV1(value: unknown): value is LegacyVirdlyStateV1 {
@@ -371,29 +360,113 @@ function isQuotaError(err: unknown): boolean {
   );
 }
 
-export function loadState(): VirdlyState {
-  if (typeof window === 'undefined' || !window.localStorage) {
-    return createInitialState();
+/** Copies the fields of `source` onto `base` one by one, skipping those that break `isValid`. */
+function mergeValidFields<T extends object>(
+  base: T,
+  source: unknown,
+  isValid: (candidate: unknown) => boolean,
+): T {
+  if (!isPlainObject(source)) return base;
+  let result = base;
+  for (const [key, value] of Object.entries(source)) {
+    if (FORBIDDEN_KEYS.has(key)) continue;
+    const candidate = { ...result, [key]: value };
+    if (isValid(candidate)) result = candidate;
   }
+  return result;
+}
+
+function keepValidItems<T>(list: unknown, fallback: T[], isValidItem: (v: unknown) => boolean): T[] {
+  if (!Array.isArray(list)) return fallback;
+  return (list.filter(isValidItem) as T[]).slice(0, MAX_ARRAY_ITEMS);
+}
+
+/** Rebuilds a valid state from the readable parts of an invalid one. */
+function repairState(value: unknown): VirdlyState | null {
+  if (!isPlainObject(value)) return null;
+  const base = createInitialState();
+
+  const days: Record<string, DayRecord> = {};
+  const rawDays = isPlainObject(value.days) ? Object.entries(value.days) : [];
+  const datedDays = rawDays.filter(([k, d]) => DATE_KEY_RE.test(k) && isPlainObject(d));
+  // Keep the most recent days when there are more than the schema allows.
+  datedDays.sort(([a], [b]) => (a < b ? -1 : 1));
+  for (const [k, d] of datedDays.slice(-MAX_DAYS)) {
+    days[k] = isValidDay(k, d)
+      ? (d as unknown as DayRecord)
+      : mergeValidFields(createEmptyDay(k), d, (candidate) => isValidDay(k, candidate));
+  }
+
+  return {
+    ...base,
+    settings: mergeValidFields(base.settings, value.settings, (c) => isValidSettings(c, true)),
+    virdGoals: keepValidItems(value.virdGoals, base.virdGoals, isValidVirdGoal),
+    habits: keepValidItems(value.habits, base.habits, isValidHabit),
+    customZikirs: keepValidItems(value.customZikirs, base.customZikirs, isValidCustomZikir),
+    qada: mergeValidFields(base.qada!, value.qada, isValidQada),
+    ...(isPlainObject(value.hatim) && {
+      hatim: mergeValidFields<HatimState>(createInitialHatim(), value.hatim, isValidHatim),
+    }),
+    ...(isPlainObject(value.threeMonthsLog) && {
+      threeMonthsLog: Object.fromEntries(
+        Object.entries(value.threeMonthsLog)
+          .filter(isValidThreeMonthsEntry)
+          .slice(-MAX_THREE_MONTHS_ENTRIES),
+      ) as Record<string, boolean>,
+    }),
+    days,
+  };
+}
+
+function parseJson(raw: string): unknown {
   try {
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+export interface LoadResult {
+  state: VirdlyState;
+  /** The stored text when it was not fully readable; also kept under UNREADABLE_STATE_KEY. */
+  unreadableRaw: string | null;
+}
+
+export function loadState(): LoadResult {
+  let unreadableRaw: string | null = null;
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) {
+      return { state: createInitialState(), unreadableRaw };
+    }
     const rawV2 = window.localStorage.getItem(STORAGE_KEY);
     if (rawV2) {
-      const migrated = migrateState(JSON.parse(rawV2));
-      if (migrated) return migrated;
+      const parsed = parseJson(rawV2);
+      const migrated = migrateState(parsed);
+      if (migrated) return { state: migrated, unreadableRaw };
+
+      // The next save overwrites STORAGE_KEY, so set the original aside first.
+      unreadableRaw = rawV2;
+      try {
+        window.localStorage.setItem(UNREADABLE_STATE_KEY, rawV2);
+      } catch {
+        // No room for a second copy; the caller can still offer it for download.
+      }
+      const repaired = repairState(parsed);
+      if (repaired) return { state: repaired, unreadableRaw };
     }
 
     const rawV1 = window.localStorage.getItem(LEGACY_STORAGE_KEY);
     if (rawV1) {
-      const migrated = migrateState(JSON.parse(rawV1));
+      const migrated = migrateState(parseJson(rawV1));
       if (migrated) {
         saveState(migrated);
-        return migrated;
+        return { state: migrated, unreadableRaw };
       }
     }
-    return createInitialState();
   } catch {
-    return createInitialState();
+    // Storage is blocked (privacy mode); start fresh.
   }
+  return { state: createInitialState(), unreadableRaw };
 }
 
 export function saveState(state: VirdlyState): SaveResult {
@@ -413,7 +486,7 @@ export function exportStateJson(state: VirdlyState): string {
 }
 
 export function parseImportedState(raw: string): VirdlyState | null {
-  if (typeof raw !== 'string' || raw.length > MAX_IMPORT_BYTES) return null;
+  if (typeof raw !== 'string' || raw.length > MAX_IMPORT_CHARS) return null;
   try {
     const parsed: unknown = JSON.parse(raw);
     return migrateState(parsed);

@@ -140,7 +140,3 @@ export function formatLocalizedDate(
     month: 'long',
   }).format(date);
 }
-
-export function formatTurkishDate(date: Date = new Date()): string {
-  return formatLocalizedDate(date, 'tr');
-}

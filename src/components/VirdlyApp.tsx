@@ -1,8 +1,10 @@
 import { lazy, Suspense } from 'preact/compat';
 import { useEffect, useState } from 'preact/hooks';
+import { downloadJson } from '../lib/download';
 import { STRINGS } from '../lib/i18n';
 import { useVirdlyState } from '../lib/useVirdlyState';
-import type { LangKey } from '../lib/types';
+import { THEMES } from '../lib/themes';
+import type { LangKey, ThemeMode } from '../lib/types';
 import { ErrorBoundary } from './ErrorBoundary';
 import { IconBrand, IconCompass, IconFlame, IconNav, IconSettings, IconSpark } from './Icons';
 import { TodayView } from './TodayView';
@@ -39,27 +41,9 @@ const TABS: { key: NavTabKey }[] = [
   { key: 'journey' },
 ];
 
-const THEME_ICON_COLORS: Record<
-  string,
-  { bg: string; stroke: string; dot: string; paper: string; isDark: boolean }
-> = {
-  light: { bg: '#1C1F22', stroke: '#F7F7F5', dot: '#C99A5B', paper: '#f7f7f5', isDark: false },
-  sepia: { bg: '#2C241B', stroke: '#F2E9D8', dot: '#C99A5B', paper: '#f2e9d8', isDark: false },
-  dark: { bg: '#131619', stroke: '#ECEEF0', dot: '#7DA5BC', paper: '#131619', isDark: true },
-  pop: { bg: '#0D0A0F', stroke: '#FF4D9D', dot: '#FFB703', paper: '#0d0a0f', isDark: true },
-  block: { bg: '#2F5C1D', stroke: '#F3F6EC', dot: '#8C6239', paper: '#d9e4c8', isDark: false },
-  arcade: { bg: '#2563EB', stroke: '#FFFFFF', dot: '#EF4444', paper: '#e8eefc', isDark: false },
-  space: { bg: '#0B1020', stroke: '#38BDF8', dot: '#A78BFA', paper: '#0b1020', isDark: true },
-  sakura: { bg: '#E05A84', stroke: '#FFF5F7', dot: '#FDE8EF', paper: '#fff5f7', isDark: false },
-  ocean: { bg: '#0891B2', stroke: '#F7FCFD', dot: '#F97316', paper: '#e6f4f7', isDark: false },
-  matcha: { bg: '#455C3B', stroke: '#F1F3EB', dot: '#C28E54', paper: '#f1f3eb', isDark: false },
-  sunset: { bg: '#EA580C', stroke: '#FFF2E8', dot: '#DB2777', paper: '#fff2e8', isDark: false },
-  retro: { bg: '#120B24', stroke: '#2DD4BF', dot: '#E879F9', paper: '#120b24', isDark: true },
-};
-
-function applyThemeFaviconAndBar(theme: string) {
-  const c = THEME_ICON_COLORS[theme] ?? THEME_ICON_COLORS.light!;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" fill="${c.bg}"/><path d="M16 21C20.5 21 24.5 40 32 46C39.5 40 43.5 21 48 21" stroke="${c.stroke}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="19" r="5" fill="${c.dot}"/></svg>`;
+function applyThemeFaviconAndBar(theme: ThemeMode) {
+  const { icon, isDark, paper } = THEMES.find((th) => th.key === theme) ?? THEMES[0];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" fill="${icon.bg}"/><path d="M16 21C20.5 21 24.5 40 32 46C39.5 40 43.5 21 48 21" stroke="${icon.stroke}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="19" r="5" fill="${icon.dot}"/></svg>`;
   const href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
   let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
   if (!link) {
@@ -70,11 +54,11 @@ function applyThemeFaviconAndBar(theme: string) {
   link.type = 'image/svg+xml';
   link.href = href;
 
-  document.documentElement.style.colorScheme = c.isDark ? 'dark' : 'light';
+  document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
 
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (meta) {
-    meta.content = c.paper;
+    meta.content = paper;
   }
 }
 
@@ -95,6 +79,8 @@ export function VirdlyApp() {
     notify,
     storageQuotaError,
     dismissStorageQuotaError,
+    unreadableRaw,
+    dismissUnreadable,
     exportBackup,
     actions,
   } = useVirdlyState();
@@ -215,6 +201,29 @@ export function VirdlyApp() {
                 type="button"
                 class="btn btn-sm"
                 onClick={dismissStorageQuotaError}
+                aria-label={t.ui.dismiss}
+              >
+                ×
+              </button>
+            </div>
+          </div>
+        )}
+
+        {unreadableRaw !== null && (
+          <div class="system-banner system-banner-warn" role="alert">
+            <span>{t.ui.storageRecovered}</span>
+            <div class="system-banner-actions">
+              <button
+                type="button"
+                class="btn btn-sm"
+                onClick={() => downloadJson(`${t.ui.backupFilePrefix}-recovery`, unreadableRaw)}
+              >
+                {t.ui.downloadBackup}
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm"
+                onClick={dismissUnreadable}
                 aria-label={t.ui.dismiss}
               >
                 ×

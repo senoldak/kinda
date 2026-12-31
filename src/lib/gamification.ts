@@ -1,5 +1,7 @@
 import { createEmptyDay, formatDateKey, PRAYERS } from './defaults';
+import { STRINGS } from './i18n';
 import type {
+  BadgeId,
   BadgeInfo,
   DayRecord,
   HeatmapCell,
@@ -9,47 +11,8 @@ import type {
   WeeklyQuest,
 } from './types';
 
-const LEVEL_TITLES_BY_LANG: Record<LangKey, string[]> = {
-  tr: [
-    'İlk Adım',
-    'Yolcu',
-    'Gayretli',
-    'Muvazıp',
-    'Müdavim',
-    'Sabır Ehli',
-    'Tesbih Dostu',
-    'Vakit Bekçisi',
-    'Nur Taşıyıcı',
-    'İstikamet Ustası',
-  ],
-  nb: [
-    'Første Steg',
-    'Vandrer',
-    'Ivrig',
-    'Trofast',
-    'Standhaftig',
-    'Tålmodig',
-    'Tasbih-venn',
-    'Tidsvokter',
-    'Lysbærer',
-    'Mester i Kurs',
-  ],
-  ar: [
-    'الخطوة الأولى',
-    'السالك',
-    'المجتهد',
-    'المواظب',
-    'المداوم',
-    'أهل الصبر',
-    'رفيق التسبيح',
-    'حافظ الأوقات',
-    'حامل النور',
-    'أهل الاستقامة',
-  ],
-};
-
 export function getLevelTitle(level: number, lang: LangKey = 'tr'): string {
-  const list = LEVEL_TITLES_BY_LANG[lang] ?? LEVEL_TITLES_BY_LANG.tr;
+  const list = STRINGS[lang].gamification.levels;
   return list[Math.min(Math.max(0, level - 1), list.length - 1)] ?? list[list.length - 1]!;
 }
 
@@ -138,10 +101,17 @@ export function calculateTotalXp(state: VirdlyState): number {
     (sum, day) => sum + calculateDayXp(day, state),
     0,
   );
-  const questsXp = getWeeklyQuests(state).reduce(
-    (sum, q) => sum + (q.completed ? q.xp : 0),
-    0,
-  );
+  // Quests earned in past weeks stay earned: count every week that has a record.
+  const weeks = new Map<number, Date>();
+  for (const dateKey of Object.keys(state.days)) {
+    const [y, m, d] = dateKey.split('-').map(Number);
+    const date = new Date(y!, m! - 1, d!);
+    weeks.set(getIsoWeekIndex(date), date);
+  }
+  let questsXp = 0;
+  for (const date of weeks.values()) {
+    for (const q of getWeeklyQuests(state, date)) if (q.completed) questsXp += q.xp;
+  }
   const threeMonthsXp = Object.values(state.threeMonthsLog ?? {}).filter(Boolean).length * 15;
   const total = daysXp + questsXp + threeMonthsXp;
   return Number.isFinite(total) ? Math.max(0, Math.min(10_000_000, total)) : 0;
@@ -234,73 +204,10 @@ export function getBadges(state: VirdlyState, today: Date = new Date()): BadgeIn
       (d.customZikirCounts['ihlas'] ?? 0) >= 100,
   );
   const totalQadaPrayed = days.reduce((sum, d) => sum + (d.qadaPrayed ?? 0), 0);
-  const lang = state.settings.lang ?? 'tr';
+  const badgeText = STRINGS[state.settings.lang ?? 'tr'].gamification.badges;
 
-  const badgeText: Record<string, { tr: [string, string]; nb: [string, string]; ar: [string, string] }> = {
-    'first-full-day': {
-      tr: ['Beş Vakit İstikamet', 'Bir günde 5 vakit namazın tamamını eda et'],
-      nb: ['Fem daglige bønner', 'Fullfør alle 5 bønner på én dag'],
-      ar: ['استقامة الصلوات الخمس', 'أدِّ جميع الصلوات الخمس في يوم واحد'],
-    },
-    'streak-7': {
-      tr: ['Yedi Gün Sebat', 'Üst üste 7 gün defterini canlı tut'],
-      nb: ['Sju dagers rekke', 'Hold dagboken aktiv 7 dager på rad'],
-      ar: ['ثبات سبعة أيام', 'حافظ على نشاطك 7 أيام متتالية'],
-    },
-    'tesbih-master': {
-      tr: ['Tesbih Sâdıkı', 'Toplamda 500 tesbih sayısına ulaş'],
-      nb: ['Tasbih-mester', 'Nå 500 totale tasbih'],
-      ar: ['مداوم على التسبيح', 'الوصول إلى 500 تسبيحة إجمالاً'],
-    },
-    'fajr-hero': {
-      tr: ['Seher Vakti', '5 farklı günde sabah namazını eda et'],
-      nb: ['Morgengry', 'Fullfør Fajr på 5 ulike dager'],
-      ar: ['وقت السحر', 'أدِّ صلاة الفجر في 5 أيام مختلفة'],
-    },
-    'kind-heart': {
-      tr: ['İhsan & İnfak', 'Toplam 10 iyilik veya sünnet alışkanlığı tamamla'],
-      nb: ['Gode gjerninger', 'Fullfør 10 gode vaner totalt'],
-      ar: ['الإحسان والإنفاق', 'أكمل 10 أعمال صالحة أو سنن'],
-    },
-    'vird-keeper': {
-      tr: ['Vird Müdavimi', '3 farklı günde en az bir vird hedefini tamamla'],
-      nb: ['Wird-holder', 'Fullfør minst ett wird-mål på 3 dager'],
-      ar: ['المداوم على الورد', 'أكمل هدف ورد واحد على الأقل في 3 أيام'],
-    },
-    'three-months-daily': {
-      tr: ['Üç Aylar Muvazebeti', 'Bir günde 100 Estağfirullah, Tevhid ve İhlası tamamla'],
-      nb: ['Tre måneders daglig mål', 'Fullfør 100 Astaghfirullah, Tawhid og Ikhlas'],
-      ar: ['مواظبة الأشهر الثلاثة', 'أكمل 100 استغفار وتوحيد وإخلاص في يوم واحد'],
-    },
-    'three-months-10': {
-      tr: ['Üç Aylar Sâliki', 'Üç Aylar çizelgesinde 10 günü tamamla'],
-      nb: ['10 dager i tre måneder', 'Fullfør 10 dager i tre måneders oversikten'],
-      ar: ['سالك الأشهر الثلاثة', 'أكمل 10 أيام في جدول الأشهر الثلاثة'],
-    },
-    'recep-done': {
-      tr: ['Receb-i Şerîf', 'Recep ayı çizelgesini eksiksiz tamamla'],
-      nb: ['Rajab fullført', 'Fullfør hele Rajab-oversikten'],
-      ar: ['رجب الشريف', 'أكمل جدول شهر رجب بالكامل'],
-    },
-    'saban-done': {
-      tr: ['Şabân-ı Şerîf', 'Şaban ayı çizelgesini eksiksiz tamamla'],
-      nb: ['Shaban fullført', 'Fullfør hele Shaban-oversikten'],
-      ar: ['شعبان الشريف', 'أكمل جدول شهر شعبان بالكامل'],
-    },
-    'ramazan-done': {
-      tr: ['Ramazân-ı Şerîf', 'Ramazan ayı çizelgesini eksiksiz tamamla'],
-      nb: ['Ramadan fullført', 'Fullfør hele Ramadan-oversikten'],
-      ar: ['رمضان الشريف', 'أكمل جدول شهر رمضان بالكامل'],
-    },
-    'qada-keeper': {
-      tr: ['Kaza Hassasiyeti', 'En az 5 kaza namazı kılıp çeteleden düş'],
-      nb: ['Qada-fokus', 'Fullfør minst 5 qada-bønner'],
-      ar: ['الحرص على القضاء', 'أدِّ 5 صلوات قضاء على الأقل'],
-    },
-  };
-
-  const b = (id: string, unlocked: boolean, current?: number, target?: number): BadgeInfo => {
-    const [title, description] = badgeText[id]![lang];
+  const b = (id: BadgeId, unlocked: boolean, current?: number, target?: number): BadgeInfo => {
+    const [title, description] = badgeText[id];
     return {
       id,
       title,
@@ -378,16 +285,11 @@ export function getWeeklyQuests(
       (d.customZikirCounts['ihlas'] ?? 0) >= 100,
   ).length;
 
-  const lang = state.settings.lang ?? 'tr';
+  const titles = STRINGS[state.settings.lang ?? 'tr'].gamification.weeklyQuests;
   const pool: WeeklyQuest[] = [
     {
       id: 'weekly-prayers',
-      title:
-        lang === 'nb'
-          ? 'Merk av 20 bønner denne uken'
-          : lang === 'ar'
-            ? 'سجّل 20 صلاة هذا الأسبوع'
-            : 'Bu hafta 20 vakit namaz işaretle',
+      title: titles['weekly-prayers'],
       xp: 80,
       current: Math.min(prayersThisWeek, 20),
       target: 20,
@@ -395,12 +297,7 @@ export function getWeeklyQuests(
     },
     {
       id: 'weekly-three-months',
-      title:
-        lang === 'nb'
-          ? 'Fullfør tre måneders dhikr (100×) 5 dager denne uken'
-          : lang === 'ar'
-            ? 'أكمل أذكار الأشهر الثلاثة (100×) 5 أيام هذا الأسبوع'
-            : 'Bu hafta 5 gün Üç Aylar tesbihi (100×) tamamla',
+      title: titles['weekly-three-months'],
       xp: 90,
       current: Math.min(threeMonthsThisWeek, 5),
       target: 5,
@@ -408,12 +305,7 @@ export function getWeeklyQuests(
     },
     {
       id: 'weekly-tesbihat',
-      title:
-        lang === 'nb'
-          ? 'Fullfør tasbih 3 dager denne uken'
-          : lang === 'ar'
-            ? 'أكمل التسبيح 3 أيام هذا الأسبوع'
-            : '3 gün boyunca tesbihatı tamamla',
+      title: titles['weekly-tesbihat'],
       xp: 75,
       current: Math.min(tesbihatDays, 3),
       target: 3,
@@ -421,12 +313,7 @@ export function getWeeklyQuests(
     },
     {
       id: 'weekly-habits',
-      title:
-        lang === 'nb'
-          ? 'Fullfør 7 gode vaner denne uken'
-          : lang === 'ar'
-            ? 'أكمل 7 أعمال صالحة هذا الأسبوع'
-            : 'Hafta içinde 7 iyilik/sünnet görevi yap',
+      title: titles['weekly-habits'],
       xp: 60,
       current: Math.min(habitsThisWeek, 7),
       target: 7,
@@ -434,12 +321,7 @@ export function getWeeklyQuests(
     },
     {
       id: 'weekly-fajr-3',
-      title:
-        lang === 'nb'
-          ? 'Be Fajr 3 dager denne uken'
-          : lang === 'ar'
-            ? 'أدِّ صلاة الفجر 3 أيام هذا الأسبوع'
-            : 'Bu hafta 3 gün sabah namazını işaretle',
+      title: titles['weekly-fajr-3'],
       xp: 70,
       current: Math.min(fajrDays, 3),
       target: 3,
@@ -447,12 +329,7 @@ export function getWeeklyQuests(
     },
     {
       id: 'weekly-vird-3',
-      title:
-        lang === 'nb'
-          ? 'Fullfør et wird-mål 3 dager denne uken'
-          : lang === 'ar'
-            ? 'أكمل هدف ورد 3 أيام هذا الأسبوع'
-            : 'Bu hafta 3 gün bir vird hedefini tamamla',
+      title: titles['weekly-vird-3'],
       xp: 65,
       current: Math.min(virdDays, 3),
       target: 3,
@@ -460,12 +337,7 @@ export function getWeeklyQuests(
     },
     {
       id: 'weekly-qada-2',
-      title:
-        lang === 'nb'
-          ? 'Fullfør 2 qada-bønner denne uken'
-          : lang === 'ar'
-            ? 'أدِّ صلاتَي قضاء هذا الأسبوع'
-            : 'Bu hafta 2 kaza namazı tamamla',
+      title: titles['weekly-qada-2'],
       xp: 60,
       current: Math.min(qadaThisWeek, 2),
       target: 2,
@@ -473,12 +345,7 @@ export function getWeeklyQuests(
     },
     {
       id: 'weekly-zikir-300',
-      title:
-        lang === 'nb'
-          ? 'Nå 300 dhikr denne uken'
-          : lang === 'ar'
-            ? 'صل إلى 300 ذكر هذا الأسبوع'
-            : 'Bu hafta toplam 300 zikir çek',
+      title: titles['weekly-zikir-300'],
       xp: 85,
       current: Math.min(zikirThisWeek, 300),
       target: 300,
@@ -502,6 +369,13 @@ export function getLastWeekQuestSummary(
   };
 }
 
+export function getHeatLevel(xp: number): HeatmapCell['level'] {
+  if (xp >= 110) return 3;
+  if (xp >= 55) return 2;
+  if (xp >= 15) return 1;
+  return 0;
+}
+
 export function buildHeatmap(
   state: VirdlyState,
   today: Date = new Date(),
@@ -516,12 +390,7 @@ export function buildHeatmap(
     const day = state.days[key];
     const xp = day ? calculateDayXp(day, state) : 0;
 
-    let level: 0 | 1 | 2 | 3 = 0;
-    if (xp >= 110) level = 3;
-    else if (xp >= 55) level = 2;
-    else if (xp >= 15) level = 1;
-
-    cells.push({ date: key, score: xp, level });
+    cells.push({ date: key, score: xp, level: getHeatLevel(xp) });
   }
 
   return cells;

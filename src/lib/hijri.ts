@@ -53,8 +53,6 @@ const HIJRI_MONTHS: Record<LangKey, string[]> = {
   ],
 };
 
-export const HIJRI_OFFSETS = [-1, 0, 1] as const;
-
 export function clampHijriOffset(value: unknown): -1 | 0 | 1 {
   const n = typeof value === 'number' && Number.isFinite(value) ? Math.round(value) : 0;
   return (n < 0 ? -1 : n > 0 ? 1 : 0) as -1 | 0 | 1;

@@ -1,11 +1,13 @@
 import { useRef, useState } from 'preact/hooks';
 import { formatDateKey } from '../lib/defaults';
+import { downloadJson } from '../lib/download';
 import {
   buildHeatmap,
   calculateDayXp,
   calculateStreak,
   calculateTotalXp,
   getBadges,
+  getHeatLevel,
   getLastWeekQuestSummary,
   getLevelInfo,
   getLevelTitle,
@@ -25,13 +27,6 @@ interface JourneyViewProps {
   onImportState: (next: VirdlyState) => void;
   onNotify: (message: string) => void;
   onOpenDay: (dateKey: string) => void;
-}
-
-function heatLevel(xp: number): 0 | 1 | 2 | 3 {
-  if (xp >= 110) return 3;
-  if (xp >= 55) return 2;
-  if (xp >= 15) return 1;
-  return 0;
 }
 
 export function JourneyView({ state, onImportState, onNotify, onOpenDay }: JourneyViewProps) {
@@ -64,14 +59,7 @@ export function JourneyView({ state, onImportState, onNotify, onOpenDay }: Journ
   ];
 
   const handleExport = () => {
-    const json = exportStateJson(state);
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${t.ui.backupFilePrefix}-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadJson(t.ui.backupFilePrefix, exportStateJson(state));
     onNotify(t.ui.toastBackup);
   };
 
@@ -222,7 +210,7 @@ export function JourneyView({ state, onImportState, onNotify, onOpenDay }: Journ
             const isFuture = dateKey > todayKey;
             const isToday = dateKey === todayKey;
             const rec = state.days[dateKey];
-            const level = rec ? heatLevel(calculateDayXp(rec, state)) : 0;
+            const level = rec ? getHeatLevel(calculateDayXp(rec, state)) : 0;
             return (
               <button
                 key={dateKey}

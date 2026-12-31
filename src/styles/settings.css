@@ -1,23 +1,4 @@
 /* Settings Page */
-.settings-theme-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.55rem;
-}
-
-.theme-swatch {
-  min-height: calc(var(--u) * 46);
-  border-radius: var(--radius-sm);
-  border: 2px solid transparent;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 0.88rem;
-  transition: border-color 0.14s ease, transform 0.08s ease;
-}
-
-.theme-swatch.active {
-  border-color: var(--accent);
-}
 
 .set-opt {
   min-height: calc(var(--u) * 40);
@@ -256,30 +237,6 @@
   white-space: nowrap;
 }
 
-.qibla-compass {
-  position: relative;
-  width: calc(var(--u) * 210);
-  height: calc(var(--u) * 210);
-  border-radius: 50%;
-  background: var(--paper);
-  border: 2px solid var(--rule-strong);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: var(--shadow-card);
-}
-
-.qibla-north {
-  position: absolute;
-  top: 10px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-family: var(--font-display);
-  font-size: 0.8rem;
-  font-weight: 800;
-  color: var(--ink-muted);
-}
-
 /* Full-App Theme Transformations */
 :root[data-theme='block'] body {
   background-image:
@@ -289,8 +246,6 @@
 }
 
 :root[data-theme='block'] .card,
-:root[data-theme='block'] .nordic-strip,
-:root[data-theme='block'] .daily-quest-bar,
 :root[data-theme='block'] .mobile-nav,
 :root[data-theme='block'] .modal-sheet {
   border-width: 2px;
@@ -302,19 +257,16 @@
 :root[data-theme='block'] .stat-pill,
 :root[data-theme='block'] .tesbih-pill,
 :root[data-theme='block'] .prayer-item,
-:root[data-theme='block'] .habit-btn,
 :root[data-theme='block'] .icon-btn,
 :root[data-theme='block'] .tesbih-dial,
-:root[data-theme='block'] .reader-dial,
-:root[data-theme='block'] .qibla-compass {
+:root[data-theme='block'] .reader-dial {
   border-width: 2px;
   border-color: var(--rule-strong);
   box-shadow: 3px 3px 0 var(--rule-strong);
 }
 
 :root[data-theme='block'] .tesbih-dial,
-:root[data-theme='block'] .reader-dial,
-:root[data-theme='block'] .qibla-compass {
+:root[data-theme='block'] .reader-dial {
   border-radius: 0;
 }
 
@@ -324,8 +276,6 @@
 }
 
 :root[data-theme='arcade'] .card,
-:root[data-theme='arcade'] .nordic-strip,
-:root[data-theme='arcade'] .daily-quest-bar,
 :root[data-theme='arcade'] .mobile-nav,
 :root[data-theme='arcade'] .modal-sheet,
 :root[data-theme='arcade'] .desktop-nav {
@@ -337,7 +287,6 @@
 :root[data-theme='arcade'] .brand-seal,
 :root[data-theme='arcade'] .stat-pill,
 :root[data-theme='arcade'] .prayer-item,
-:root[data-theme='arcade'] .habit-btn,
 :root[data-theme='arcade'] .tesbih-pill.active,
 :root[data-theme='arcade'] .fab-sayac {
   border-width: 2px;
@@ -352,7 +301,6 @@
 }
 
 :root[data-theme='pop'] .card,
-:root[data-theme='pop'] .nordic-strip,
 :root[data-theme='pop'] .modal-sheet {
   border-color: rgba(255, 77, 157, 0.45);
 }
@@ -400,15 +348,9 @@
 :root[data-theme='space'] .desktop-nav-btn[aria-current='page'],
 :root[data-theme='space'] .mobile-nav-btn[aria-current='page'],
 :root[data-theme='space'] .btn-primary,
-:root[data-theme='space'] .quest-tap-btn,
-:root[data-theme='space'] .dq-tab.active,
-:root[data-theme='space'] .card-seg-btn.active,
 :root[data-theme='retro'] .desktop-nav-btn[aria-current='page'],
 :root[data-theme='retro'] .mobile-nav-btn[aria-current='page'],
-:root[data-theme='retro'] .btn-primary,
-:root[data-theme='retro'] .quest-tap-btn,
-:root[data-theme='retro'] .dq-tab.active,
-:root[data-theme='retro'] .card-seg-btn.active {
+:root[data-theme='retro'] .btn-primary {
   color: var(--paper);
 }
 
@@ -460,4 +402,3 @@
   font-weight: 500;
   color: var(--ink-muted);
 }
-

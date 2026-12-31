@@ -304,17 +304,6 @@ button.heatmap-cell:focus-visible {
 }
 
 /* Settings: prayer offsets */
-.set-offsets-block {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.set-offset-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
 
 .set-offset-row {
   min-height: calc(var(--u) * 40);
@@ -546,12 +535,10 @@ button.heatmap-cell:focus-visible {
 }
 
 /* Arabic RTL polish */
-[dir='rtl'] .qada-step-btn svg,
-[dir='rtl'] .set-back-btn svg {
+[dir='rtl'] .qada-step-btn svg {
   transform: scaleX(-1);
 }
 
 [dir='rtl'] .toast {
   direction: rtl;
 }
-

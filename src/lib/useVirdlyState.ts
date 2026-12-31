@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import {
   createInitialState,
   formatDateKey,
@@ -17,6 +17,7 @@ import {
   setHatimPage,
   toggleJuz,
 } from './hatim';
+import { downloadJson } from './download';
 import { getHijriDate } from './hijri';
 import { detectBrowserLang, fmt, STRINGS } from './i18n';
 import { applyBulkQada, normalizeQada, recordQadaPaid } from './qada';
@@ -56,19 +57,39 @@ function clampCount(value: number): number {
   return Math.max(0, Math.min(MAX_COUNT_VALUE, value));
 }
 
+const DAY_CHECK_INTERVAL_MS = 1000;
+
+/** Today's date key, kept current while the app stays open or resumes from suspension. */
+function useTodayKey(): string {
+  const [todayKey, setTodayKey] = useState(() => formatDateKey());
+  useEffect(() => {
+    const check = () => setTodayKey(formatDateKey());
+    check();
+    const id = window.setInterval(check, DAY_CHECK_INTERVAL_MS);
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, []);
+  return todayKey;
+}
+
 export function useVirdlyState() {
   const [state, setState] = useState<VirdlyState>(createInitialState);
   const [hydrated, setHydrated] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [storageQuotaError, setStorageQuotaError] = useState(false);
+  const [unreadableRaw, setUnreadableRaw] = useState<string | null>(null);
 
   const lang: LangKey = state.settings.lang ?? 'tr';
   const t = STRINGS[lang];
-  const todayKey = formatDateKey();
+  const todayKey = useTodayKey();
   const todayLabel = formatLocalizedDate(new Date(), lang);
 
   useEffect(() => {
-    const loaded = loadState();
+    const { state: loaded, unreadableRaw: raw } = loadState();
+    setUnreadableRaw(raw);
     if (!loaded.settings.lang) {
       loaded.settings.lang = detectBrowserLang();
     }
@@ -475,19 +496,12 @@ export function useVirdlyState() {
   };
 
   const exportBackup = () => {
-    const json = exportStateJson(state);
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${t.ui.backupFilePrefix}-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadJson(t.ui.backupFilePrefix, exportStateJson(state));
     notify(t.ui.toastBackup);
   };
 
   const day = getDayRecord(state, todayKey);
-  const totalXp = calculateTotalXp(state);
+  const totalXp = useMemo(() => calculateTotalXp(state), [state]);
   const level = getLevelInfo(totalXp);
   const streak = calculateStreak(state);
 
@@ -507,6 +521,8 @@ export function useVirdlyState() {
     notify,
     storageQuotaError,
     dismissStorageQuotaError: () => setStorageQuotaError(false),
+    unreadableRaw,
+    dismissUnreadable: () => setUnreadableRaw(null),
     exportBackup,
     actions: {
       setPrayer,

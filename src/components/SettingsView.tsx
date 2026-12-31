@@ -12,6 +12,7 @@ import {
   type CityOption,
 } from '../lib/norwayCities';
 import { PRAYER_ORDER, clampTimeOffset, normalizeTimeOffsets } from '../lib/prayerTimes';
+import { THEMES } from '../lib/themes';
 import type {
   CalcMethod,
   FontKey,
@@ -20,7 +21,6 @@ import type {
   VirdlyState,
   LangKey,
   PrayerKey,
-  ThemeMode,
 } from '../lib/types';
 
 interface SettingsViewProps {
@@ -33,21 +33,6 @@ const LANGS: { key: LangKey; label: string }[] = [
   { key: 'tr', label: 'Türkçe' },
   { key: 'nb', label: 'Norsk' },
   { key: 'ar', label: 'العربية' },
-];
-
-const THEMES: { key: ThemeMode; bg: string; fg: string; dot: string }[] = [
-  { key: 'light', bg: '#F7F7F5', fg: '#1C1F22', dot: '#3B5B6D' },
-  { key: 'sepia', bg: '#F2E9D8', fg: '#2C241B', dot: '#C99A5B' },
-  { key: 'dark', bg: '#131619', fg: '#ECEEF0', dot: '#7DA5BC' },
-  { key: 'pop', bg: '#0D0A0F', fg: '#FFF0F7', dot: '#FF4D9D' },
-  { key: 'block', bg: '#D9E4C8', fg: '#23201B', dot: '#4E8C33' },
-  { key: 'arcade', bg: '#E8EEFC', fg: '#121A2E', dot: '#2563EB' },
-  { key: 'space', bg: '#0B1020', fg: '#EEF4FF', dot: '#38BDF8' },
-  { key: 'sakura', bg: '#FFF5F7', fg: '#4A2535', dot: '#E05A84' },
-  { key: 'ocean', bg: '#E6F4F7', fg: '#10323C', dot: '#0891B2' },
-  { key: 'matcha', bg: '#F1F3EB', fg: '#2B3026', dot: '#5F7A52' },
-  { key: 'sunset', bg: '#FFF2E8', fg: '#3B1F2B', dot: '#EA580C' },
-  { key: 'retro', bg: '#120B24', fg: '#F0F9FF', dot: '#2DD4BF' },
 ];
 
 const FONTS: { key: FontKey; preview: string }[] = [
@@ -323,11 +308,11 @@ export function SettingsView({ state, onUpdateSettings, onBack }: SettingsViewPr
                 key={th.key}
                 type="button"
                 class={`set-theme-item ${active ? 'active' : ''}`}
-                style={{ background: th.bg, color: th.fg }}
+                style={{ background: th.paper, color: th.ink }}
                 aria-pressed={active}
                 onClick={() => onUpdateSettings({ theme: th.key })}
               >
-                <span class="set-theme-dot" style={{ background: th.dot }} aria-hidden="true" />
+                <span class="set-theme-dot" style={{ background: th.accent }} aria-hidden="true" />
                 <span>{t.themes[th.key]}</span>
               </button>
             );

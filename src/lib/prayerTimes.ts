@@ -6,6 +6,7 @@ import {
   Madhab,
   PrayerTimes,
 } from 'adhan';
+import { formatDateKey } from './defaults';
 import { getLocale, STRINGS } from './i18n';
 import type { CityOption } from './norwayCities';
 import type { AsrSchool, CalcMethod, HighLatRule, LangKey, PrayerKey } from './types';
@@ -256,6 +257,19 @@ function cleanApiTime(raw: string | undefined): string {
   return match ? match[0] : '00:00';
 }
 
+const DIYANET_CACHE_PREFIX = 'virdly_diyanet_';
+
+/** Cached times are only ever read for today and tomorrow, so past days can go. */
+function dropPastDiyanetTimes(storage: Storage): void {
+  const todayKey = formatDateKey();
+  const keys = Array.from({ length: storage.length }, (_, i) => storage.key(i));
+  for (const key of keys) {
+    if (!key?.startsWith(DIYANET_CACHE_PREFIX)) continue;
+    const cachedDay = key.match(/\d{4}-\d{2}-\d{2}/)?.[0];
+    if (cachedDay && cachedDay < todayKey) storage.removeItem(key);
+  }
+}
+
 /**
  * Fetches official Diyanet (method=13) prayer times via Aladhan API,
  * cached per city/day/school in localStorage, with offline fallback.
@@ -268,7 +282,7 @@ export async function fetchDiyanetPrayerTimes(
   const dd = String(date.getDate()).padStart(2, '0');
   const mm = String(date.getMonth() + 1).padStart(2, '0');
   const yyyy = date.getFullYear();
-  const cacheKey = `virdly_diyanet_${city.id}_${yyyy}-${mm}-${dd}_${asrSchool}`;
+  const cacheKey = `${DIYANET_CACHE_PREFIX}${city.id}_${yyyy}-${mm}-${dd}_${asrSchool}`;
 
   if (typeof window !== 'undefined' && window.localStorage) {
     try {
@@ -304,6 +318,7 @@ export async function fetchDiyanetPrayerTimes(
 
     if (typeof window !== 'undefined' && window.localStorage) {
       try {
+        dropPastDiyanetTimes(window.localStorage);
         window.localStorage.setItem(cacheKey, JSON.stringify(formatted));
       } catch {
         // Ignore quota errors

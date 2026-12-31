@@ -1,14 +1,22 @@
 const CACHE_NAME = 'virdly-__BUILD_HASH__';
 const OFFLINE_URL = '/offline.html';
-const PRECACHE_URLS = ['/', OFFLINE_URL, '/offline.js', '/favicon.svg', '/icons/icon-192.png'];
+// The build replaces this with every script and stylesheet, so unopened tabs work offline too.
+const BUILD_ASSETS = /* __BUILD_ASSETS__ */ [];
+const PRECACHE_URLS = [
+  '/',
+  OFFLINE_URL,
+  '/offline.js',
+  '/favicon.svg',
+  '/icons/icon-192.png',
+  ...BUILD_ASSETS,
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) =>
-        Promise.allSettled(PRECACHE_URLS.map((url) => cache.add(url))),
-      ),
+      // All or nothing: a failed install keeps the previous version and is retried later.
+      .then((cache) => cache.addAll(PRECACHE_URLS)),
   );
 });
 
@@ -74,7 +82,8 @@ self.addEventListener('fetch', (event) => {
     reqUrl.pathname === '/offline.js'
   ) {
     event.respondWith(
-      caches.match(event.request).then(
+      // Module requests carry an Origin header that precaching did not; the files never vary by it.
+      caches.match(event.request, { ignoreVary: true }).then(
         (cached) =>
           cached ||
           fetch(event.request).then((res) => {

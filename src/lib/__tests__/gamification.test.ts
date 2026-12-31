@@ -122,4 +122,31 @@ describe('gamification engine', () => {
     // Security regression: Infinity must never hang getLevelInfo
     expect(getLevelInfo(Number.POSITIVE_INFINITY).level).toBe(1);
   });
+
+  it('keeps weekly quest XP after the week ends', () => {
+    const state = createInitialState();
+    for (let d = 21; d <= 27; d += 1) {
+      const key = `2026-12-${d}`;
+      const day = createEmptyDay(key);
+      day.prayers = {
+        fajr: 'on_time',
+        dhuhr: 'on_time',
+        asr: 'on_time',
+        maghrib: 'on_time',
+        isha: 'on_time',
+      };
+      day.tesbihat = { subhanallah: 33, alhamdulillah: 33, allahuakbar: 33 };
+      day.habitsDone = ['parents'];
+      state.days[key] = day;
+    }
+    const earned = getWeeklyQuests(state, new Date(2026, 11, 27))
+      .filter((q) => q.completed)
+      .reduce((sum, q) => sum + q.xp, 0);
+    const daysXp = Object.values(state.days).reduce((sum, d) => sum + calculateDayXp(d, state), 0);
+
+    expect(earned).toBeGreaterThan(0);
+    // Another active week must add to the total, never replace the first week's quests.
+    state.days['2025-01-01'] = createEmptyDay('2025-01-01');
+    expect(calculateTotalXp(state)).toBe(daysXp + earned);
+  });
 });

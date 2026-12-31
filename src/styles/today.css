@@ -1,22 +1,3 @@
-/* Nordic Summary Strip (replaces heavy dark green hero) */
-.nordic-strip {
-  background: var(--paper-elevated);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-lg);
-  padding: 1.1rem 1.35rem;
-  box-shadow: var(--shadow-card);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.9rem;
-}
-
-.nordic-strip.is-compact {
-  padding: 0.8rem 1.1rem;
-  gap: 0.65rem;
-}
-
 /* Clean Editorial Today Strip (no redundant box) */
 .today-hero-bare {
   display: flex;
@@ -25,152 +6,9 @@
   padding: 0.1rem 0.1rem 0;
 }
 
-.today-quote-strip {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  min-width: 0;
-  padding: 0.12rem 0 0;
-  background: transparent;
-  border: none;
-  text-align: left;
-  color: var(--ink-soft);
-  font-size: 0.8rem;
-  line-height: 1.35;
-  font-style: italic;
-  cursor: pointer;
-  transition: color 0.15s ease;
-}
-
-.today-quote-strip:hover {
-  color: var(--ink);
-}
-
-.today-quote-strip:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
-.today-quote-text {
-  display: block;
-  width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.quote-modal-sheet {
-  max-width: calc(var(--u) * 440);
-  padding: 1.35rem 1.4rem 1.1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-}
-
-.quote-modal-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.quote-modal-source {
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
-.quote-modal-close {
-  width: calc(var(--u) * 32);
-  height: calc(var(--u) * 32);
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: none;
-  color: var(--ink-soft);
-  font-size: 1.35rem;
-  line-height: 1;
-  cursor: pointer;
-  transition: color 0.14s ease, background-color 0.14s ease;
-}
-
-.quote-modal-close:hover {
-  color: var(--ink);
-  background: var(--paper-tint);
-}
-
-.quote-modal-body {
-  margin: 0;
-  font-size: 1.02rem;
-  line-height: 1.72;
-  color: var(--ink);
-  font-weight: 400;
-  max-height: 52vh;
-  overflow-y: auto;
-}
-
-.quote-modal-link {
-  align-self: flex-start;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--ink-soft);
-  text-decoration: none;
-  transition: color 0.14s ease;
-}
-
-.quote-modal-link:hover {
-  color: var(--accent);
-}
-
-.quote-modal-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 0.35rem;
-}
-
-.quote-nav-btn {
-  min-width: calc(var(--u) * 40);
-  min-height: calc(var(--u) * 36);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: none;
-  color: var(--ink);
-  font-size: 1.35rem;
-  line-height: 1;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: color 0.14s ease, background-color 0.14s ease;
-}
-
-.quote-nav-btn:hover {
-  color: var(--accent);
-  background: var(--paper-tint);
-}
-
-.quote-nav-counter {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--ink-soft);
-}
-
 .today-hero-meta {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.today-hero-top {
-  display: flex;
-  align-items: flex-end;
   justify-content: space-between;
   gap: 0.5rem;
 }
@@ -257,12 +95,6 @@
 }
 
 /* Unified Single-Card Daily Quests */
-.dq-card {
-  padding: 0.8rem 0.9rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
 
 .dq-card-head {
   display: flex;
@@ -674,27 +506,6 @@
   overflow-wrap: anywhere;
 }
 
-.dq-tab {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.25rem;
-  padding: 0.3rem 0.6rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--rule);
-  background: var(--paper);
-  color: var(--ink-muted);
-  font-size: 0.76rem;
-  font-weight: 700;
-  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
-}
-
-.dq-tab.active {
-  background: var(--accent);
-  border-color: var(--accent-dark);
-  color: var(--on-accent);
-}
-
 .daily-quest-dua {
   position: relative;
   z-index: 1;
@@ -727,15 +538,6 @@
   font-weight: 700;
   letter-spacing: 0;
   color: var(--accent);
-}
-
-.strip-progress {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  min-width: calc(var(--u) * 220);
-  flex: 1;
-  max-width: calc(var(--u) * 340);
 }
 
 /* Bento Grid */
@@ -895,38 +697,6 @@
   color: var(--ink);
 }
 
-.card-tab-sep {
-  color: var(--rule-strong);
-  font-weight: 400;
-  user-select: none;
-}
-
-.card-badge {
-  font-size: 0.78rem;
-  font-weight: 700;
-  padding: 0.25rem 0.65rem;
-  border-radius: var(--radius-pill);
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.card-badge.saffron {
-  background: var(--sand-soft);
-  color: var(--sand);
-}
-
-.city-select {
-  padding: 0.25rem 0.55rem;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--rule-strong);
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-sans);
-  font-size: 0.78rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
 /* Prayer Rows — zero divider lines, pure tonal separation */
 .prayer-list {
   display: flex;
@@ -981,24 +751,6 @@
   background: var(--accent);
   border-color: var(--accent);
   color: var(--paper-elevated);
-}
-
-.next-prayer-bar {
-  margin-top: 0.9rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--rule);
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.next-prayer-bar.is-top {
-  margin-top: 0;
-  margin-bottom: 0.85rem;
-  padding-top: 0;
-  padding-bottom: 0.8rem;
-  border-top: none;
-  border-bottom: 1px solid var(--rule);
 }
 
 .prayer-inline {
@@ -1078,19 +830,6 @@
   white-space: nowrap;
 }
 
-.next-prayer-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.84rem;
-  font-weight: 700;
-  color: var(--ink-muted);
-}
-
-.next-prayer-rem {
-  color: var(--accent-dark);
-}
-
 .prayer-left {
   display: flex;
   align-items: center;
@@ -1127,70 +866,7 @@
   color: var(--ink-muted);
 }
 
-.prayer-chips {
-  display: flex;
-  gap: 0.3rem;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
-.chip {
-  min-height: calc(var(--u) * 34);
-  padding: 0.32rem 0.68rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--rule-strong);
-  background: var(--paper-elevated);
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--ink-muted);
-  transition: transform 0.08s ease, background-color 0.14s ease, color 0.14s ease;
-}
-
-.chip:active {
-  transform: translateY(1px);
-}
-
-.chip.active-on_time {
-  background: var(--accent);
-  border-color: var(--accent-dark);
-  color: var(--paper-elevated);
-}
-
 /* Habits */
-.habit-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-
-.habit-row {
-  display: flex;
-  gap: 0.4rem;
-  align-items: stretch;
-}
-
-.habit-btn {
-  flex: 1;
-  min-height: calc(var(--u) * 44);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.65rem 0.9rem;
-  border-radius: 12px;
-  border: 1px solid var(--rule);
-  background: var(--paper);
-  font-weight: 600;
-  font-size: 0.9rem;
-  text-align: left;
-  transition: background-color 0.14s ease, border-color 0.14s ease;
-}
-
-.habit-btn.done {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent);
-}
 
 .habit-check {
   width: calc(var(--u) * 22);
@@ -1203,10 +879,3 @@
   justify-content: center;
   flex-shrink: 0;
 }
-
-.habit-btn.done .habit-check {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--paper-elevated);
-}
-

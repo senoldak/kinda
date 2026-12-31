@@ -8,7 +8,7 @@
 - **Vird, Hatim & Kur’an Hedefleri:** Günlük sayfa, salavat, dua, Esmâü’l-Hüsnâ ve üç aylar takibi.
 - **İyilik & Sünnet Defteri:** Özelleştirilebilir günlük alışkanlıklar.
 - **Oyunlaştırma:** XP, seviye atlama, rozetler, haftalık görevler ve ısı haritası.
-- **Sıfır Sürtünme, Çevrimdışı PWA & Gizlilik:** Kendinden barındırılan fontlar, çevrimdışı destek ve yalnızca cihazın `localStorage` alanında tutulan veriler; tek tıkla JSON yedeklenip geri yüklenebilir.
+- **Sıfır Sürtünme, Çevrimdışı PWA & Gizlilik:** Kendinden barındırılan fontlar, tüm sekmelerde çevrimdışı destek ve yalnızca cihazın `localStorage` alanında tutulan kayıtlar; tek tıkla JSON yedeklenip geri yüklenebilir. Diyanet yöntemi seçiliyken vakitleri almak için seçili şehrin koordinatları, tarih ve ikindi mezhebi `api.aladhan.com` adresine gönderilir; ibadet kayıtları gönderilmez.
 
 ## Geliştirme
 
@@ -24,6 +24,7 @@ npm test
 npm run check
 npm run build
 npm run test:e2e
+npm run verify   # hepsi sırayla
 ```
 
 ## Cloudflare Pages (`virdly.pages.dev`) Dağıtımı
@@ -34,4 +35,4 @@ Cloudflare projesi GitHub'a bağlı değildir; push siteyi güncellemez. İlk ku
 npm run deploy
 ```
 
-Komut projeyi derler ve `dist` klasörünü yayınlar. Başka bir dalda çalıştırılırsa canlı siteyi değiştirmez, önizleme adresi üretir.
+Komut, commit edilmemiş değişiklik varsa durur; sonra `npm run verify` çalıştırır ve hepsi geçerse `dist` klasörünü yayınlar. Başka bir dalda çalıştırılırsa canlı siteyi değiştirmez, önizleme adresi üretir.

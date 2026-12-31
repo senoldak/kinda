@@ -1,4 +1,4 @@
-import type { LangKey, PrayerKey } from './types';
+import type { BadgeId, LangKey, PrayerKey, ThemeMode, WeeklyQuestId } from './types';
 
 export function detectBrowserLang(): LangKey {
   if (typeof navigator === 'undefined') return 'tr';
@@ -233,6 +233,7 @@ export interface Strings {
     updateAvailable: string;
     updateNow: string;
     storageQuotaWarning: string;
+    storageRecovered: string;
     downloadBackup: string;
     dismiss: string;
     errorTitle: string;
@@ -258,20 +259,13 @@ export interface Strings {
     zikirs: Record<string, string>;
     tesbih: Record<'subhanallah' | 'alhamdulillah' | 'allahuakbar', { name: string; meaning: string }>;
   };
-  themes: {
-    light: string;
-    sepia: string;
-    dark: string;
-    pop: string;
-    block: string;
-    arcade: string;
-    space: string;
-    sakura: string;
-    ocean: string;
-    matcha: string;
-    sunset: string;
-    retro: string;
+  gamification: {
+    levels: readonly string[];
+    /** [title, description] */
+    badges: Record<BadgeId, readonly [string, string]>;
+    weeklyQuests: Record<WeeklyQuestId, string>;
   };
+  themes: Record<ThemeMode, string>;
 }
 
 /** Fills `{name}` placeholders in a UI string. */
@@ -543,6 +537,7 @@ export const STRINGS: Record<LangKey, Strings> = {
       updateAvailable: 'Yeni sürüm hazır',
       updateNow: 'Güncelle',
       storageQuotaWarning: 'Cihaz depolama alanı doldu; son değişiklikler kaydedilemedi.',
+      storageRecovered: 'Kayıtlı verinin bir bölümü okunamadı. Okunabilen kısım açıldı, özgün kopya saklandı.',
       downloadBackup: 'Yedek İndir',
       dismiss: 'Kapat',
       errorTitle: 'Beklenmeyen bir hata oluştu',
@@ -584,6 +579,44 @@ export const STRINGS: Record<LangKey, Strings> = {
         subhanallah: { name: 'Sübhanallah', meaning: 'Allah her türlü eksiklikten uzaktır' },
         alhamdulillah: { name: 'Elhamdülillah', meaning: 'Tüm hamd ve şükür Allah’adır' },
         allahuakbar: { name: 'Allahu Ekber', meaning: 'Allah en büyüktür' },
+      },
+    },
+    gamification: {
+      levels: [
+        'İlk Adım',
+        'Yolcu',
+        'Gayretli',
+        'Muvazıp',
+        'Müdavim',
+        'Sabır Ehli',
+        'Tesbih Dostu',
+        'Vakit Bekçisi',
+        'Nur Taşıyıcı',
+        'İstikamet Ustası',
+      ],
+      badges: {
+        'first-full-day': ['Beş Vakit İstikamet', 'Bir günde 5 vakit namazın tamamını eda et'],
+        'streak-7': ['Yedi Gün Sebat', 'Üst üste 7 gün defterini canlı tut'],
+        'tesbih-master': ['Tesbih Sâdıkı', 'Toplamda 500 tesbih sayısına ulaş'],
+        'fajr-hero': ['Seher Vakti', '5 farklı günde sabah namazını eda et'],
+        'kind-heart': ['İhsan & İnfak', 'Toplam 10 iyilik veya sünnet alışkanlığı tamamla'],
+        'vird-keeper': ['Vird Müdavimi', '3 farklı günde en az bir vird hedefini tamamla'],
+        'three-months-daily': ['Üç Aylar Muvazebeti', 'Bir günde 100 Estağfirullah, Tevhid ve İhlası tamamla'],
+        'three-months-10': ['Üç Aylar Sâliki', 'Üç Aylar çizelgesinde 10 günü tamamla'],
+        'recep-done': ['Receb-i Şerîf', 'Recep ayı çizelgesini eksiksiz tamamla'],
+        'saban-done': ['Şabân-ı Şerîf', 'Şaban ayı çizelgesini eksiksiz tamamla'],
+        'ramazan-done': ['Ramazân-ı Şerîf', 'Ramazan ayı çizelgesini eksiksiz tamamla'],
+        'qada-keeper': ['Kaza Hassasiyeti', 'En az 5 kaza namazı kılıp çeteleden düş'],
+      },
+      weeklyQuests: {
+        'weekly-prayers': 'Bu hafta 20 vakit namaz işaretle',
+        'weekly-three-months': 'Bu hafta 5 gün Üç Aylar tesbihi (100×) tamamla',
+        'weekly-tesbihat': '3 gün boyunca tesbihatı tamamla',
+        'weekly-habits': 'Hafta içinde 7 iyilik/sünnet görevi yap',
+        'weekly-fajr-3': 'Bu hafta 3 gün sabah namazını işaretle',
+        'weekly-vird-3': 'Bu hafta 3 gün bir vird hedefini tamamla',
+        'weekly-qada-2': 'Bu hafta 2 kaza namazı tamamla',
+        'weekly-zikir-300': 'Bu hafta toplam 300 zikir çek',
       },
     },
     themes: {
@@ -834,6 +867,7 @@ export const STRINGS: Record<LangKey, Strings> = {
       updateAvailable: 'Ny versjon er klar',
       updateNow: 'Oppdater',
       storageQuotaWarning: 'Lagringsplassen er full; siste endringer kunne ikke lagres.',
+      storageRecovered: 'Noe av de lagrede dataene kunne ikke leses. Resten er åpnet, og originalen er tatt vare på.',
       downloadBackup: 'Last ned kopi',
       dismiss: 'Lukk',
       errorTitle: 'Noe gikk galt',
@@ -875,6 +909,44 @@ export const STRINGS: Record<LangKey, Strings> = {
         subhanallah: { name: 'Subhanallah', meaning: 'Allah er fri for enhver mangel' },
         alhamdulillah: { name: 'Alhamdulillah', meaning: 'All lovprisning og takk tilhører Allah' },
         allahuakbar: { name: 'Allahu Akbar', meaning: 'Allah er den største' },
+      },
+    },
+    gamification: {
+      levels: [
+        'Første Steg',
+        'Vandrer',
+        'Ivrig',
+        'Trofast',
+        'Standhaftig',
+        'Tålmodig',
+        'Tasbih-venn',
+        'Tidsvokter',
+        'Lysbærer',
+        'Mester i Kurs',
+      ],
+      badges: {
+        'first-full-day': ['Fem daglige bønner', 'Fullfør alle 5 bønner på én dag'],
+        'streak-7': ['Sju dagers rekke', 'Hold dagboken aktiv 7 dager på rad'],
+        'tesbih-master': ['Tasbih-mester', 'Nå 500 totale tasbih'],
+        'fajr-hero': ['Morgengry', 'Fullfør Fajr på 5 ulike dager'],
+        'kind-heart': ['Gode gjerninger', 'Fullfør 10 gode vaner totalt'],
+        'vird-keeper': ['Wird-holder', 'Fullfør minst ett wird-mål på 3 dager'],
+        'three-months-daily': ['Tre måneders daglig mål', 'Fullfør 100 Astaghfirullah, Tawhid og Ikhlas'],
+        'three-months-10': ['10 dager i tre måneder', 'Fullfør 10 dager i tre måneders oversikten'],
+        'recep-done': ['Rajab fullført', 'Fullfør hele Rajab-oversikten'],
+        'saban-done': ['Shaban fullført', 'Fullfør hele Shaban-oversikten'],
+        'ramazan-done': ['Ramadan fullført', 'Fullfør hele Ramadan-oversikten'],
+        'qada-keeper': ['Qada-fokus', 'Fullfør minst 5 qada-bønner'],
+      },
+      weeklyQuests: {
+        'weekly-prayers': 'Merk av 20 bønner denne uken',
+        'weekly-three-months': 'Fullfør tre måneders dhikr (100×) 5 dager denne uken',
+        'weekly-tesbihat': 'Fullfør tasbih 3 dager denne uken',
+        'weekly-habits': 'Fullfør 7 gode vaner denne uken',
+        'weekly-fajr-3': 'Be Fajr 3 dager denne uken',
+        'weekly-vird-3': 'Fullfør et wird-mål 3 dager denne uken',
+        'weekly-qada-2': 'Fullfør 2 qada-bønner denne uken',
+        'weekly-zikir-300': 'Nå 300 dhikr denne uken',
       },
     },
     themes: {
@@ -1124,6 +1196,7 @@ export const STRINGS: Record<LangKey, Strings> = {
       updateAvailable: 'يتوفر إصدار جديد',
       updateNow: 'تحديث',
       storageQuotaWarning: 'مساحة التخزين ممتلئة؛ تعذّر حفظ آخر التغييرات.',
+      storageRecovered: 'تعذّرت قراءة جزء من البيانات المحفوظة. فُتح الجزء المقروء، وحُفظت النسخة الأصلية.',
       downloadBackup: 'تنزيل نسخة',
       dismiss: 'إغلاق',
       errorTitle: 'حدث خطأ غير متوقع',
@@ -1165,6 +1238,44 @@ export const STRINGS: Record<LangKey, Strings> = {
         subhanallah: { name: 'سبحان الله', meaning: 'تنزيه الله عن كل نقص' },
         alhamdulillah: { name: 'الحمد لله', meaning: 'الحمد والشكر كله لله' },
         allahuakbar: { name: 'الله أكبر', meaning: 'الله أعظم من كل شيء' },
+      },
+    },
+    gamification: {
+      levels: [
+        'الخطوة الأولى',
+        'السالك',
+        'المجتهد',
+        'المواظب',
+        'المداوم',
+        'أهل الصبر',
+        'رفيق التسبيح',
+        'حافظ الأوقات',
+        'حامل النور',
+        'أهل الاستقامة',
+      ],
+      badges: {
+        'first-full-day': ['استقامة الصلوات الخمس', 'أدِّ جميع الصلوات الخمس في يوم واحد'],
+        'streak-7': ['ثبات سبعة أيام', 'حافظ على نشاطك 7 أيام متتالية'],
+        'tesbih-master': ['مداوم على التسبيح', 'الوصول إلى 500 تسبيحة إجمالاً'],
+        'fajr-hero': ['وقت السحر', 'أدِّ صلاة الفجر في 5 أيام مختلفة'],
+        'kind-heart': ['الإحسان والإنفاق', 'أكمل 10 أعمال صالحة أو سنن'],
+        'vird-keeper': ['المداوم على الورد', 'أكمل هدف ورد واحد على الأقل في 3 أيام'],
+        'three-months-daily': ['مواظبة الأشهر الثلاثة', 'أكمل 100 استغفار وتوحيد وإخلاص في يوم واحد'],
+        'three-months-10': ['سالك الأشهر الثلاثة', 'أكمل 10 أيام في جدول الأشهر الثلاثة'],
+        'recep-done': ['رجب الشريف', 'أكمل جدول شهر رجب بالكامل'],
+        'saban-done': ['شعبان الشريف', 'أكمل جدول شهر شعبان بالكامل'],
+        'ramazan-done': ['رمضان الشريف', 'أكمل جدول شهر رمضان بالكامل'],
+        'qada-keeper': ['الحرص على القضاء', 'أدِّ 5 صلوات قضاء على الأقل'],
+      },
+      weeklyQuests: {
+        'weekly-prayers': 'سجّل 20 صلاة هذا الأسبوع',
+        'weekly-three-months': 'أكمل أذكار الأشهر الثلاثة (100×) 5 أيام هذا الأسبوع',
+        'weekly-tesbihat': 'أكمل التسبيح 3 أيام هذا الأسبوع',
+        'weekly-habits': 'أكمل 7 أعمال صالحة هذا الأسبوع',
+        'weekly-fajr-3': 'أدِّ صلاة الفجر 3 أيام هذا الأسبوع',
+        'weekly-vird-3': 'أكمل هدف ورد 3 أيام هذا الأسبوع',
+        'weekly-qada-2': 'أدِّ صلاتَي قضاء هذا الأسبوع',
+        'weekly-zikir-300': 'صل إلى 300 ذكر هذا الأسبوع',
       },
     },
     themes: {

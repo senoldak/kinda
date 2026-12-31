@@ -172,7 +172,7 @@ describe('storage serialization & deep validation', () => {
     });
 
     try {
-      const loaded = loadState();
+      const { state: loaded } = loadState();
       expect(loaded.version).toBe(2);
       expect(store.has(STORAGE_KEY)).toBe(true);
 

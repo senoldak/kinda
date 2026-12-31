@@ -9,6 +9,10 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:4321',
     trace: 'on-first-retry',
+    launchOptions: {
+      // The offline test needs a host other than localhost, served by the same preview server.
+      args: ['--host-resolver-rules=MAP virdly.localhost 127.0.0.1'],
+    },
   },
   projects: [
     {
