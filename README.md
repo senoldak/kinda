@@ -28,11 +28,10 @@ npm run test:e2e
 
 ## Cloudflare Pages (`virdly.pages.dev`) Dağıtımı
 
-1. Bu projeyi GitHub deponuza push edin.
-2. Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**.
-3. Deponuzu seçin ve şu ayarları girin:
-   - **Project name:** `virdly` (otomatik `virdly.pages.dev` adresini alır)
-   - **Framework preset:** `Astro`
-   - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-4. **Save and Deploy** butonuna tıklayın. `main` dalına her push edildiğinde otomatik güncellenir.
+Cloudflare projesi GitHub'a bağlı değildir; push siteyi güncellemez. İlk kullanımda `npx wrangler login` ile giriş yapın, sonra `main` dalında:
+
+```bash
+npm run deploy
+```
+
+Komut projeyi derler ve `dist` klasörünü yayınlar. Başka bir dalda çalıştırılırsa canlı siteyi değiştirmez, önizleme adresi üretir.
